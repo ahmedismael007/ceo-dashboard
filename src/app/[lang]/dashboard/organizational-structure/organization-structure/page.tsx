@@ -12,9 +12,8 @@ const page = async ({ params }: { params: LocaleParams }) => {
   return (
     <div>
       <Typography variant="h4">{dict.org_structure.org_structure}</Typography>
-
       <div className="pt-5">
-        <OrganizationStructure />
+        <OrganizationStructure dict={dict} lang={lang} />
       </div>
     </div>
   );
