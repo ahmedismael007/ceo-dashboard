@@ -1,0 +1,42 @@
+@import "tailwindcss";
+@import "primereact/resources/themes/saga-blue/theme.css" layer(primereact);
+@import "primeicons/primeicons.css";
+
+:root {
+  font-family: var(--font-hanken), sans-serif;
+  color: #4b5563;
+}
+
+* {
+  scroll-behavior: smooth;
+}
+.p-dialog {
+  border-radius: 2rem !important;
+  overflow: hidden; /* so corners cut everything inside */
+}
+body {
+  margin: 0;
+  background: #f8f4f0;
+  background: linear-gradient(135deg, #f5f1e3 45%, #e2ece1 100%);
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+@theme {
+  --color-primary: #0B8C00;
+  --color-secondary: #0B8C001A;
+  --color-tertiary: #202020;
+  --color-text-secondary: #10141A80;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+.scrollbar-none {
+  -ms-overflow-style: none;
+  /* IE and Edge */
+  scrollbar-width: none;
+  /* Firefox */
+}

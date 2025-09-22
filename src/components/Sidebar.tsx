@@ -1,0 +1,451 @@
+"use client";
+import React, { useEffect, useState } from "react";
+// Icons
+import HomeIcon from "@mui/icons-material/Home";
+import KeyboardDoubleArrowLeftIcon from "@mui/icons-material/KeyboardDoubleArrowLeft";
+import KeyboardDoubleArrowRightIcon from "@mui/icons-material/KeyboardDoubleArrowRight";
+import DashboardIcon from "@mui/icons-material/Dashboard";
+import AssessmentIcon from "@mui/icons-material/Assessment";
+import MonetizationOnIcon from "@mui/icons-material/MonetizationOn";
+import ShoppingBasketIcon from "@mui/icons-material/ShoppingBasket";
+import SupportAgentIcon from "@mui/icons-material/SupportAgent";
+import PersonIcon from "@mui/icons-material/Person";
+import MiscellaneousServicesIcon from "@mui/icons-material/MiscellaneousServices";
+import CalculateIcon from "@mui/icons-material/Calculate";
+import AccountBalanceIcon from "@mui/icons-material/AccountBalance";
+import ExtensionIcon from "@mui/icons-material/Extension";
+import HubIcon from "@mui/icons-material/Hub";
+import CodeIcon from "@mui/icons-material/Code";
+import ExpandLessIcon from "@mui/icons-material/ExpandLess";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import ManageHistoryIcon from "@mui/icons-material/ManageHistory";
+import Diversity2Icon from "@mui/icons-material/Diversity2";
+import FingerprintIcon from "@mui/icons-material/Fingerprint";
+import CoffeeIcon from "@mui/icons-material/Coffee";
+import LanguageIcon from "@mui/icons-material/Language";
+import ApartmentIcon from "@mui/icons-material/Apartment";
+import Link from "next/link";
+import RemoveRedEyeIcon from "@mui/icons-material/RemoveRedEye";
+import FlagIcon from "@mui/icons-material/Flag";
+import AccountTreeIcon from "@mui/icons-material/AccountTree";
+
+const Sidebar = ({ dict, lang }: { dict: any; lang: string }) => {
+  const items = [
+    {
+      id: 1,
+      title: dict.sidebar.home,
+      icon: <HomeIcon />,
+      path: "dashboard",
+    },
+    {
+      id: 2,
+      title: dict.sidebar.organizational_structure,
+      icon: <Diversity2Icon />,
+      categories: [
+        {
+          id: 1,
+          title: dict.sidebar.vision,
+          icon: <RemoveRedEyeIcon />,
+          path: "organizational-structure/vision",
+        },
+        {
+          id: 2,
+          title: dict.sidebar.goals,
+          icon: <FlagIcon />,
+          path: "organizational-structure/goals",
+        },
+        {
+          id: 3,
+          title: dict.sidebar.organization_structure,
+          icon: <AccountTreeIcon />,
+          path: "organizational-structure/organization-structure",
+        },
+      ],
+    },
+    {
+      id: 3,
+      title: dict.sidebar.project_management,
+      icon: <ManageHistoryIcon />,
+      categories: [],
+    },
+    {
+      id: 4,
+      title: dict.sidebar.hr,
+      icon: <ApartmentIcon />,
+      categories: [
+        {
+          id: 1,
+          icon: <DashboardIcon />,
+          title: dict.sidebar.employees,
+          children: [
+            {
+              id: 1,
+              title: dict.sidebar.all_employees,
+              path: "hr/employees/all",
+            },
+            {
+              id: 2,
+              title: dict.sidebar.add_new_employee,
+              path: "hr/employees/add-new-employee",
+            },
+          ],
+        },
+      ],
+    },
+    {
+      id: 5,
+      title: dict.sidebar.accounting,
+      icon: <AccountBalanceIcon />,
+      categories: [
+        {
+          id: 1,
+          icon: <DashboardIcon />,
+          title: dict.sidebar.dashboard,
+          path: "dashboard",
+        },
+        {
+          id: 2,
+          icon: <AssessmentIcon />,
+          title: dict.sidebar.reports,
+          path: "reports",
+        },
+        {
+          id: 3,
+          icon: <MonetizationOnIcon />,
+          title: dict.sidebar.sales,
+          children: [
+            { id: 1, title: dict.sidebar.quotes, path: "estimates" },
+            { id: 2, title: dict.sidebar.invoices, path: "invoicing" },
+            {
+              id: 3,
+              title: dict.sidebar.customer_payments,
+              path: "customer-payments",
+            },
+            {
+              id: 4,
+              title: dict.sidebar.recurring_invoices,
+              path: "recurring-invoices",
+            },
+            { id: 5, title: dict.sidebar.cash_invoice, path: "invoices" },
+            { id: 6, title: dict.sidebar.credit_notes, path: "credit-notes" },
+            {
+              id: 7,
+              title: dict.sidebar.delivery_notes,
+              path: "delivery-notes",
+            },
+            { id: 8, title: dict.sidebar.invoicing_api, path: "invoicing-api" },
+          ],
+        },
+        {
+          id: 4,
+          icon: <ShoppingBasketIcon />,
+          title: dict.sidebar.purchases,
+          children: [
+            { id: 1, title: dict.sidebar.bills, path: "bills" },
+            {
+              id: 2,
+              title: dict.sidebar.supplier_payments,
+              path: "supplier-payments",
+            },
+            { id: 3, title: dict.sidebar.expenses, path: "expenses" },
+            { id: 4, title: dict.sidebar.debit_notes, path: "debit-notes" },
+            {
+              id: 5,
+              title: dict.sidebar.purchase_orders,
+              path: "purchase-orders",
+            },
+          ],
+        },
+        {
+          id: 5,
+          icon: <SupportAgentIcon />,
+          title: dict.sidebar.customers_and_suppliers,
+          children: [
+            {
+              id: 1,
+              title: dict.sidebar.contacts,
+              path: "contacts",
+            },
+            {
+              id: 2,
+              title: dict.sidebar.beneficiaries,
+              path: "beneficiaries",
+            },
+          ],
+        },
+        {
+          id: 6,
+          icon: <PersonIcon />,
+          title: dict.sidebar.payroll_and_employees,
+          children: [
+            {
+              id: 1,
+              title: dict.sidebar.pay_roll,
+              path: "payroll",
+            },
+            {
+              id: 2,
+              title: dict.sidebar.pay_runs,
+              path: "pay-runs",
+            },
+            {
+              id: 3,
+              title: dict.sidebar.employee_payments,
+              path: "employee-payments",
+            },
+            {
+              id: 4,
+              title: dict.sidebar.employees,
+              path: "employees",
+            },
+            {
+              id: 5,
+              title: dict.sidebar.expense_approval,
+              path: "expense-approval",
+            },
+            {
+              id: 6,
+              title: dict.sidebar.expense_draft,
+              path: "expense-draft",
+            },
+            {
+              id: 7,
+              title: dict.sidebar.ebeneficiaries,
+              path: "ebeneficiaries",
+            },
+          ],
+        },
+        {
+          id: 7,
+          icon: <MiscellaneousServicesIcon />,
+          title: dict.sidebar.products_and_services,
+          children: [
+            { id: 1, title: dict.sidebar.items, path: "items" },
+            {
+              id: 2,
+              title: dict.sidebar.inventory_adjustments,
+              path: "adjustments",
+            },
+            {
+              id: 3,
+              title: dict.sidebar.warehouses,
+              path: "accounting/inventory-management/warehouses",
+            },
+          ],
+        },
+        {
+          id: 8,
+          icon: <CalculateIcon />,
+          title: dict.sidebar.for_accountans,
+          children: [
+            {
+              id: 1,
+              title: dict.sidebar.manual_journals,
+              path: "journals",
+            },
+            {
+              id: 2,
+              title: dict.sidebar.accounts_charts,
+              path: "accounting/accountant/chart-of-accounts",
+            },
+            {
+              id: 3,
+              title: dict.sidebar.taxes_rate,
+              path: "accounting/accountant/taxes",
+            },
+          ],
+        },
+        {
+          id: 9,
+          icon: <AccountBalanceIcon />,
+          title: dict.sidebar.bank_accounts,
+          path: "bank-accounts",
+        },
+        {
+          id: 10,
+          icon: <ExtensionIcon />,
+          title: dict.sidebar.fixed_assets,
+          path: "fixed-assets",
+        },
+        {
+          id: 11,
+          icon: <HubIcon />,
+          title: dict.sidebar.cost_centers,
+          path: "accounting/cost-centers",
+        },
+        {
+          id: 13,
+          icon: <CodeIcon />,
+          title: dict.sidebar.developers,
+          children: [{ id: 1, title: dict.sidebar.api_keys, path: "api-keys" }],
+        },
+      ],
+    },
+    {
+      id: 6,
+      title: dict.sidebar.buffet,
+      icon: <CoffeeIcon />,
+      categories: [],
+    },
+    {
+      id: 7,
+      title: dict.sidebar.website_settings,
+      icon: <LanguageIcon />,
+      categories: [],
+    },
+  ];
+
+  const [isClosed, setIsClosed] = useState(false);
+  const [openMenus, setOpenMenus] = useState<{ [key: number]: boolean }>({});
+  const [openItems, setOpenItems] = useState<{ [key: number]: boolean }>({});
+
+  const toggleSidebar = () => setIsClosed((prev) => !prev);
+
+  const toggleMenu = (id: number) => {
+    setOpenMenus((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+
+  const toggleItem = (id: number) => {
+    setOpenItems((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+
+  const isRtl = dict.metadata.dir === "rtl";
+
+  useEffect(() => {
+    if (isClosed) {
+      setOpenMenus({});
+      setOpenItems({});
+    }
+  }, [isClosed]);
+
+  return (
+    <aside
+      className={`h-auto overflow-y-auto scrollbar-none p-3 transition-all duration-200   ${
+        isClosed ? "w-[70px]" : "w-[300px]"
+      }`}
+    >
+      <div
+        onClick={toggleSidebar}
+        className={`flex ${
+          isClosed ? "justify-center" : "justify-end"
+        } items-center mb-10  `}
+      >
+        <div className="p-3 w-8 h-8 flex justify-center items-center rounded-full ring-1 cursor-pointer ">
+          {isClosed ? (
+            isRtl ? (
+              <KeyboardDoubleArrowLeftIcon />
+            ) : (
+              <KeyboardDoubleArrowRightIcon />
+            )
+          ) : isRtl ? (
+            <KeyboardDoubleArrowRightIcon />
+          ) : (
+            <KeyboardDoubleArrowLeftIcon />
+          )}
+        </div>
+      </div>
+
+      {items.map((i) => {
+        const isItemOpen = openItems[i.id];
+
+        return (
+          <div key={i.id} className={`mb-10 ${isClosed && "flex"}`}>
+            <div
+              className={`flex ${
+                isClosed ? "ps-2" : "justify-between"
+              } items-center font-semibold mb-2 cursor-pointer w-full`}
+              onClick={() => toggleItem(i.id)}
+            >
+              <div className="flex items-center gap-3 ">
+                {i.icon}
+                {!isClosed && <p>{i.title}</p>}
+              </div>
+
+              {!isClosed &&
+                i.categories &&
+                i.categories.length > 0 &&
+                (isItemOpen ? (
+                  <ExpandLessIcon fontSize="small" />
+                ) : (
+                  <ExpandMoreIcon fontSize="small" />
+                ))}
+            </div>
+
+            <div
+              className={`grid transition-all duration-300 overflow-hidden ${
+                isItemOpen && !isClosed
+                  ? "grid-rows-[1fr] opacity-100"
+                  : "grid-rows-[0fr] opacity-0"
+              }`}
+            >
+              {/* Categories */}
+
+              <div className="overflow-hidden">
+                {i.categories?.map((c) => {
+                  const hasChildren = c.children && c.children.length > 0;
+                  const isOpen = openMenus[c.id];
+
+                  return (
+                    <div key={c.id} className="pt-5 ps-5  ">
+                      <div
+                        className="flex items-center justify-between cursor-pointer gap-2"
+                        onClick={() => (hasChildren ? toggleMenu(c.id) : null)}
+                      >
+                        {c.path ? (
+                          <Link
+                            href={`/${lang}/dashboard/${c.path}`}
+                            className="flex items-center gap-2 flex-1"
+                          >
+                            {c.icon}
+                            {!isClosed && <p>{c.title}</p>}
+                          </Link>
+                        ) : (
+                          <div className="flex items-center gap-2 flex-1">
+                            {c.icon}
+                            {!isClosed && <p>{c.title}</p>}
+                          </div>
+                        )}
+
+                        {!isClosed &&
+                          hasChildren &&
+                          (isOpen ? (
+                            <ExpandLessIcon fontSize="small" />
+                          ) : (
+                            <ExpandMoreIcon fontSize="small" />
+                          ))}
+                      </div>
+
+                      {/* children */}
+                      <div
+                        className={`ml-6 mt-2 grid transition-all duration-300 overflow-hidden ${
+                          isOpen && !isClosed
+                            ? "grid-rows-[1fr] opacity-100"
+                            : "grid-rows-[0fr] opacity-0"
+                        }`}
+                      >
+                        <div className="flex flex-col gap-4 overflow-hidden ps-8">
+                          {hasChildren &&
+                            c.children.map((child) => (
+                              <Link
+                                key={child.id}
+                                href={`/${lang}/dashboard/${child.path}`}
+                                className="text-sm text-gray-600 hover:text-black"
+                              >
+                                {child.title}
+                              </Link>
+                            ))}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        );
+      })}
+    </aside>
+  );
+};
+
+export default Sidebar;
