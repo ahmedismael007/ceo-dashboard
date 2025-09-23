@@ -6,7 +6,7 @@ import { Dialog } from "primereact/dialog";
 import { InputText } from "primereact/inputtext";
 import { Dropdown } from "primereact/dropdown";
 import { useIndex, store, update } from "@/lib/api/apiService";
-import { Skeleton, Typography, Box } from "@mui/material";
+import { Skeleton, Typography, Box, Button as Btn } from "@mui/material";
 import Image from "next/image";
 
 interface Department {
@@ -522,9 +522,6 @@ export default function OrganizationStructure({
   if (isLoading) {
     return (
       <Box className="p-6">
-        <Typography variant="h4" className="mb-6">
-          {dict?.org_structure?.organization_chart || "Organization Chart"}
-        </Typography>
         <div className="flex justify-center items-center h-96">
           <div className="flex flex-col items-center gap-4">
             <Skeleton variant="rectangular" width={200} height={100} />
@@ -542,9 +539,6 @@ export default function OrganizationStructure({
   if (error) {
     return (
       <Box className="p-6">
-        <Typography variant="h4" className="mb-6">
-          {dict?.org_structure?.organization_chart || "Organization Chart"}
-        </Typography>
         <div className="flex flex-col gap-4 justify-center items-center text-center h-96">
           <Image
             src={"/images/empty.svg"}
@@ -573,10 +567,6 @@ export default function OrganizationStructure({
 
   return (
     <Box className="p-6">
-      <Typography variant="h4" className="mb-6">
-        {dict?.org_structure?.organization_chart || "Organization Chart"}
-      </Typography>
-
       {data.length === 0 ? (
         <div className="flex flex-col gap-4 justify-center items-center text-center h-96">
           <Image
@@ -589,12 +579,10 @@ export default function OrganizationStructure({
           <Typography variant="h6" className="text-gray-600">
             {dict?.org_structure?.no_departments || "لا توجد أقسام"}
           </Typography>
-          <Button
-            severity="success"
-            onClick={() => openAddDialog(null)}
-            className="mt-4"
-            label={dict?.org_structure?.add_first_department || "إضافة أول قسم"}
-          />
+
+          <Btn variant="contained" onClick={() => openAddDialog(null)}>
+            {dict?.org_structure?.add_first_department || "إضافة أول قسم"}
+          </Btn>
         </div>
       ) : (
         <div className="w-full overflow-auto">

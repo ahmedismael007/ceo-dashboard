@@ -56,8 +56,8 @@ const VisionForm: React.FC<VisionFormProps> = ({
   }, [vision, lang, reset]);
 
   const { submit, loading } = useSubmit({
-    resource: "project-management/visions",
-    mode: vision ? "update" : "create",
+    resource: "project-management/visions/update-or-create",
+    mode: "create",
     id: vision?.id,
     onSuccess: (res: any) => {
       setSnackbar({

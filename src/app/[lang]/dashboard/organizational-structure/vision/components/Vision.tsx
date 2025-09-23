@@ -7,15 +7,17 @@ import React from "react";
 import VisionForm from "../forms/VisionForm";
 import EditDocumentIcon from "@mui/icons-material/EditDocument";
 import { VisionType } from "@/types/projectManagement";
+import { VisionFormValues } from "../forms/visionSchema";
 
 const Vision = ({ dict, lang }: { dict: any; lang: string }) => {
-  const { data, mutate, isLoading, error } = useIndex<any>(
-    "project-management/visions"
+  const { data, mutate, isLoading, error } = useIndex<VisionFormValues>(
+    "project-management/visions/latest"
   );
 
   const [open, setOpen] = React.useState(false);
   const [title, setTitle] = React.useState("");
-  const [selectedVision, setSelectedVision] = React.useState<any>(null);
+  const [selectedVision, setSelectedVision] =
+    React.useState<VisionFormValues | null>(null);
 
   const handleOpen = (title: string, vision: any = null) => {
     setTitle(title);
