@@ -310,3 +310,4 @@ const Table: React.FC<TableProps> = ({ dict, lang, path, title, columns }) => {
 };
 
 export default Table;
+

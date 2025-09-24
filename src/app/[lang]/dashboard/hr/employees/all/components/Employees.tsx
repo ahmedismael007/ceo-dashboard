@@ -23,7 +23,7 @@ import AddIcon from "@mui/icons-material/Add";
 import { useIndex } from "@/lib/api/apiService";
 
 const Employees = () => {
-  const { data, isLoading, error } = useIndex("hr/users");
+  const { data: employees, isLoading, error } = useIndex("hr/users");
 
   const theme = useTheme();
 
@@ -65,8 +65,6 @@ const Employees = () => {
       title: "البيانات",
     },
   ];
-
-  const employees = [];
 
   const jobs = [
     { id: 1, title: "مسئول قسم التقنية" },
@@ -118,7 +116,7 @@ const Employees = () => {
         </div>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        {employees?.map((e) => (
+        {employees?.map((e: any) => (
           <div
             key={e.id}
             className="relative rounded-2xl pt-5 px-5 overflow-hidden h-[220px]"
@@ -127,7 +125,7 @@ const Employees = () => {
             <div className="flex shrink-0 gap-5">
               <div>
                 <Image
-                  src={"/images/emp2.png"}
+                  src={"/images/emp.png"}
                   alt="ibn el sherka"
                   width={145}
                   height={242}
@@ -156,11 +154,11 @@ const Employees = () => {
                   </Button>
                 </div>
                 <Typography variant="h4" className="font-bold max-w-[250px]">
-                  {e.fullname}
+                  {e.first_name} {e.last_name}
                 </Typography>
                 <div className="pb-10">
                   <Typography sx={{ color: "text-secondary" }}>
-                    {e.job}
+                    {e.profile.job.name}
                   </Typography>
                 </div>
               </div>
