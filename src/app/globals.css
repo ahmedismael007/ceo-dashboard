@@ -2,8 +2,15 @@
 @import "primereact/resources/themes/saga-blue/theme.css" layer(primereact);
 @import "primeicons/primeicons.css";
 
+@theme {
+  --color-primary: #0B8C00;
+  --color-secondary: #0B8C001A;
+  --color-tertiary: #202020;
+  --color-text-secondary: #10141A80;
+}
+
 :root {
-  font-family: var(--font-hanken), sans-serif;
+  font-family: var(--font-cairo), sans-serif;
   color: #4b5563;
 }
 
@@ -12,7 +19,7 @@
 }
 .p-dialog {
   border-radius: 2rem !important;
-  overflow: hidden; /* so corners cut everything inside */
+  overflow: hidden; 
 }
 body {
   margin: 0;
@@ -21,13 +28,6 @@ body {
   background-attachment: fixed;
   background-repeat: no-repeat;
   background-size: cover;
-}
-
-@theme {
-  --color-primary: #0B8C00;
-  --color-secondary: #0B8C001A;
-  --color-tertiary: #202020;
-  --color-text-secondary: #10141A80;
 }
 
 .scrollbar-none::-webkit-scrollbar {

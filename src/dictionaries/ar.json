@@ -62,6 +62,7 @@
     "accounting": "المحاسبة",
     "hr": "تنمية وبناء المهنة",
     "project_management": "العمليات الحيوية",
+    "projects": "المشاريع",
     "buffet": "البوفيه",
     "website_settings": "إعدادات الموقع",
     "dashboard": "لوحة التحكم",
@@ -151,5 +152,10 @@
       "title": "بيانات المؤسسة",
       "description": "فضلاً قم بملء بيانات مؤسستك لاستكمال عملية التسجيل"
     }
+    
+  },
+  "project_management": {
+      "projects": "المشاريع",
+      "add_project": "إضافة مشروع"
   }
 }

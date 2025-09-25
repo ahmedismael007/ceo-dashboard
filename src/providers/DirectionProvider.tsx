@@ -80,7 +80,7 @@ export const rtlTheme = createTheme({
           color: "#000",
           borderRadius: "10px",
           "& .MuiOutlinedInput-notchedOutline": {
-            borderRadius: 10, // أهم حاجة، يعدل الـ fieldset
+            borderRadius: 10,
           },
         },
       },
@@ -95,9 +95,9 @@ export const rtlTheme = createTheme({
     MuiButton: {
       styleOverrides: {
         root: {
-          padding: "8px 12px",
+          padding: "10px 20px",
           fontFamily: "Cairo",
-          borderRadius: 25,
+          borderRadius: 10,
         },
       },
     },

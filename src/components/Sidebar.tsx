@@ -20,7 +20,6 @@ import ExpandLessIcon from "@mui/icons-material/ExpandLess";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import ManageHistoryIcon from "@mui/icons-material/ManageHistory";
 import Diversity2Icon from "@mui/icons-material/Diversity2";
-import FingerprintIcon from "@mui/icons-material/Fingerprint";
 import CoffeeIcon from "@mui/icons-material/Coffee";
 import LanguageIcon from "@mui/icons-material/Language";
 import ApartmentIcon from "@mui/icons-material/Apartment";
@@ -28,6 +27,7 @@ import Link from "next/link";
 import RemoveRedEyeIcon from "@mui/icons-material/RemoveRedEye";
 import FlagIcon from "@mui/icons-material/Flag";
 import AccountTreeIcon from "@mui/icons-material/AccountTree";
+import BadgeIcon from "@mui/icons-material/Badge";
 
 const Sidebar = ({ dict, lang }: { dict: any; lang: string }) => {
   const items = [
@@ -66,7 +66,14 @@ const Sidebar = ({ dict, lang }: { dict: any; lang: string }) => {
       id: 3,
       title: dict.sidebar.project_management,
       icon: <ManageHistoryIcon />,
-      categories: [],
+      categories: [
+        {
+          id: 1,
+          icon: <BadgeIcon />,
+          title: dict.sidebar.projects,
+          path: "project-management/projects",
+        },
+      ],
     },
     {
       id: 4,

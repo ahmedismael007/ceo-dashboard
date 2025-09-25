@@ -5,9 +5,9 @@ import { AppRouterCacheProvider } from "@mui/material-nextjs/v15-appRouter";
 import DirectionProvider from "@/providers/DirectionProvider";
 import { LocaleParams } from "@/types/globals";
 
-const hanken = Cairo({
+const cairo = Cairo({
   weight: ["400", "700"],
-  variable: "--font-hanken",
+  variable: "--font-cairo",
 });
 
 export const metadata: Metadata = {
@@ -27,8 +27,8 @@ export default async function RootLayout({
   const dir = lang === "ar" ? "rtl" : "ltr";
 
   return (
-    <html lang={lang} dir={dir} className={`${hanken.variable} antialiased`}>
-      <body >
+    <html lang={lang} dir={dir} className={`${cairo.variable} antialiased`}>
+      <body>
         <AppRouterCacheProvider>
           <DirectionProvider direction={dir}>{children}</DirectionProvider>
         </AppRouterCacheProvider>
