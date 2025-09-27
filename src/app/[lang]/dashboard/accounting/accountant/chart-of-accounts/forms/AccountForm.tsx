@@ -21,35 +21,43 @@ import SaveAsIcon from "@mui/icons-material/SaveAs";
 import { useSubmit } from "@/hooks/useSubmit";
 import React from "react";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
-import { useIndex } from "@/lib/api/apiService";
-import { Account, flattenAccounts } from "@/lib/utils/flattenAccounts";
+import { show } from "@/lib/api/apiService";
 import { AccountFormValues, getAccountSchema } from "./accountSchema";
 import { FormProps } from "@/types/globals";
 import { useParams } from "next/navigation";
 import { AxiosError } from "axios";
 import SnackbarAlert from "@/components/Snackbar";
 import { activityOptions } from "@/data/activity.data";
+import { useFlatAccounts } from "@/hooks/useFlatAccounts";
+import { normalizeFormData } from "@/lib/utils/normalizeFormData";
 
 export default function AccountForm({
   dict,
   lang,
-  defaultValues,
 }: FormProps<AccountFormValues>) {
   const params = useParams();
-  const { data: accounts } = useIndex<Account>("accounting/chart-of-accounts");
-  const flatAccounts = React.useMemo(
-    () => flattenAccounts(accounts ?? [], lang),
-    [accounts]
-  );
+
+  const isEditMode = Boolean(params.id);
+
+  const { flatAccounts } = useFlatAccounts(lang);
 
   const [snackbar, setSnackbar] = React.useState<{
     message: string;
     severity: "success" | "error" | "warning" | "info";
   } | null>(null);
 
+  const emptyDefaults: AccountFormValues = {
+    parent_id: 0,
+    name: { ar: "", en: "" },
+    activity: "",
+    is_bank: false,
+    is_payment_enabled: false,
+    show_in_expense_claims: false,
+  };
+
   const { submit, loading } = useSubmit({
     resource: "accounting/chart-of-accounts",
-    mode: defaultValues ? "update" : "create",
+    mode: isEditMode ? "update" : "create",
     id: params.id as string,
     onSuccess: (res: any) => {
       setSnackbar({
@@ -72,19 +80,29 @@ export default function AccountForm({
     formState: { errors, isSubmitting },
   } = useForm<AccountFormValues>({
     resolver: zodResolver(getAccountSchema(dict, lang)),
-    defaultValues,
+    defaultValues: emptyDefaults,
   });
 
   React.useEffect(() => {
-    if (defaultValues) {
-      reset({
-        ...defaultValues,
-        is_bank: Boolean(defaultValues.is_bank),
-        is_payment_enabled: Boolean(defaultValues.is_payment_enabled),
-        show_in_expense_claims: Boolean(defaultValues.show_in_expense_claims),
-      });
+    if (isEditMode) {
+      (async () => {
+        const { data } = await show<AccountFormValues>(
+          "accounting/chart-of-accounts",
+          params.id as string
+        );
+
+        const defaultValues = normalizeFormData(data);
+
+        reset({
+          ...emptyDefaults,
+          ...defaultValues,
+          is_bank: Boolean(defaultValues.is_bank),
+          is_payment_enabled: Boolean(defaultValues.is_payment_enabled),
+          show_in_expense_claims: Boolean(defaultValues.show_in_expense_claims),
+        });
+      })();
     }
-  }, [defaultValues, reset]);
+  }, [params.id, reset, isEditMode]);
 
   return (
     <Box
@@ -104,9 +122,13 @@ export default function AccountForm({
         <Controller
           control={control}
           name="parent_id"
-          defaultValue=""
           render={({ field }) => (
-            <Select {...field} displayEmpty label="الحساب الرئيسي / الأب">
+            <Select
+              {...field}
+              value={field.value ?? ""}
+              displayEmpty
+              label="الحساب الرئيسي / الأب"
+            >
               {" "}
               <MenuItem value="" disabled>
                 اختر الحساب الرئيسي{" "}
@@ -122,45 +144,37 @@ export default function AccountForm({
         <FormHelperText>{errors.parent_id?.message}</FormHelperText>
       </FormControl>
 
-      <FormControl error={!!errors.name?.[lang]}>
-        <Controller
-          control={control}
-          name="name.ar"
-          defaultValue=""
-          render={({ field }) => (
-            <TextField
-              {...field}
-              label="الاسم باللغة العربية"
-              helperText={errors.name?.[lang]?.message}
-            />
-          )}
-        />
-      </FormControl>
+      <Controller
+        control={control}
+        name="name.ar"
+        render={({ field }) => (
+          <TextField
+            {...field}
+            label="الاسم باللغة العربية"
+            helperText={errors.name?.ar?.message}
+          />
+        )}
+      />
 
-      <FormControl error={!!errors.name?.["en"]}>
-        <Controller
-          control={control}
-          name="name.en"
-          defaultValue=""
-          render={({ field }) => (
-            <TextField
-              {...field}
-              label="الاسم باللغة الإنجليزية"
-              helperText={errors.name?.[lang]?.message}
-            />
-          )}
-        />
-      </FormControl>
+      <Controller
+        control={control}
+        name="name.en"
+        render={({ field }) => (
+          <TextField
+            {...field}
+            label="الاسم باللغة الإنجليزية"
+            helperText={errors.name?.en?.message}
+          />
+        )}
+      />
 
       <FormControl error={!!errors.activity}>
         <InputLabel shrink>نوع التدفق النقدي</InputLabel>
         <Controller
           control={control}
           name="activity"
-          defaultValue=""
           render={({ field }) => (
-            <Select {...field} displayEmpty label="نوع التدفق النقدي">
-              {" "}
+            <Select {...field} value={field.value ?? ""} displayEmpty>
               <MenuItem value="" disabled>
                 اختر نوع التدفق النقدي
               </MenuItem>
@@ -171,7 +185,7 @@ export default function AccountForm({
               ))}
             </Select>
           )}
-        />{" "}
+        />
         <FormHelperText>{errors.activity?.message}</FormHelperText>
       </FormControl>
 
@@ -192,12 +206,11 @@ export default function AccountForm({
                 <Controller
                   control={control}
                   name="is_payment_enabled"
-                  defaultValue={false}
                   render={({ field }) => (
                     <FormControlLabel
                       control={
                         <Checkbox
-                          checked={field.value === true}
+                          checked={!!field.value}
                           onChange={(e) => field.onChange(e.target.checked)}
                         />
                       }
@@ -211,12 +224,11 @@ export default function AccountForm({
                 <Controller
                   control={control}
                   name="show_in_expense_claims"
-                  defaultValue={false}
                   render={({ field }) => (
                     <FormControlLabel
                       control={
                         <Checkbox
-                          checked={field.value === true}
+                          checked={!!field.value}
                           onChange={(e) => field.onChange(e.target.checked)}
                         />
                       }
@@ -230,12 +242,11 @@ export default function AccountForm({
                 <Controller
                   control={control}
                   name="is_bank"
-                  defaultValue={false}
                   render={({ field }) => (
                     <FormControlLabel
                       control={
                         <Checkbox
-                          checked={field.value === true}
+                          checked={!!field.value}
                           onChange={(e) => field.onChange(e.target.checked)}
                         />
                       }
