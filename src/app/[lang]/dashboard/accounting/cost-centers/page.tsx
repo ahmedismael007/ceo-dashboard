@@ -10,8 +10,9 @@ const page = async ({ params }: { params: LocaleParams }) => {
   const dict = await getDictionary(lang);
   const columns: Column[] = [
     {
-      key: "title",
+      key: "name",
       title: "الاسم",
+      formatter: "localized",
     },
   ];
   return (

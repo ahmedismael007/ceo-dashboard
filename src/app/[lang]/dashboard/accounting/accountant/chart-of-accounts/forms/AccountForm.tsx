@@ -107,9 +107,7 @@ export default function AccountForm({
   return (
     <Box
       component="form"
-      onSubmit={handleSubmit(submit, (errors) => {
-        console.log("Validation Errors:", errors);
-      })}
+      onSubmit={handleSubmit(submit)}
       noValidate
       className="grid grid-cols-1 md:grid-cols-2 gap-7"
     >
@@ -125,16 +123,15 @@ export default function AccountForm({
           render={({ field }) => (
             <Select
               {...field}
-              value={field.value ?? ""}
+              value={field.value ?? 0}
               displayEmpty
               label="الحساب الرئيسي / الأب"
             >
-              {" "}
               <MenuItem value="" disabled>
                 اختر الحساب الرئيسي{" "}
               </MenuItem>
               {flatAccounts.map((acc: any) => (
-                <MenuItem key={acc.id} value={String(acc.id)}>
+                <MenuItem key={acc.id} value={acc.id}>
                   {acc.name}
                 </MenuItem>
               ))}

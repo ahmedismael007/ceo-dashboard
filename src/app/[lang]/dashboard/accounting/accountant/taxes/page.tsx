@@ -15,12 +15,14 @@ const page = async ({ params }: { params: LocaleParams }) => {
       title: "ID",
     },
     {
-      key: "name_ar",
+      key: "name",
       title: "الاسم (عربي)",
+      formatter: "localized",
     },
     {
-      key: "name_en",
+      key: "name",
       title: "Name (EN)",
+      formatter: "localized",
     },
     {
       key: "tax_type",

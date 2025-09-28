@@ -231,7 +231,7 @@ const Sidebar = ({ dict, lang }: { dict: any; lang: string }) => {
             {
               id: 2,
               title: dict.sidebar.inventory_adjustments,
-              path: "adjustments",
+              path: "accounting/adjustments",
             },
             {
               id: 3,
@@ -248,7 +248,7 @@ const Sidebar = ({ dict, lang }: { dict: any; lang: string }) => {
             {
               id: 1,
               title: dict.sidebar.manual_journals,
-              path: "journals",
+              path: "accounting/manual-journals",
             },
             {
               id: 2,
@@ -266,13 +266,13 @@ const Sidebar = ({ dict, lang }: { dict: any; lang: string }) => {
           id: 9,
           icon: <AccountBalanceIcon />,
           title: dict.sidebar.bank_accounts,
-          path: "bank-accounts",
+          path: "accounting/bank-accounts",
         },
         {
           id: 10,
           icon: <ExtensionIcon />,
           title: dict.sidebar.fixed_assets,
-          path: "fixed-assets",
+          path: "accounting/fixed-assets",
         },
         {
           id: 11,

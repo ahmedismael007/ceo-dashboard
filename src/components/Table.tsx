@@ -12,7 +12,7 @@ import AddIcon from "@mui/icons-material/Add";
 import FileUploadIcon from "@mui/icons-material/FileUpload";
 import FileDownloadIcon from "@mui/icons-material/FileDownload";
 import FilterListIcon from "@mui/icons-material/FilterList";
-import { blue, green, purple, red } from "@mui/material/colors";
+import { green, red } from "@mui/material/colors";
 import { TableProps } from "@/types/table";
 import { destroy, useIndex } from "@/lib/api/apiService";
 import CheckIcon from "@mui/icons-material/Check";
@@ -176,7 +176,7 @@ const Table: React.FC<TableProps> = ({ dict, lang, path, title, columns }) => {
         <table className="w-full table-auto border-separate border-spacing-y-2">
           <thead>
             <tr>
-              <th className="font-semibold text-start w-fit">
+              <th className="font-semibold text-start w-10">
                 <Checkbox
                   checked={
                     selectedRows.size === flatData.length && flatData.length > 0
@@ -192,7 +192,7 @@ const Table: React.FC<TableProps> = ({ dict, lang, path, title, columns }) => {
               </th>
               {columns.map((col, colIndex) => (
                 <th
-                  key={col.key}
+                  key={colIndex}
                   className={`
                     px-4 py-2 font-semibold text-start 
                     ${colIndex === 0 ? "rounded-l-2xl" : ""}
@@ -221,7 +221,7 @@ const Table: React.FC<TableProps> = ({ dict, lang, path, title, columns }) => {
                   </td>
                   {columns.map((col, colIndex) => (
                     <td
-                      key={col.key}
+                      key={colIndex}
                       className={`
                         p-4 relative
                         ${colIndex === 0 ? "rounded-s-4xl" : ""}
@@ -258,7 +258,7 @@ const Table: React.FC<TableProps> = ({ dict, lang, path, title, columns }) => {
                       : value ?? "-";
                     return (
                       <td
-                        key={col.key}
+                        key={colIndex}
                         className={`%",
                           p-4 relative
                           ${colIndex === 0 ? "rounded-s-4xl" : ""}
@@ -310,4 +310,3 @@ const Table: React.FC<TableProps> = ({ dict, lang, path, title, columns }) => {
 };
 
 export default Table;
-
