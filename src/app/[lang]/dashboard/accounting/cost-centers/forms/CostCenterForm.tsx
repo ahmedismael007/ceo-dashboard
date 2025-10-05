@@ -1,5 +1,4 @@
 "use client";
-import { FormProps } from "@/types/globals";
 import React from "react";
 import { CostCenterFormValues, getCostCenterSchema } from "./costCenterSchema";
 import { useParams } from "next/navigation";
@@ -13,7 +12,7 @@ import { Box, Button, TextField } from "@mui/material";
 import SnackbarAlert from "@/components/Snackbar";
 import SaveAsIcon from "@mui/icons-material/SaveAs";
 
-const CostCenterForm = ({ dict, lang }: FormProps<CostCenterFormValues>) => {
+const CostCenterForm = ({ dict, lang }: { dict: any; lang: string }) => {
   const params = useParams();
 
   const isEditMode = Boolean(params.id);

@@ -23,7 +23,19 @@
     "title_locale": "الاسم باللغة العربية",
     "title_en": "الاسم باللغة الإنجليزية",
     "tax_type": "نوع الضريبة",
-    "tax_rate": "المعدل الضريبي"    
+    "tax_rate": "المعدل الضريبي",
+    "asset_number": "رقم الأصل",
+    "purchase_date": "تاريخ الشراء",
+    "purchase_cost": "تكلفة الشراء",
+    "salvage_value": "قيمة الخردة",
+    "life_in_months": "العمر الإنتاجي بالأشهر",
+    "depreciation_start_month": "شهر بدء الإنتاج",
+    "fixed_asset_account": "حساب الأصل الثابت",
+    "depreciation_account": "حساب الإهلاك",
+    "accumulated_depreciation_account": "حساب الإهلاك المتراكم",
+    "notes": "ملاحظات",
+    "cost_center_id": "مركز التكلفة",
+    "project_id": "المشروع"
   },
   "validation": {
     "email": "البريد الإلكتروني غير صالح.",

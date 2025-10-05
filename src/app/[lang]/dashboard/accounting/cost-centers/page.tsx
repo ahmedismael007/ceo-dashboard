@@ -15,6 +15,7 @@ const page = async ({ params }: { params: LocaleParams }) => {
       formatter: "localized",
     },
   ];
+
   return (
     <div>
       <Table
