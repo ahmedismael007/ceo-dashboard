@@ -172,106 +172,64 @@ const Table: React.FC<TableProps> = ({ dict, lang, path, title, columns }) => {
             </Button>
           </Link>
         </div>
-
-        <table className="w-full table-auto border-separate border-spacing-y-2">
-          <thead>
-            <tr>
-              <th className="font-semibold text-start w-10">
-                <Checkbox
-                  checked={
-                    selectedRows.size === flatData.length && flatData.length > 0
-                  }
-                  onChange={(e) => {
-                    if (e.target.checked) {
-                      setSelectedRows(new Set(flatData.map((row) => row.id)));
-                    } else {
-                      setSelectedRows(new Set());
+        <div className="w-full max-w-full overflow-x-auto">
+          <table className="w-full table-auto border-separate border-spacing-y-2   ">
+            <thead>
+              <tr>
+                <th className="font-semibold text-start w-10">
+                  <Checkbox
+                    checked={
+                      selectedRows.size === flatData.length &&
+                      flatData.length > 0
                     }
-                  }}
-                />
-              </th>
-              {columns.map((col, colIndex) => (
-                <th
-                  key={colIndex}
-                  className={`
-                    px-4 py-2 font-semibold text-start 
+                    onChange={(e) => {
+                      if (e.target.checked) {
+                        setSelectedRows(new Set(flatData.map((row) => row.id)));
+                      } else {
+                        setSelectedRows(new Set());
+                      }
+                    }}
+                  />
+                </th>
+                {columns.map((col, colIndex) => (
+                  <th
+                    key={colIndex}
+                    className={`
+                    px-4 py-2 font-semibold text-start text-nowrap
                     ${colIndex === 0 ? "rounded-l-2xl" : ""}
                     ${colIndex === columns.length - 1 ? "rounded-r-2xl" : ""}
                   `}
-                >
-                  {col.title} <SwapVertIcon />
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {isLoading ? (
-              [...Array(10)].map((_, idx) => (
-                <tr key={idx}>
-                  <td
-                    className={`
+                  >
+                    {col.title} <SwapVertIcon />
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {isLoading ? (
+                [...Array(10)].map((_, idx) => (
+                  <tr key={idx}>
+                    <td
+                      className={`
                         p-4 relative
                         rounded-4xl
                       `}
-                  >
-                    <div
-                      className={`absolute top-0 left-0 w-full h-full -z-50 bg-white opacity-50 rounded-4xl `}
-                    ></div>
-                    <Skeleton variant="text" width="80%" />
-                  </td>
-                  {columns.map((col, colIndex) => (
-                    <td
-                      key={colIndex}
-                      className={`
+                    >
+                      <div
+                        className={`absolute top-0 left-0 w-full h-full -z-50 bg-white opacity-50 rounded-4xl `}
+                      ></div>
+                      <Skeleton variant="text" width="80%" />
+                    </td>
+                    {columns.map((col, colIndex) => (
+                      <td
+                        key={colIndex}
+                        className={`
                         p-4 relative
                         ${colIndex === 0 ? "rounded-s-4xl" : ""}
                         ${
                           colIndex === columns.length - 1 ? "rounded-e-4xl" : ""
                         }
                       `}
-                    >
-                      <div
-                        className={`absolute top-0 left-0 w-full h-full -z-50 bg-white opacity-50 ${
-                          colIndex === 0 ? "rounded-s-4xl" : ""
-                        } ${
-                          colIndex === columns.length - 1 ? "rounded-e-4xl" : ""
-                        }`}
-                      ></div>
-                      <Skeleton variant="text" width="80%" />
-                    </td>
-                  ))}
-                </tr>
-              ))
-            ) : flatData.length > 0 ? (
-              flatData.map((row, rowIndex) => (
-                <tr key={rowIndex}>
-                  <td>
-                    <Checkbox
-                      checked={selectedRows.has(row.id)}
-                      onChange={() => toggleRow(row.id)}
-                    />
-                  </td>
-                  {columns.map((col, colIndex) => {
-                    const value = row[col.key];
-                    const display = col.formatter
-                      ? formatters[col.formatter](value, lang)
-                      : value ?? "-";
-                    return (
-                      <td
-                        key={colIndex}
-                        className={`%",
-                          p-4 relative
-                          ${colIndex === 0 ? "rounded-s-4xl" : ""}
-                          ${
-                            colIndex === columns.length - 1
-                              ? "rounded-e-4xl"
-                              : ""
-                          }
-                        `}
-                        style={{
-                          paddingLeft:
-                            colIndex === 0 ? `${row.level * 20}px` : undefined,
-                        }}
                       >
                         <div
                           className={`absolute top-0 left-0 w-full h-full -z-50 bg-white opacity-50 ${
@@ -282,21 +240,69 @@ const Table: React.FC<TableProps> = ({ dict, lang, path, title, columns }) => {
                               : ""
                           }`}
                         ></div>
-                        {display}
+                        <Skeleton variant="text" width="80%" />
                       </td>
-                    );
-                  })}
+                    ))}
+                  </tr>
+                ))
+              ) : flatData.length > 0 ? (
+                flatData.map((row, rowIndex) => (
+                  <tr key={rowIndex}>
+                    <td>
+                      <Checkbox
+                        checked={selectedRows.has(row.id)}
+                        onChange={() => toggleRow(row.id)}
+                      />
+                    </td>
+                    {columns.map((col, colIndex) => {
+                      const value = row[col.key];
+                      const display = col.formatter
+                        ? formatters[col.formatter](value, lang)
+                        : value ?? "-";
+                      return (
+                        <td
+                          key={colIndex}
+                          className={`%",
+                          p-4 relative
+                          ${colIndex === 0 ? "rounded-s-4xl" : ""}
+                          ${
+                            colIndex === columns.length - 1
+                              ? "rounded-e-4xl"
+                              : ""
+                          }
+                        `}
+                          style={{
+                            paddingLeft:
+                              colIndex === 0
+                                ? `${row.level * 20}px`
+                                : undefined,
+                          }}
+                        >
+                          <div
+                            className={`absolute top-0 left-0 w-full h-full -z-50 bg-white opacity-50 ${
+                              colIndex === 0 ? "rounded-s-4xl" : ""
+                            } ${
+                              colIndex === columns.length - 1
+                                ? "rounded-e-4xl"
+                                : ""
+                            }`}
+                          ></div>
+                          {display}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan={columns.length + 1}>
+                    <EmptyState>لم يتم العثور على نتائج.</EmptyState>
+                  </td>
                 </tr>
-              ))
-            ) : (
-              <tr>
-                <td colSpan={columns.length + 1}>
-                  <EmptyState>لم يتم العثور على نتائج.</EmptyState>
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       {snackbar && (

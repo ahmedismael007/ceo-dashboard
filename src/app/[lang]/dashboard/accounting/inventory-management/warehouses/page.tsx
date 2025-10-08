@@ -15,10 +15,6 @@ const page = async ({
 
   const columns: Column[] = [
     {
-      key: "id",
-      title: "ID",
-    },
-    {
       key: "name",
       title: dict.attributes.name,
     },

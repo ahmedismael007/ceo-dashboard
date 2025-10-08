@@ -171,12 +171,7 @@ const Sidebar = ({ dict, lang }: { dict: any; lang: string }) => {
             {
               id: 1,
               title: dict.sidebar.contacts,
-              path: "contacts",
-            },
-            {
-              id: 2,
-              title: dict.sidebar.beneficiaries,
-              path: "beneficiaries",
+              path: "accounting/contacts",
             },
           ],
         },
@@ -187,38 +182,23 @@ const Sidebar = ({ dict, lang }: { dict: any; lang: string }) => {
           children: [
             {
               id: 1,
-              title: dict.sidebar.pay_roll,
-              path: "payroll",
+              title: dict.sidebar.employees,
+              path: "accounting/payroll-management/employees",
             },
             {
               id: 2,
-              title: dict.sidebar.pay_runs,
-              path: "pay-runs",
+              title: dict.sidebar.pay_roll,
+              path: "accounting/payroll-management/payroll",
             },
             {
               id: 3,
-              title: dict.sidebar.employee_payments,
-              path: "employee-payments",
+              title: dict.sidebar.pay_runs,
+              path: "accounting/payroll-management/payruns",
             },
             {
               id: 4,
-              title: dict.sidebar.employees,
-              path: "employees",
-            },
-            {
-              id: 5,
-              title: dict.sidebar.expense_approval,
-              path: "expense-approval",
-            },
-            {
-              id: 6,
-              title: dict.sidebar.expense_draft,
-              path: "expense-draft",
-            },
-            {
-              id: 7,
-              title: dict.sidebar.ebeneficiaries,
-              path: "ebeneficiaries",
+              title: dict.sidebar.payroll_payments,
+              path: "accounting/payroll-management/payroll-payments",
             },
           ],
         },
@@ -227,11 +207,15 @@ const Sidebar = ({ dict, lang }: { dict: any; lang: string }) => {
           icon: <MiscellaneousServicesIcon />,
           title: dict.sidebar.products_and_services,
           children: [
-            { id: 1, title: dict.sidebar.items, path: "items" },
+            {
+              id: 1,
+              title: dict.sidebar.items,
+              path: "accounting/inventory-management/items",
+            },
             {
               id: 2,
               title: dict.sidebar.inventory_adjustments,
-              path: "accounting/adjustments",
+              path: "accounting/inventory-management/adjustments",
             },
             {
               id: 3,
@@ -248,7 +232,7 @@ const Sidebar = ({ dict, lang }: { dict: any; lang: string }) => {
             {
               id: 1,
               title: dict.sidebar.manual_journals,
-              path: "accounting/manual-journals",
+              path: "accounting/accountant/manual-journals",
             },
             {
               id: 2,
@@ -327,7 +311,7 @@ const Sidebar = ({ dict, lang }: { dict: any; lang: string }) => {
 
   return (
     <aside
-      className={`h-auto overflow-y-auto scrollbar-none p-3 transition-all duration-200   ${
+      className={`h-auto overflow-y-auto scrollbar-none p-3 transition-all duration-200 shrink-0  ${
         isClosed ? "w-[70px]" : "w-[300px]"
       }`}
     >

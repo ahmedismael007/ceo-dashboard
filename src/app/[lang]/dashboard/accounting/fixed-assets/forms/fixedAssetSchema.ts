@@ -13,8 +13,8 @@ export function getFixedAssetSchema(dict: any, lang: string) {
         depreciation_account: z.coerce.number().min(0),
         accumulated_depreciation_account: z.coerce.number().min(0),
         notes: z.string(),
-        cost_center_id: z.coerce.number(),
-        project_id: z.coerce.number(),
+        cost_center_id: z.coerce.number().nullable(),
+        project_id: z.coerce.number().nullable(),
     });
 }
 

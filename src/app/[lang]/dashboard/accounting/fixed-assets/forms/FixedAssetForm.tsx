@@ -49,8 +49,8 @@ const FixedAssetForm = ({ dict, lang }: FormProps<FixedAssetFormValues>) => {
     depreciation_account: 0,
     accumulated_depreciation_account: 0,
     notes: "",
-    cost_center_id: 0,
-    project_id: 0,
+    cost_center_id: null,
+    project_id: null,
   };
 
   const { submit, loading } = useSubmit<FixedAssetFormValues>({
@@ -337,7 +337,6 @@ const FixedAssetForm = ({ dict, lang }: FormProps<FixedAssetFormValues>) => {
             render={({ field }) => (
               <TextField
                 {...field}
-                type="number"
                 label={dict.attributes.cost_center_id}
                 fullWidth
                 error={!!errors.cost_center_id}
@@ -355,7 +354,6 @@ const FixedAssetForm = ({ dict, lang }: FormProps<FixedAssetFormValues>) => {
             render={({ field }) => (
               <TextField
                 {...field}
-                type="number"
                 label={dict.attributes.project_id}
                 fullWidth
                 error={!!errors.project_id}
