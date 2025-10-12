@@ -28,6 +28,7 @@ import RemoveRedEyeIcon from "@mui/icons-material/RemoveRedEye";
 import FlagIcon from "@mui/icons-material/Flag";
 import AccountTreeIcon from "@mui/icons-material/AccountTree";
 import BadgeIcon from "@mui/icons-material/Badge";
+import { title } from "process";
 
 const Sidebar = ({ dict, lang }: { dict: any; lang: string }) => {
   const items = [
@@ -60,6 +61,12 @@ const Sidebar = ({ dict, lang }: { dict: any; lang: string }) => {
           icon: <AccountTreeIcon />,
           path: "organizational-structure/organization-structure",
         },
+        {
+          id: 4,
+          title: "الفروع",
+          icon: <AccountTreeIcon />,
+          path: "organizational-structure/organization-structure",
+        },
       ],
     },
     {
@@ -73,6 +80,12 @@ const Sidebar = ({ dict, lang }: { dict: any; lang: string }) => {
           title: dict.sidebar.projects,
           path: "project-management/projects",
         },
+        {
+          id: 2,
+          title: "سجل العمليات",
+          icon: <AccountTreeIcon />,
+          path: "organizational-structure/organization-structure",
+        },
       ],
     },
     {
@@ -82,6 +95,33 @@ const Sidebar = ({ dict, lang }: { dict: any; lang: string }) => {
       categories: [
         {
           id: 1,
+          title: "التوظيف",
+          children: [
+            {
+              id: 1,
+              title: "الوظائف",
+            },
+            {
+              id: 2,
+              title: "إعلانات التوظيف",
+            },
+            {
+              id: 3,
+              title: "طلبات التوظيف",
+            },
+            {
+              id: 4,
+              title: "مقابلات العمل",
+            },
+            {
+              id: 5,
+              title: "عروض العمل",
+            },
+          ],
+        },
+
+        {
+          id: 2,
           icon: <DashboardIcon />,
           title: dict.sidebar.employees,
           children: [
@@ -95,6 +135,58 @@ const Sidebar = ({ dict, lang }: { dict: any; lang: string }) => {
               title: dict.sidebar.add_new_employee,
               path: "hr/employees/add-new-employee",
             },
+          ],
+        },
+        {
+          id: 3,
+          title: "الورديات",
+        },
+        {
+          id: 4,
+          title: "الحضور والانصراف",
+        },
+        {
+          id: 5,
+          title: "الإجازات السنوية",
+        },
+        {
+          id: 6,
+          title: "الأذونات",
+        },
+        {
+          id: 7,
+          title: "المهام",
+        },
+        {
+          id: 8,
+          title: "مطالبات الموظفين",
+          children: [
+            {
+              id: 1,
+              title: "طلبات الأجازات",
+            },
+            {
+              id: 2,
+              title: "طلبات المغادرة",
+            },
+            {
+              id: 3,
+              title: "طلبات المنح الدراسية",
+            },
+          ],
+        },
+        {
+          id: 9,
+          title: "المهام",
+        },
+        {
+          id: 10,
+          title: "مؤشرات الأداء",
+          children: [
+            { id: 1, title: "تصنيفات مؤشرات الأداء" },
+            { id: 2, title: "مؤشرات الأداء" },
+            { id: 3, title: "تقييمات الموظفين" },
+            { id: 4, title: "" },
           ],
         },
       ],
@@ -276,10 +368,24 @@ const Sidebar = ({ dict, lang }: { dict: any; lang: string }) => {
       id: 6,
       title: dict.sidebar.buffet,
       icon: <CoffeeIcon />,
-      categories: [],
+      categories: [
+        { id: 1, title: "البوفيه", path: "/buffet" },
+        { id: 2, title: "الأقسام", path: "/cato" },
+        { id: 3, title: "المنتجات" },
+        { id: 4, title: "الطلبات" },
+      ],
     },
     {
       id: 7,
+      title: "المنتجات والخدمات",
+      categories: [
+        { id: 1, title: "الأقسام" },
+        { id: 2, title: "المنتجات والخدمات" },
+        { id: 3, title: " عدد المشاهدات" },
+      ],
+    },
+    {
+      id: 8,
       title: dict.sidebar.website_settings,
       icon: <LanguageIcon />,
       categories: [],

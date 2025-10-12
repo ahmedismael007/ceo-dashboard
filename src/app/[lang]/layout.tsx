@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
-import { Cairo } from "next/font/google";
+import { Tajawal } from "next/font/google";
 import "@/app/globals.css";
 import { AppRouterCacheProvider } from "@mui/material-nextjs/v15-appRouter";
 import DirectionProvider from "@/providers/DirectionProvider";
 import { LocaleParams } from "@/types/globals";
 
-const cairo = Cairo({
+const tajawal = Tajawal({
   weight: ["400", "700"],
-  variable: "--font-cairo",
+  variable: "--font-tajawal",
 });
 
 export const metadata: Metadata = {
@@ -27,7 +27,7 @@ export default async function RootLayout({
   const dir = lang === "ar" ? "rtl" : "ltr";
 
   return (
-    <html lang={lang} dir={dir} className={`${cairo.variable} antialiased`}>
+    <html lang={lang} dir={dir} className={`${tajawal.variable} antialiased`}>
       <body>
         <AppRouterCacheProvider>
           <DirectionProvider direction={dir}>{children}</DirectionProvider>

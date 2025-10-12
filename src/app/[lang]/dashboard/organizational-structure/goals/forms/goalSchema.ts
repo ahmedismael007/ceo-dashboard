@@ -11,6 +11,7 @@ export function getGoalSchema(dict: any, lang: string) {
             en: z.string().min(1, dict?.validation?.required),
             [lang]: z.string().min(1, dict?.validation?.required),
         }),
+        image: z.any().optional(), // Image file will be handled separately
     });
 }
 

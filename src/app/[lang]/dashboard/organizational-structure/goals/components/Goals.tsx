@@ -47,14 +47,19 @@ const Goals = ({ dict, lang }: { dict: any; lang: string }) => {
     setAnchorEl(event.currentTarget);
   };
   const handleCloseMenu = (action: string) => {
+    console.log("🔍 Menu action:", action);
+    console.log("🔍 Selected goal:", selectedGoal);
+
     switch (action) {
       case "edit":
         handleOpen(dict.org_structure.edit_goal, selectedGoal);
+        break;
 
       case "delete":
         destroy("project-management/goals", [selectedGoal.id]).finally(() =>
           mutate()
         );
+        break;
     }
     setAnchorEl(null);
   };
@@ -113,14 +118,24 @@ const Goals = ({ dict, lang }: { dict: any; lang: string }) => {
                         </IconButton>
                       </div>
                     </div>
-                    <div className="flex flex-col justify-center items-center gap-5">
-                      <Image
-                        src={"/images/goal.svg"}
-                        alt="goal"
-                        width={200}
-                        height={200}
-                        className="w-16 h-16 object-cover"
-                      />
+                    <div className="flex flex-col justify-center items-center gap-6 pb-6">
+                      {goal.media_url ? (
+                        // Use regular img tag for external images to avoid Next.js restrictions
+                        <img
+                          src={goal.media_url}
+                          alt="goal"
+                          className="w-16 h-16 object-cover"
+                        />
+                      ) : (
+                        // Use Next.js Image for local images
+                        <Image
+                          src="/images/goal.svg"
+                          alt="goal"
+                          width={200}
+                          height={200}
+                          className="w-16 h-16 object-cover"
+                        />
+                      )}
                       <div className="text-center">
                         <Typography variant="h6">{goal.title[lang]}</Typography>
                         <p className="text-center">{goal.description[lang]}</p>
@@ -134,7 +149,12 @@ const Goals = ({ dict, lang }: { dict: any; lang: string }) => {
         </>
       )}
       <FormDialog title={title} open={open} onClose={handleClose}>
-        <GoalForm dict={dict} lang={lang} goal={selectedGoal} />
+        <GoalForm
+          dict={dict}
+          lang={lang}
+          goal={selectedGoal}
+          onSaved={handleClose}
+        />
       </FormDialog>
 
       <Menu
