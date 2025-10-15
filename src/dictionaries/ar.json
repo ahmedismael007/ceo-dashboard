@@ -5,7 +5,6 @@
     "dir": "rtl"
   },
 
-
   "attributes": {
     "username": "اسم المستخدم",
     "name": "الاسم",
@@ -38,7 +37,7 @@
     "notes": "ملاحظات",
     "cost_center_id": "مركز التكلفة",
     "project_id": "المشروع",
-    "sku": "رمز الصنف", 
+    "sku": "رمز الصنف",
     "unit_cost": "تكلفة الوحدة",
     "unit_price": "سعر الوحدة",
     "expense_account": "حساب المصروف",
@@ -60,7 +59,7 @@
     "qty": "الكمية",
     "account": "الحساب",
     "total_adjustment_amount": "إجمالي التسوية",
-    "adjustment_id": "رقم التسوية",    
+    "adjustment_id": "رقم التسوية",
     "fullname": "الاسم الكامل",
     "user": "المستخدم",
     "country": "الدولة",
@@ -75,14 +74,12 @@
     "payslip_amount": "مبلغ مسير الرواتب",
     "employee": "الموظف",
     "amount_paid": "المبلغ المدفوع",
-   "amount_paid_dc": "المبلغ بالعملة الأساسية",
-   "branch": "الفرع",
-   "adjustment_amount": "مبلغ التسوية",
-  "adjustment_account": "حساب التسوية"
- }
+    "amount_paid_dc": "المبلغ بالعملة الأساسية",
+    "branch": "الفرع",
+    "adjustment_amount": "مبلغ التسوية",
+    "adjustment_account": "حساب التسوية"
+  },
 
-
-  ,
   "validation": {
     "email": "البريد الإلكتروني غير صالح.",
     "phone": "رقم الهاتف غير صالح.",
@@ -185,8 +182,8 @@
   },
   "accounting": {
     "warehouses_management": "إدارة المخزون",
-    "classification": "أصل" ,
-    "account_code":"كود المحاسبة",
+    "classification": "أصل",
+    "account_code": "كود المحاسبة",
     "show_in_expense_claims": "إظهار في مطالبات المصروفات",
     "is_locked": "مغلق",
     "building_number": "رقم المبنى",
@@ -194,9 +191,9 @@
     "district": "الحى",
     "city": "المدينة",
     "postal_code": "كود الباريدى",
-    "account_id" : "رقم الحساب"
+    "account_id": "رقم الحساب"
   },
-  
+
   "authentication": {
     "register": {
       "title": "إنشاء حساب جديد",
@@ -214,10 +211,37 @@
       "title": "بيانات المؤسسة",
       "description": "فضلاً قم بملء بيانات مؤسستك لاستكمال عملية التسجيل"
     }
-    
   },
   "project_management": {
-      "projects": "المشاريع",
-      "add_project": "إضافة مشروع"
+    "projects": "المشاريع",
+    "add_project": "إضافة مشروع"
+  },
+  "buffet": {
+    "buffet": "البوفيه",
+    "add_buffet": "إضافة بوفيه",
+    "edit_buffet": "تعديل البوفيه",
+    "delete_buffet": "حذف البوفيه",
+    "no_buffet": "لا يوجد بوفيه",
+    "buffet_category_arabic": "فئة البوفيه بالعربية",
+    "buffet_category_english": " فئة البوفيه بالانجليزية",
+    "buffet_category_des_ar": " وصف الفئة بالعربية",
+    "buffet_category_des_en": " وصف الفئة بالانجليزية",
+    "add_buffet_category": "إضافة فئة بوفيه",
+    "edit_buffet_category": "تعديل فئة البوفيه",
+    "delete_buffet_category": "حذف فئة البوفيه",
+    "no_buffet_category": "لا توجد فئات بوفيه",
+    "Category_name": "اسم الفئة",
+    "buffet_employee": "الموظف",
+    "buffet_active": "متاح",
+    "buffet_inActive": "غير متاح",
+    "buffet_item": "منتج البوفيه بالعربية",
+    "buffet_item_en": "منتج البوفيه بالانجليزية",
+    "buffet_desc_ar": "وصف المنتج بالعربية",
+    "buffet_desc_en": "وصف المنتج بالانجليزية",
+    "buffet_status": "حالة منتج البوفيه",
+    "buffet_time_from": "وقت بداية البوفيه",
+    "buffet_time_to": "وقت نهاية البوفيه",
+    "buffet_allow_to": "متاح لى",
+    "buffet_price": "سعر البوفيه"
   }
 }

@@ -99,8 +99,8 @@
     "api_keys": "Api keys"
   },
   "accounting": {
-    "warehouses_management" : "inventory management",
-    "classification" : "classification",
+    "warehouses_management": "inventory management",
+    "classification": "classification",
     "account_code": "account_code",
     "show_in_expense_claims": "show expense claims",
     "is_locked": "is locked",
@@ -110,7 +110,6 @@
     "city": "city",
     "postal_code": "postal code",
     "account_id": "account id"
-
   },
   "sales": {},
   "purchases": {},
@@ -136,5 +135,35 @@
       "title": "Organization Information",
       "description": "Please fill in your organization’s information to complete the registration process."
     }
+  },
+
+  "buffet": {
+    "buffet": "Buffet",
+    "add_buffet": "Add Buffet",
+    "edit_buffet": "Edit Buffet",
+    "delete_buffet": "Delete Buffet",
+    "no_buffet": "No Buffet",
+    "buffet_category_arabic": "Buffet Category (Arabic)",
+    "buffet_category_english": "Buffet Category (English)",
+    "buffet_category_des_ar": "Category Description (Arabic)",
+    "buffet_category_des_en": "Category Description (English)",
+
+    "add_buffet_category": "Add Buffet Category",
+    "edit_buffet_category": "Edit Buffet Category",
+    "delete_buffet_category": "Delete Buffet Category",
+    "no_buffet_category": "No Buffet Category",
+    "Category_name": "Category_name",
+    "buffet_employee": "Employee",
+    "buffet_active": "Active",
+    "buffet_inActive": "InActive",
+    "buffet_item": "Buffet Item with Arabic",
+    "buffet_item_en": "Buffet Item with English",
+    "buffet_desc_ar": "Product description in Arabic",
+    "buffet_desc_en": "Product description in English",
+    "buffet_status": "Buffet product status",
+    "buffet_time_from": "Buffet Time From",
+    "buffet_time_to": "Buffet Time To",
+    "buffet_allow_to": "allow to",
+    "buffet_price": "Buffet Price"
   }
 }
