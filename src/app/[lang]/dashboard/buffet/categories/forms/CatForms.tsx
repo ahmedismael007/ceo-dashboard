@@ -32,7 +32,7 @@ export default function CatForms({
   } | null>(null);
 
   const { submit } = useSubmit({
-    resource: "buffet/categories",
+    resource: "buffet/buffet-categories",
     mode: defaultValues ? "update" : "create",
     id: params.id as string,
     onSuccess: (res: any) => {
@@ -89,16 +89,16 @@ export default function CatForms({
       </FormControl>
 
       {/* English Name */}
-      <FormControl error={!!errors.title?.[lang]}>
+      <FormControl error={!!errors.title?.en}>
         <Controller
           control={control}
-          name={`title.${lang}`}
+          name="title.en"
           defaultValue=""
           render={({ field }) => (
             <TextField
               {...field}
               label={dict.buffet.buffet_category_english}
-              helperText={errors.title?.[lang]?.message}
+              helperText={errors.title?.en?.message}
             />
           )}
         />
@@ -121,46 +121,21 @@ export default function CatForms({
       </FormControl>
 
       {/* English Description */}
-      <FormControl error={!!errors.description?.[lang]}>
+      <FormControl error={!!errors.description?.en}>
         <Controller
           control={control}
-          name={`description.${lang}`}
+          name="description.en"
           defaultValue=""
           render={({ field }) => (
             <TextField
               {...field}
               label={dict.buffet.buffet_category_des_en}
-              helperText={errors.description?.[lang]?.message}
+              helperText={errors.description?.en?.message}
             />
           )}
         />
       </FormControl>
 
-      <FormControl error={!!errors.buffet_id}>
-        <InputLabel shrink>{dict.attributes.tax_type}</InputLabel>
-        <Controller
-          control={control}
-          name="buffet_id"
-          render={({ field }) => (
-            <Select
-              {...field}
-              value={field.value ?? 0}
-              displayEmpty
-              label={dict.attributes.tax_type}
-            >
-              <MenuItem value="" disabled>
-                {dict.messages.tax_type}
-              </MenuItem>
-              {/* {buffet_id.map((t: any) => (
-                <MenuItem key={t.value} value={t.value}>
-                  {t.label}
-                </MenuItem>
-              ))} */}
-            </Select>
-          )}
-        />
-        <FormHelperText>{errors.buffet_id?.message}</FormHelperText>
-      </FormControl>
       {/* Submit Button */}
       <Box className="md:col-span-2" display="flex" justifyContent="end">
         <Button

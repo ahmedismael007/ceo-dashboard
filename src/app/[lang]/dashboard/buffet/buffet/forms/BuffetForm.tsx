@@ -11,32 +11,35 @@ import {
   InputLabel,
   Select,
   MenuItem,
-  Typography,
 } from "@mui/material";
 import SaveAsIcon from "@mui/icons-material/SaveAs";
 import { useParams } from "next/navigation";
 import { AxiosError } from "axios";
 import SnackbarAlert from "@/components/Snackbar";
 import { useSubmit } from "@/hooks/useSubmit";
+import { useIndex, show } from "@/lib/api/apiService"; // ✅ import show
 import { FormProps } from "@/types/globals";
 import { getBuffetSchema, BuffetFormValues } from "./BuffetSchema";
 
-export default function CatForms({
+export default function BuffetForm({
   dict,
   lang,
   defaultValues,
 }: FormProps<BuffetFormValues>) {
   const params = useParams();
+  const buffetId = params?.id as string | undefined;
 
   const [snackbar, setSnackbar] = React.useState<{
     message: string;
     severity: "success" | "error" | "warning" | "info";
   } | null>(null);
 
+  const [loading, setLoading] = React.useState(false);
+
   const { submit } = useSubmit({
-    resource: "buffet/buffet-items",
-    mode: defaultValues ? "update" : "create",
-    id: params?.id as string,
+    resource: "/buffet",
+    mode: buffetId ? "update" : "create", // ✅ detect mode by id
+    id: buffetId,
     onSuccess: (res: any) => {
       setSnackbar({
         message: res.message || "تم الحفظ بنجاح ✅",
@@ -63,12 +66,27 @@ export default function CatForms({
     defaultValues,
   });
 
+  // ✅ Fetch existing buffet data by ID
   React.useEffect(() => {
-    if (defaultValues) {
-      // ensure reset keeps the same shape
-      reset({ ...defaultValues });
-    }
-  }, [defaultValues, reset]);
+    const fetchBuffet = async () => {
+      if (!buffetId) return;
+      setLoading(true);
+      try {
+        const { data } = await show<BuffetFormValues>("buffet", buffetId);
+        reset(data); // ✅ populate form fields
+      } catch (err) {
+        console.error(err);
+        setSnackbar({
+          message: "فشل تحميل بيانات البوفيه 😢",
+          severity: "error",
+        });
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchBuffet();
+  }, [buffetId, reset]);
 
   return (
     <Box
@@ -77,7 +95,7 @@ export default function CatForms({
       noValidate
       className="grid grid-cols-1 md:grid-cols-2 gap-7"
     >
-      {/* Arabic Name (title[lang]) */}
+      {/* Arabic Name */}
       <FormControl error={!!errors.name?.[lang]}>
         <Controller
           control={control}
@@ -88,6 +106,7 @@ export default function CatForms({
               {...field}
               label={dict.buffet.buffet_item}
               helperText={errors.name?.[lang]?.message as string | undefined}
+              disabled={loading}
             />
           )}
         />
@@ -104,195 +123,46 @@ export default function CatForms({
               {...field}
               label={dict.buffet.buffet_item_en}
               helperText={errors.name?.en?.message as string | undefined}
+              disabled={loading}
             />
           )}
         />
       </FormControl>
 
-      {/* Arabic Description */}
-      <FormControl error={!!errors.description?.[lang]}>
+      {/* Branch Selection */}
+      <FormControl fullWidth error={!!errors.branch_id}>
+        <InputLabel id="branch-label">{dict.buffet.buffet_breanch}</InputLabel>
         <Controller
           control={control}
-          name={`description.${lang}`}
+          name="branch_id"
           defaultValue=""
-          render={({ field }) => (
-            <TextField
-              {...field}
-              label={dict.buffet.buffet_desc_ar}
-              helperText={
-                errors.description?.[lang]?.message as string | undefined
-              }
-            />
-          )}
-        />
-      </FormControl>
-
-      {/* English Description */}
-      <FormControl error={!!errors.description?.en}>
-        <Controller
-          control={control}
-          name="description.en"
-          defaultValue=""
-          render={({ field }) => (
-            <TextField
-              {...field}
-              label={dict.buffet.buffet_desc_en}
-              helperText={errors.description?.en?.message as string | undefined}
-            />
-          )}
-        />
-      </FormControl>
-
-      <FormControl error={!!errors.is_active}>
-        <Controller
-          control={control}
-          name="is_active"
-          defaultValue={undefined}
-          render={({ field }) => (
-            <Select {...field} displayEmpty>
-              <MenuItem value="" disabled>
-                {dict.messages.select_status}
-              </MenuItem>
-              <MenuItem value={dict.buffet.buffet_active}>
-                {dict.buffet.buffet_active}
-              </MenuItem>
-              <MenuItem value={dict.buffet.buffet_inactive}>
-                {dict.buffet.buffet_inActive}
-              </MenuItem>
-            </Select>
-          )}
-        />
-        <InputLabel>{dict.buffet.buffet_status}</InputLabel>
-
-        <FormHelperText>
-          {errors.buffet_category_id?.message as string}
-        </FormHelperText>
-      </FormControl>
-      {/* Buffet (buffet_id) */}
-      <FormControl error={!!errors.buffet_category_id}>
-        <Controller
-          control={control}
-          name="buffet_category_id"
-          defaultValue={undefined}
           render={({ field }) => (
             <Select
               {...field}
-              value={field.value ?? ""}
-              displayEmpty
-              label={dict.buffet.add_buffet_category}
+              labelId="branch-label"
+              label={dict.buffet.buffet_breanch}
+              value={field.value || ""}
+              onChange={(e) => field.onChange(e.target.value)}
+              disabled={loading}
             >
-              <MenuItem value=" buffet_category_id" disabled>
-                {dict.buffet.add_buffet_category}
+              <MenuItem value="">
+                <em>اختر الفرع</em>
               </MenuItem>
-              {/* Replace these with real options */}
             </Select>
           )}
         />
-        <InputLabel>{dict.buffet.add_buffet_category}</InputLabel>
-
         <FormHelperText>
-          {errors.buffet_category_id?.message as string}
+          {errors.branch_id?.message as string | undefined}
         </FormHelperText>
       </FormControl>
 
-      {/* From */}
-
-      <FormControl error={!!errors.from}>
-        <Typography
-          sx={{
-            color: "text.primary",
-          }}
-        >
-          {dict.buffet.buffet_time_from}
-        </Typography>
-        <Controller
-          control={control}
-          name="from"
-          defaultValue="12:00"
-          render={({ field }) => (
-            <TextField
-              {...field}
-              type="time"
-              label={dict.buffet.from}
-              helperText={errors.from?.message as string | undefined}
-            />
-          )}
-        />
-      </FormControl>
-
-      {/* To */}
-      <FormControl error={!!errors.to}>
-        <Typography
-          sx={{
-            color: "text.primary",
-          }}
-        >
-          {dict.buffet.buffet_time_to}
-        </Typography>
-        <Controller
-          control={control}
-          name="to"
-          defaultValue=""
-          render={({ field }) => (
-            <TextField
-              {...field}
-              type="time"
-              label={dict.buffet.to}
-              InputLabelProps={{ shrink: true }}
-              helperText={errors.to?.message as string | undefined}
-            />
-          )}
-        />
-      </FormControl>
-
-      {/* Type — uses dict.buffet.buffet_employee and 'vip' (keeps same) */}
-      <FormControl error={!!errors.type}>
-        <Controller
-          control={control}
-          name="type"
-          defaultValue={""}
-          render={({ field }) => (
-            <Select {...field} displayEmpty>
-              <MenuItem value="" disabled>
-                {dict.messages.select_type}
-              </MenuItem>
-              <MenuItem value={dict.buffet.buffet_employee}>
-                {dict.buffet.buffet_employee}
-              </MenuItem>
-              <MenuItem value={"vip"}>
-                {dict.buffet.buffet_vip ?? "VIP"}
-              </MenuItem>
-            </Select>
-          )}
-        />
-        <InputLabel>{dict.buffet.buffet_allow_to}</InputLabel>
-
-        <FormHelperText>{errors.type?.message as string}</FormHelperText>
-      </FormControl>
-
-      <FormControl error={!!errors.price}>
-        <Controller
-          control={control}
-          name="price"
-          render={({ field }) => (
-            <TextField
-              {...field}
-              type="number"
-              label={dict.buffet.buffet_price}
-              helperText={errors.price?.message as string | undefined}
-              InputLabelProps={{ shrink: true }}
-            />
-          )}
-        />
-      </FormControl>
-
-      {/* Submit */}
+      {/* Submit Button */}
       <Box className="md:col-span-2" display="flex" justifyContent="end">
         <Button
           type="submit"
           variant="contained"
           color="primary"
-          disabled={isSubmitting}
+          disabled={isSubmitting || loading}
           startIcon={<SaveAsIcon />}
         >
           {dict.actions?.save ?? "حفظ البيانات"}

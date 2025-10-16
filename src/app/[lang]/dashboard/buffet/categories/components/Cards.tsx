@@ -15,30 +15,13 @@ import {
   Typography,
 } from "@mui/material";
 import Image from "next/image";
-const categories = [
-  {
-    id: 1,
-    title: "Category 1",
-  },
-  {
-    id: 2,
-    title: "Category 2",
-  },
-  {
-    id: 3,
-    title: "Category 3",
-  },
-  {
-    id: 4,
-    title: "Category 4",
-  },
-  {
-    id: 5,
-    title: "Category 5",
-  },
-];
+
 const Cards = ({ dict, lang }: { dict: any; lang: string }) => {
-  const { isLoading, error } = useIndex("buffet-categories");
+  const {
+    data: categories,
+    isLoading,
+    error,
+  } = useIndex("buffet/buffet-categories");
 
   return (
     <div className="mx-auto container mt-10">
@@ -49,24 +32,55 @@ const Cards = ({ dict, lang }: { dict: any; lang: string }) => {
             <Skeleton variant="text" width={60} height={20} />
           </div>
           <Skeleton variant="text" width={30} height={20} />
+          <Skeleton
+            variant="rectangular"
+            height={40}
+            animation="wave"
+            sx={{ borderRadius: 3, width: 300 }}
+          />
         </>
       ) : (
-        <div className="grid grid-cols-4 sm:grid-cols-5 gap-5">
-          {categories?.map((cat: any) => (
-            <Card
-              key={cat.id}
-              elevation={2}
-              sx={{
+        <div>
+          <TextField
+            id="search"
+            placeholder="Search"
+            variant="outlined"
+            size="small"
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start">
+                  <Search style={{ color: "#6B7280" }} />
+                </InputAdornment>
+              ),
+            }}
+            sx={{
+              "& .MuiOutlinedInput-root": {
                 borderRadius: 3,
-                "&:hover": { boxShadow: 6 },
-                transition: "all 0.2s ease",
-              }}
-            >
-              <CardContent>
-                <Typography variant="h5">{cat.title}</Typography>
-              </CardContent>
-            </Card>
-          ))}
+                bgcolor: "background.paper",
+              },
+              "& input": {
+                pl: 0.5,
+              },
+              width: 300,
+            }}
+          />
+          <div className="grid grid-cols-4 sm:grid-cols-5 gap-5">
+            {categories?.map((cat: any) => (
+              <Card
+                key={cat.id}
+                elevation={2}
+                sx={{
+                  borderRadius: 3,
+                  "&:hover": { boxShadow: 6 },
+                  transition: "all 0.2s ease",
+                }}
+              >
+                <CardContent>
+                  <Typography variant="h5">{cat.title}</Typography>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
         </div>
       )}
     </div>
