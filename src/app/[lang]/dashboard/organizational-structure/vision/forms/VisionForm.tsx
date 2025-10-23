@@ -159,7 +159,7 @@ const VisionForm: React.FC<VisionFormProps> = ({
 
   // Regular submit for text-only data
   const { submit, loading } = useSubmit({
-    resource: "project-management/visions",
+    resource: "visions",
     mode: vision?.id ? "update" : "create",
     id: vision?.id,
     onSuccess: (res: any) => {
@@ -184,8 +184,8 @@ const VisionForm: React.FC<VisionFormProps> = ({
   // FormData submit for image uploads
   const { submit: submitFormData, loading: loadingFormData } = useSubmit({
     resource: vision?.id
-      ? `project-management/visions/${vision.id}`
-      : "project-management/visions",
+      ? `visions/${vision.id}`
+      : "visions",
     mode: "create", // Always use create mode for FormData (POST request)
     id: undefined,
     onSuccess: (res: any) => {

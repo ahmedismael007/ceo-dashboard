@@ -22,7 +22,7 @@ import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
 
 const Goals = ({ dict, lang }: { dict: any; lang: string }) => {
-  const { data, isLoading, mutate } = useIndex("project-management/goals");
+  const { data, isLoading, mutate } = useIndex("goals");
   const [open, setOpen] = React.useState(false);
   const [title, setTitle] = React.useState("");
   const [selectedGoal, setSelectedGoal] = React.useState<any>(null);
@@ -56,7 +56,7 @@ const Goals = ({ dict, lang }: { dict: any; lang: string }) => {
         break;
 
       case "delete":
-        destroy("project-management/goals", [selectedGoal.id]).finally(() =>
+        destroy("goals", [selectedGoal.id]).finally(() =>
           mutate()
         );
         break;

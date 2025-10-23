@@ -19,10 +19,10 @@ export interface Project {
   end_datetime: string;
   estimated_datetime: string;
   status: string;
-  notes: string;
   created_at: string;
   updated_at: string;
   sprints?: Sprint[];
+  users?: User[];
 }
 
 export interface Sprint {
@@ -30,17 +30,18 @@ export interface Sprint {
   name: {
     ar: string;
     en: string;
-  };
+  } | string;
   description: {
     ar: string;
     en: string;
-  };
+  } | string;
   project_id: number;
   start_date: string;
   end_date: string;
   status: string;
   created_at: string;
   updated_at: string;
+  tasks?: any[]; // Add tasks array for sprint with tasks
 }
 
 export interface Department {
@@ -51,28 +52,27 @@ export interface Department {
   };
   description: string;
   parent_id: number | null;
-  manager_id: number | null;
-  is_active: boolean;
   created_at: string;
   updated_at: string;
-  level: number;
-  is_root: boolean;
-  has_children: boolean;
-  children_count: number;
-  path: Array<{ id: number; name: { ar: string; en: string } }>;
 }
 
 export interface User {
   id: number;
-  name: string;
+  first_name: string;
+  last_name: string;
+  username: string;
   email: string;
-  avatar?: string;
+  created_at: string;
+  updated_at: string;
 }
 
-export interface ApiResponse<T> {
+interface ApiResponse<T> {
+  status: boolean;
+  messages: {
+    ar: string;
+    en: string;
+  };
   data: T;
-  message: string;
-  success: boolean;
 }
 
 class ProjectManagementApi {
@@ -106,132 +106,77 @@ class ProjectManagementApi {
   async createProject(projectData: any): Promise<Project> {
     console.log('Sending project data:', projectData); // Debug log
     
-    const response = await fetch(`${API_BASE_URL}/projects`, {
-      method: 'POST',
-      headers: getApiHeaders(),
-      mode: 'cors',
-      body: JSON.stringify(projectData),
-    });
+    try {
+      const response = await fetch(`${API_BASE_URL}/projects`, {
+        method: 'POST',
+        headers: getApiHeaders(),
+        body: JSON.stringify(projectData),
+      });
 
-    console.log('Response status:', response.status); // Debug log
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error('Server response:', errorText);
+        throw new Error(`HTTP error! status: ${response.status}, response: ${errorText}`);
+      }
 
-    if (!response.ok) {
-      const errorData = await response.text();
-      console.error('API Error:', errorData); // Debug log
-      throw new Error(`HTTP error! status: ${response.status}, message: ${errorData}`);
-    }
-
-    const data = await response.json();
-    return data.data;
-  }
-
-  async updateProject(id: number, projectData: any): Promise<Project> {
-    console.log('Updating project data:', projectData); // Debug log
-    
-    const response = await fetch(`${API_BASE_URL}/projects/${id}`, {
-      method: 'PUT',
-      headers: getApiHeaders(),
-      mode: 'cors',
-      body: JSON.stringify(projectData),
-    });
-
-    console.log('Update response status:', response.status); // Debug log
-
-    if (!response.ok) {
-      const errorData = await response.text();
-      console.error('Update API Error:', errorData); // Debug log
-      throw new Error(`HTTP error! status: ${response.status}, message: ${errorData}`);
-    }
-
-    const data = await response.json();
-    return data.data;
-  }
-
-  async deleteProject(id: number): Promise<void> {
-    const response = await fetch(`${API_BASE_URL}/projects/${id}`, {
-      method: 'DELETE',
-      headers: getApiHeaders(),
-      mode: 'cors',
-    });
-
-    if (!response.ok) {
-      const errorData = await response.text();
-      throw new Error(`HTTP error! status: ${response.status}, message: ${errorData}`);
+      const data = await response.json();
+      console.log('Server response:', data); // Debug log
+      return data.data;
+    } catch (error) {
+      console.error('Error creating project:', error);
+      throw handleApiError(error);
     }
   }
 
-  // Get project with its sprints
-  async getProjectWithSprints(id: number): Promise<Project> {
-    const response = await fetch(`${API_BASE_URL}/projects/${id}/sprints`, {
-      method: 'GET',
-      headers: getApiHeaders(),
-      mode: 'cors',
-    });
+  async updateProject(projectId: number, projectData: any): Promise<Project> {
+    try {
+      const response = await fetch(`${API_BASE_URL}/projects/${projectId}`, {
+        method: 'PUT',
+        headers: getApiHeaders(),
+        body: JSON.stringify(projectData),
+      });
 
-    if (!response.ok) {
-      const errorData = await response.text();
-      throw new Error(`HTTP error! status: ${response.status}, message: ${errorData}`);
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const data = await response.json();
+      return data.data;
+    } catch (error) {
+      console.error('Error updating project:', error);
+      throw handleApiError(error);
     }
-
-    const data = await response.json();
-    return data.data;
   }
 
-  // Get sprints for a specific project
-  async getProjectSprints(projectId: number): Promise<Sprint[]> {
-    const response = await fetch(`${API_BASE_URL}/projects/${projectId}/sprints`, {
-      method: 'GET',
-      headers: getApiHeaders(),
-      mode: 'cors',
-    });
+  async deleteProject(projectId: number): Promise<void> {
+    try {
+      const response = await fetch(`${API_BASE_URL}/projects/${projectId}`, {
+        method: 'DELETE',
+        headers: getApiHeaders(),
+      });
 
-    if (!response.ok) {
-      const errorData = await response.text();
-      throw new Error(`HTTP error! status: ${response.status}, message: ${errorData}`);
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+    } catch (error) {
+      console.error('Error deleting project:', error);
+      throw handleApiError(error);
     }
-
-    const data = await response.json();
-    return data.data.sprints || [];
   }
 
-  async getProjectsWithSprintsAndTasks(): Promise<Project[]> {
-    const response = await this.fetchApi<Project[]>('/projects-with-sprints-tasks');
+  async getProjectWithSprints(projectId: number): Promise<Project> {
+    const response = await this.fetchApi<Project>(`/projects-with-sprints/${projectId}`);
     return response.data;
   }
 
-  async getProjectWithSprintsAndTasks(id: number): Promise<Project> {
-    const response = await this.fetchApi<Project>(`/projects-with-sprints-tasks/${id}`);
-    return response.data;
-  }
-
-  async getProjectsWithSprints(): Promise<Project[]> {
-    const response = await this.fetchApi<Project[]>('/projects-with-sprints');
-    return response.data;
-  }
-
-  async getProjectById(id: number): Promise<Project> {
-    const response = await this.fetchApi<Project>(`/projects/${id}`);
+  async getProjectWithSprintsAndTasks(projectId: number): Promise<Project> {
+    const response = await this.fetchApi<Project>(`/projects-with-sprints-tasks/${projectId}`);
     return response.data;
   }
 
   // Departments API
   async getAllDepartments(): Promise<Department[]> {
     const response = await this.fetchApi<Department[]>('/departments');
-    return response.data;
-  }
-
-  async getDepartmentTree(): Promise<Department[]> {
-    const response = await this.fetchApi<Department[]>('/departments/tree');
-    return response.data;
-  }
-
-  async getRootDepartments(): Promise<Department[]> {
-    const response = await this.fetchApi<Department[]>('/departments/roots');
-    return response.data;
-  }
-
-  async getDepartmentsWithProjects(): Promise<Department[]> {
-    const response = await this.fetchApi<Department[]>('/departments-with-projects');
     return response.data;
   }
 
@@ -246,66 +191,368 @@ class ProjectManagementApi {
     return response.data;
   }
 
-  // Project Statistics
-  async getProjectStats() {
+  // Add user to project
+  async addUserToProject(projectId: number, userId: number): Promise<void> {
+    try {
+      const response = await fetch(`${API_BASE_URL}/projects/${projectId}/users`, {
+        method: 'POST',
+        headers: getApiHeaders(),
+        body: JSON.stringify({ user_id: userId }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+    } catch (error) {
+      console.error('Error adding user to project:', error);
+      throw handleApiError(error);
+    }
+  }
+
+  // Remove user from project
+  async removeUserFromProject(projectId: number, userId: number): Promise<void> {
+    try {
+      const response = await fetch(`${API_BASE_URL}/projects/${projectId}/users/${userId}`, {
+        method: 'DELETE',
+        headers: getApiHeaders(),
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+    } catch (error) {
+      console.error('Error removing user from project:', error);
+      throw handleApiError(error);
+    }
+  }
+
+  // Get project statistics
+  async getProjectStats(): Promise<any> {
     try {
       const projects = await this.getAllProjects();
       
-      // Count projects by actual status values from backend
-      const statusCounts = projects.reduce((acc, project) => {
-        const status = project.status?.toLowerCase() || 'unknown';
-        acc[status] = (acc[status] || 0) + 1;
-        return acc;
-      }, {} as Record<string, number>);
-
+      // Calculate stats from projects
       const stats = {
         total: projects.length,
-        // Main status categories based on your database
-        pending: statusCounts['pending'] || 0,
-        approved: statusCounts['approved'] || 0,
-        in_progress: statusCounts['in_progress'] || 0,
-        cancelled: statusCounts['cancelled'] || 0,
-        completed: statusCounts['completed'] || 0,
-        accepted: statusCounts['accepted'] || 0,
-        // Legacy mappings for backward compatibility
-        active: (statusCounts['active'] || 0) + 
-                (statusCounts['in_progress'] || 0) + 
-                (statusCounts['in-progress'] || 0) + 
-                (statusCounts['ongoing'] || 0),
-        // Add all other statuses found in the data
-        paused: statusCounts['paused'] || 0,
-        archived: statusCounts['archived'] || 0,
-        planning: statusCounts['planning'] || 0,
-        review: statusCounts['review'] || 0,
-        testing: statusCounts['testing'] || 0,
-        deployed: statusCounts['deployed'] || 0,
-        maintenance: statusCounts['maintenance'] || 0,
-        // Include any unknown statuses
-        ...Object.keys(statusCounts).reduce((acc, status) => {
-          if (!['pending', 'approved', 'cancelled', 'completed', 'accepted', 'active', 'in_progress', 
-                'in-progress', 'ongoing', 'paused', 'archived', 'planning', 'review', 'testing', 
-                'deployed', 'maintenance'].includes(status)) {
-            acc[status] = statusCounts[status];
-          }
-          return acc;
-        }, {} as Record<string, number>)
+        pending: projects.filter(p => p.status === 'pending').length,
+        approved: projects.filter(p => p.status === 'approved').length,
+        in_progress: projects.filter(p => p.status === 'in_progress').length,
+        cancelled: projects.filter(p => p.status === 'cancelled').length,
+        completed: projects.filter(p => p.status === 'completed').length,
+        accepted: projects.filter(p => p.status === 'accepted').length,
       };
-
-
+      
       return stats;
     } catch (error) {
-      console.error('Error getting project stats:', error);
-      return {
-        total: 0,
-        pending: 0,
-        approved: 0,
-        in_progress: 0,
-        cancelled: 0,
-        completed: 0,
-        accepted: 0,
-      };
+      console.error('Error fetching project stats:', error);
+      throw handleApiError(error);
     }
   }
+
+  // Get sprint with tasks
+  async getSprintWithTasks(sprintId: number): Promise<Sprint> {
+    try {
+      const response = await fetch(`${API_BASE_URL}/sprints-with-tasks/${sprintId}`, {
+        method: 'GET',
+        headers: getApiHeaders(),
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const data = await response.json();
+      return data.data; // Extract data from API response
+    } catch (error) {
+      console.error('Error fetching sprint with tasks:', error);
+      throw handleApiError(error);
+    }
+  }
+
+  // Sprint Management
+  async createSprint(sprintData: any): Promise<Sprint> {
+    try {
+      const response = await fetch(`${API_BASE_URL}/sprints`, {
+        method: 'POST',
+        headers: getApiHeaders(),
+        body: JSON.stringify(sprintData),
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const data = await response.json();
+      return data.data;
+    } catch (error) {
+      console.error('Error creating sprint:', error);
+      throw handleApiError(error);
+    }
+  }
+
+  async updateSprint(sprintId: number, sprintData: any): Promise<Sprint> {
+    try {
+      const response = await fetch(`${API_BASE_URL}/sprints/${sprintId}`, {
+        method: 'PUT',
+        headers: getApiHeaders(),
+        body: JSON.stringify(sprintData),
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const data = await response.json();
+      return data.data;
+    } catch (error) {
+      console.error('Error updating sprint:', error);
+      throw handleApiError(error);
+    }
+  }
+
+  // Status Management
+  async getProjectStatuses(projectId: number): Promise<any[]> {
+    try {
+      const response = await fetch(`${API_BASE_URL}/statuses?project_id=${projectId}`, {
+        method: 'GET',
+        headers: getApiHeaders(),
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const data = await response.json();
+      return data.data;
+    } catch (error) {
+      console.error('Error fetching project statuses:', error);
+      throw handleApiError(error);
+    }
+  }
+
+  async createStatus(statusData: any): Promise<any> {
+    try {
+      const response = await fetch(`${API_BASE_URL}/statuses`, {
+        method: 'POST',
+        headers: getApiHeaders(),
+        body: JSON.stringify(statusData),
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const data = await response.json();
+      return data.data;
+    } catch (error) {
+      console.error('Error creating status:', error);
+      throw handleApiError(error);
+    }
+  }
+
+  async updateStatus(statusId: number, statusData: any): Promise<any> {
+    try {
+      const response = await fetch(`${API_BASE_URL}/statuses/${statusId}`, {
+        method: 'PUT',
+        headers: getApiHeaders(),
+        body: JSON.stringify(statusData),
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const data = await response.json();
+      return data.data;
+    } catch (error) {
+      console.error('Error updating status:', error);
+      throw handleApiError(error);
+    }
+  }
+
+  async deleteStatus(statusId: number): Promise<void> {
+    try {
+      const response = await fetch(`${API_BASE_URL}/statuses/${statusId}`, {
+        method: 'DELETE',
+        headers: getApiHeaders(),
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+    } catch (error) {
+      console.error('Error deleting status:', error);
+      throw handleApiError(error);
+    }
+  }
+
+  // Task Management
+  async createTask(taskData: any): Promise<any> {
+    try {
+      const response = await fetch(`${API_BASE_URL}/tasks`, {
+        method: 'POST',
+        headers: getApiHeaders(),
+        body: JSON.stringify(taskData),
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const data = await response.json();
+      return data.data;
+    } catch (error) {
+      console.error('Error creating task:', error);
+      throw handleApiError(error);
+    }
+  }
+
+  async updateTask(taskId: number, taskData: any): Promise<any> {
+    try {
+      const response = await fetch(`${API_BASE_URL}/tasks/${taskId}`, {
+        method: 'PUT',
+        headers: getApiHeaders(),
+        body: JSON.stringify(taskData),
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const data = await response.json();
+      return data.data;
+    } catch (error) {
+      console.error('Error updating task:', error);
+      throw handleApiError(error);
+    }
+  }
+
+  async deleteTask(taskId: number): Promise<void> {
+    try {
+      const response = await fetch(`${API_BASE_URL}/tasks/${taskId}`, {
+        method: 'DELETE',
+        headers: getApiHeaders(),
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+    } catch (error) {
+      console.error('Error deleting task:', error);
+      throw handleApiError(error);
+    }
+  }
+
+  // Task User Management
+  async addUserToTask(taskId: number, userId: number): Promise<void> {
+    try {
+      const response = await fetch(`${API_BASE_URL}/tasks/${taskId}/users`, {
+        method: 'POST',
+        headers: getApiHeaders(),
+        body: JSON.stringify({ user_id: userId }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+    } catch (error) {
+      console.error('Error adding user to task:', error);
+      throw handleApiError(error);
+    }
+  }
+
+  async removeUserFromTask(taskId: number, userId: number): Promise<void> {
+    try {
+      const response = await fetch(`${API_BASE_URL}/tasks/${taskId}/users/${userId}`, {
+        method: 'DELETE',
+        headers: getApiHeaders(),
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+    } catch (error) {
+      console.error('Error removing user from task:', error);
+      throw handleApiError(error);
+    }
+  }
+
+  // Comments API
+  async getTaskComments(taskId: number): Promise<any[]> {
+    try {
+      const response = await fetch(`${API_BASE_URL}/tasks/${taskId}/comments`, {
+        method: 'GET',
+        headers: getApiHeaders(),
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const data = await response.json();
+      return data.data || [];
+    } catch (error) {
+      console.error('Error fetching task comments:', error);
+      throw handleApiError(error);
+    }
+  }
+
+  async addTaskComment(taskId: number, commentData: { content: string; user_id: number }): Promise<any> {
+    try {
+      const response = await fetch(`${API_BASE_URL}/tasks/${taskId}/comments`, {
+        method: 'POST',
+        headers: getApiHeaders(),
+        body: JSON.stringify(commentData),
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const data = await response.json();
+      return data.data;
+    } catch (error) {
+      console.error('Error adding task comment:', error);
+      throw handleApiError(error);
+    }
+  }
+
+  async updateTaskComment(commentId: number, commentData: { content: string }): Promise<any> {
+    try {
+      const response = await fetch(`${API_BASE_URL}/comments/${commentId}`, {
+        method: 'PUT',
+        headers: getApiHeaders(),
+        body: JSON.stringify(commentData),
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const data = await response.json();
+      return data.data;
+    } catch (error) {
+      console.error('Error updating task comment:', error);
+      throw handleApiError(error);
+    }
+  }
+
+  async deleteTaskComment(commentId: number): Promise<void> {
+    try {
+      const response = await fetch(`${API_BASE_URL}/comments/${commentId}`, {
+        method: 'DELETE',
+        headers: getApiHeaders(),
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+    } catch (error) {
+      console.error('Error deleting task comment:', error);
+      throw handleApiError(error);
+    }
+  }
+
 }
 
 export const projectManagementApi = new ProjectManagementApi();

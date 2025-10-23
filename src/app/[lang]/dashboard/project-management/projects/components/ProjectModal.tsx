@@ -130,6 +130,7 @@ const ProjectModal: React.FC<ProjectModalProps> = ({
     }));
   };
 
+
   const handleSubmit = async () => {
     try {
       setLoading(true);
@@ -170,16 +171,19 @@ const ProjectModal: React.FC<ProjectModalProps> = ({
         owner_id: parseInt(formData.owner_id),
         status: formData.status,
         notes: formData.notes || '',
-        start_datetime: formData.start_datetime ? `${formData.start_datetime}T00:00:00.000Z` : null,
-        end_datetime: formData.end_datetime ? `${formData.end_datetime}T23:59:59.000Z` : null,
-        estimated_datetime: formData.estimated_datetime ? `${formData.estimated_datetime}T23:59:59.000Z` : null,
+        start_datetime: formData.start_datetime ? `${formData.start_datetime}T00:00:00.000Z` : new Date().toISOString(),
+        end_datetime: formData.end_datetime ? `${formData.end_datetime}T23:59:59.000Z` : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+        estimated_datetime: formData.estimated_datetime ? `${formData.estimated_datetime}T23:59:59.000Z` : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
       };
 
+      let savedProject;
       if (isEditMode && project) {
-        await projectManagementApi.updateProject(project.id, projectData);
+        savedProject = await projectManagementApi.updateProject(project.id, projectData);
       } else {
-        await projectManagementApi.createProject(projectData);
+        savedProject = await projectManagementApi.createProject(projectData);
+        console.log('Created project:', savedProject); // Debug log
       }
+
 
       onSuccess();
       onClose();
@@ -360,6 +364,7 @@ const ProjectModal: React.FC<ProjectModalProps> = ({
             value={formData.notes}
             onChange={(e) => handleInputChange('notes', e.target.value)}
           />
+
         </Box>
       </DialogContent>
 

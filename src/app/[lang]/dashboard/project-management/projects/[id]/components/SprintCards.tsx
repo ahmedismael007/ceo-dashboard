@@ -17,6 +17,8 @@ import {
   CalendarToday,
 } from "@mui/icons-material";
 import { Sprint } from "@/services/projectManagementApi";
+import Link from "next/link";
+import { useParams } from "next/navigation";
 
 interface SprintCardsProps {
   sprints: Sprint[];
@@ -25,6 +27,7 @@ interface SprintCardsProps {
 }
 
 const SprintCards = ({ sprints, loading, lang = 'en' }: SprintCardsProps) => {
+  const params = useParams();
   
   const getStatusColor = (status: string) => {
     switch (status?.toLowerCase()) {
@@ -101,17 +104,17 @@ const SprintCards = ({ sprints, loading, lang = 'en' }: SprintCardsProps) => {
               </CardContent>
             </Card>
           ) : (
-            <Card
-              key={sprint.id}
-              sx={{
-                borderRadius: 3,
-                boxShadow: 3,
-                transition: "all 0.2s ease",
-                "&:hover": { boxShadow: 6 },
-                height: "90%",
-              }}
-              className="cursor-pointer relative"
-            >
+            <Link href={`/${lang}/dashboard/project-management/projects/${params.id}/sprints/${sprint.id}`} key={sprint.id}>
+              <Card
+                sx={{
+                  borderRadius: 3,
+                  boxShadow: 3,
+                  transition: "all 0.2s ease",
+                  "&:hover": { boxShadow: 6 },
+                  height: "90%",
+                }}
+                className="cursor-pointer relative"
+              >
               {/* Header */}
               <CardContent className="flex justify-between mt-1">
                 <h1 className="text-lg font-semibold text-gray-900">
@@ -206,6 +209,7 @@ const SprintCards = ({ sprints, loading, lang = 'en' }: SprintCardsProps) => {
                 </div>
               </CardContent>
             </Card>
+            </Link>
           )
         )}
       </div>

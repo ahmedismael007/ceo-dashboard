@@ -150,8 +150,8 @@ const GoalForm: React.FC<VisionFormProps> = ({ dict, lang, goal, onSaved }) => {
 
   // Determine the resource URL
   const resourceUrl = goal?.id
-    ? `project-management/goals/${goal.id}`
-    : "project-management/goals";
+    ? `goals/${goal.id}`
+    : "goals";
   console.log("🔍 Resource URL:", resourceUrl);
 
   const { submit, loading } = useSubmit({
