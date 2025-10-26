@@ -42,11 +42,12 @@ export const handleApiError = (error: any) => {
 export const isBackendAvailable = async (): Promise<boolean> => {
   try {
     const response = await fetch('http://127.0.0.1:8000/api/projects', {
-      method: 'HEAD',
+      method: 'GET',
       headers: getApiHeaders(),
     });
     return response.ok;
   } catch (error) {
+    console.error('Backend availability check failed:', error);
     return false;
   }
 };

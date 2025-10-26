@@ -113,15 +113,8 @@ const Projects = ({ dict, lang }: { dict: any; lang: string }) => {
       textColor: "text-blue-700"
     },
     {
-      label: lang === 'ar' ? "معلقة" : "Pending",
-      value: projectStats.pending || 0,
-      icon: <AccessTime className="w-4 h-4 text-yellow-600" />,
-      color: "bg-yellow-50 border-yellow-200",
-      textColor: "text-yellow-700"
-    },
-    {
-      label: lang === 'ar' ? "معتمد" : "Approved",
-      value: (projectStats as any).approved || 0,
+      label: lang === 'ar' ? "مكتملة" : "Completed",
+      value: projectStats.completed || 0,
       icon: <CheckCircle className="w-4 h-4 text-green-600" />,
       color: "bg-green-50 border-green-200", 
       textColor: "text-green-700"
@@ -129,9 +122,23 @@ const Projects = ({ dict, lang }: { dict: any; lang: string }) => {
     {
       label: lang === 'ar' ? "جاري العمل" : "In Progress",
       value: (projectStats as any).in_progress || 0,
-      icon: <AccessTime className="w-4 h-4 text-orange-600" />,
-      color: "bg-orange-50 border-orange-200",
-      textColor: "text-orange-700"
+      icon: <AccessTime className="w-4 h-4 text-indigo-600" />,
+      color: "bg-indigo-50 border-indigo-200",
+      textColor: "text-indigo-700"
+    },
+    {
+      label: lang === 'ar' ? "معتمد" : "Approved",
+      value: (projectStats as any).approved || 0,
+      icon: <CheckCircle className="w-4 h-4 text-teal-600" />,
+      color: "bg-teal-50 border-teal-200", 
+      textColor: "text-teal-700"
+    },
+    {
+      label: lang === 'ar' ? "معلقة" : "Pending",
+      value: projectStats.pending || 0,
+      icon: <AccessTime className="w-4 h-4 text-amber-600" />,
+      color: "bg-amber-50 border-amber-200",
+      textColor: "text-amber-700"
     },
     {
       label: lang === 'ar' ? "ملغي" : "Cancelled",
@@ -139,13 +146,6 @@ const Projects = ({ dict, lang }: { dict: any; lang: string }) => {
       icon: <BarChart className="w-4 h-4 text-red-600" />,
       color: "bg-red-50 border-red-200",
       textColor: "text-red-700"
-    },
-    {
-      label: lang === 'ar' ? "مكتملة" : "Completed",
-      value: projectStats.completed || 0,
-      icon: <CheckCircle className="w-4 h-4 text-emerald-600" />,
-      color: "bg-emerald-50 border-emerald-200", 
-      textColor: "text-emerald-700"
     },
   ];
 
@@ -208,6 +208,10 @@ const Projects = ({ dict, lang }: { dict: any; lang: string }) => {
 
   const handleModalSuccess = async () => {
     setModalOpen(false);
+    await refreshProjectsData();
+  };
+
+  const refreshProjectsData = async () => {
     // Refresh projects list
     const projectsData = await projectManagementApi.getAllProjects();
     setProjects(projectsData);
@@ -482,6 +486,7 @@ const Projects = ({ dict, lang }: { dict: any; lang: string }) => {
             lang={lang}
             onEditProject={handleEditProject}
             onAddProject={handleAddProject}
+            onRefreshProjects={refreshProjectsData}
           />
         )}
         

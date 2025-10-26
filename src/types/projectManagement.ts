@@ -5,46 +5,56 @@ export type VisionType = {
     updated_at?: string;
 };
 
-export interface Project {
-    id: number;
-    name: {
-        ar: string;
-        en: string;
-    };
-    owner_id: number;
-    key: string;
-    description: {
-        ar: string;
-        en: string;
-    };
-    start_datetime: string;
-    end_datetime: string;
-    estimated_datetime: string;
-    status: string;
-    notes: string;
-    created_at: string;
-    updated_at: string;
-    users?: User[];
-    attachments?: Attachment[];
+export interface ProjectMedia {
+  original_name: string;
+  file_name: string;
+  file_path: string;
+  mime_type: string;
+  file_size: number;
+  uploaded_at: string;
 }
 
-export interface Department {
-    id: number;
-    name: {
-        ar: string;
-        en: string;
-    };
-    description: string;
-    parent_id: number | null;
-    manager_id: number | null;
-    is_active: boolean;
-    created_at: string;
-    updated_at: string;
-    level: number;
-    is_root: boolean;
-    has_children: boolean;
-    children_count: number;
-    path: Array<{ id: number; name: { ar: string; en: string } }>;
+export interface Project {
+  id: number;
+  name: {
+    ar: string;
+    en: string;
+  };
+  owner_id: number;
+  key: string;
+  description: {
+    ar: string;
+    en: string;
+  };
+  start_datetime: string;
+  end_datetime: string;
+  estimated_datetime: string;
+  status: string;
+  notes: string;
+  media?: ProjectMedia[];
+  created_at: string;
+  updated_at: string;
+  sprints?: Sprint[];
+  users?: User[];
+}
+
+export interface Sprint {
+  id: number;
+  name: {
+    ar: string;
+    en: string;
+  };
+  description: string;
+  parent_id: number | null;
+  manager_id: number | null;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+  level: number;
+  is_root: boolean;
+  has_children: boolean;
+  children_count: number;
+  path: Array<{ id: number; name: { ar: string; en: string } }>;
 }
 
 export interface User {

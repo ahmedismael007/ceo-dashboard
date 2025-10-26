@@ -10,6 +10,12 @@ import {
   MenuItem,
   ListItemIcon,
   ListItemText,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  Button,
+  Typography,
 } from "@mui/material";
 import {
   MoreVert,
@@ -18,7 +24,6 @@ import {
   Add,
   AttachFile,
 } from "@mui/icons-material";
-import InsertCommentIcon from "@mui/icons-material/InsertComment";
 import { Project, User } from "@/types/projectManagement";
 import { projectManagementApi } from "@/services/projectManagementApi";
 import Link from "next/link";
@@ -30,12 +35,28 @@ interface CardsProps {
   lang?: string;
   onEditProject?: (project: Project) => void;
   onAddProject?: () => void;
+  onRefreshProjects?: () => void;
 }
 
-const Cards = ({ dict, projects, loading, lang = 'en', onEditProject, onAddProject }: CardsProps) => {
+const Cards = ({ dict, projects, loading, lang = 'en', onEditProject, onAddProject, onRefreshProjects }: CardsProps) => {
   const [users, setUsers] = useState<User[]>([]);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const [userDropdownAnchor, setUserDropdownAnchor] = useState<null | HTMLElement>(null);
+  const [selectedProjectForUsers, setSelectedProjectForUsers] = useState<Project | null>(null);
+  const [showUsersDropdown, setShowUsersDropdown] = useState<null | HTMLElement>(null);
+  const [selectedProjectForShowUsers, setSelectedProjectForShowUsers] = useState<Project | null>(null);
+  const [confirmDialog, setConfirmDialog] = useState<{
+    open: boolean;
+    user: User | null;
+    project: Project | null;
+    onConfirm: () => void;
+  }>({
+    open: false,
+    user: null,
+    project: null,
+    onConfirm: () => {},
+  });
   
   useEffect(() => {
     const fetchUsers = async () => {
@@ -98,7 +119,128 @@ const Cards = ({ dict, projects, loading, lang = 'en', onEditProject, onAddProje
   };
 
   const getProjectUsers = (project: Project, users: User[]) => {
-    return users.slice(0, 3);
+    // Get users assigned to this project (assuming project has users array)
+    const projectUsers = project.users || [];
+    // If no users assigned, return empty array
+    if (projectUsers.length === 0) return [];
+    // Return up to 3 random users
+    const shuffled = [...projectUsers].sort(() => 0.5 - Math.random());
+    return shuffled.slice(0, 3);
+  };
+
+  const handleAddUserClick = (event: React.MouseEvent<HTMLElement | SVGSVGElement>, project: Project) => {
+    event.preventDefault();
+    event.stopPropagation();
+    setUserDropdownAnchor(event.currentTarget as HTMLElement);
+    setSelectedProjectForUsers(project);
+  };
+
+  const handleAddUserToProject = async (userId: number) => {
+    if (!selectedProjectForUsers) return;
+    
+    try {
+      // Add user to project via API
+      await projectManagementApi.addUserToProject(selectedProjectForUsers.id, userId);
+      
+      // Show success message
+      console.log('User added to project successfully');
+      
+      // Close dropdown
+      setUserDropdownAnchor(null);
+      setSelectedProjectForUsers(null);
+      
+      // Refresh projects data
+      if (onRefreshProjects) {
+        onRefreshProjects();
+      } else {
+        // Fallback to page reload if no callback provided
+        window.location.reload();
+      }
+    } catch (error) {
+      console.error('Error adding user to project:', error);
+      alert('Failed to add user to project. Please try again.');
+    }
+  };
+
+  const handleShowUsersClick = (event: React.MouseEvent<HTMLElement>, project: Project) => {
+    event.preventDefault();
+    event.stopPropagation();
+    setShowUsersDropdown(event.currentTarget);
+    setSelectedProjectForShowUsers(project);
+  };
+
+  const handleRemoveUserFromProject = async (userId: number) => {
+    if (!selectedProjectForShowUsers) return;
+    
+    try {
+      // Remove user from project via API
+      await projectManagementApi.removeUserFromProject(selectedProjectForShowUsers.id, userId);
+      
+      // Show success message
+      console.log('User removed from project successfully');
+      
+      // Close dropdown
+      setShowUsersDropdown(null);
+      setSelectedProjectForShowUsers(null);
+      
+      // Refresh projects data
+      if (onRefreshProjects) {
+        onRefreshProjects();
+      } else {
+        // Fallback to page reload if no callback provided
+        window.location.reload();
+      }
+    } catch (error) {
+      console.error('Error removing user from project:', error);
+      alert('Failed to remove user from project. Please try again.');
+    }
+  };
+
+  const showConfirmDialog = (user: User, project: Project, onConfirm: () => void) => {
+    setConfirmDialog({
+      open: true,
+      user,
+      project,
+      onConfirm,
+    });
+  };
+
+  const handleConfirmDialogClose = () => {
+    setConfirmDialog({
+      open: false,
+      user: null,
+      project: null,
+      onConfirm: () => {},
+    });
+  };
+
+  const handleConfirmRemove = async () => {
+    if (!confirmDialog.user || !confirmDialog.project) return;
+    
+    try {
+      // Remove user from project via API
+      await projectManagementApi.removeUserFromProject(confirmDialog.project.id, confirmDialog.user.id);
+      
+      // Show success message
+      console.log('User removed from project successfully');
+      
+      // Close all dropdowns and dialogs
+      setShowUsersDropdown(null);
+      setSelectedProjectForShowUsers(null);
+      handleConfirmDialogClose();
+      
+      // Refresh projects data
+      if (onRefreshProjects) {
+        onRefreshProjects();
+      } else {
+        // Fallback to page reload if no callback provided
+        window.location.reload();
+      }
+    } catch (error) {
+      console.error('Error removing user from project:', error);
+      alert('Failed to remove user from project. Please try again.');
+      handleConfirmDialogClose();
+    }
   };
 
   return (
@@ -188,51 +330,66 @@ const Cards = ({ dict, projects, loading, lang = 'en', onEditProject, onAddProje
                         {lang === 'ar' ? project.description?.ar : project.description?.en}
                       </p>
                     </div>
-                    <div className="flex items-center justify-center">
-                      <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
-                        <Folder className="w-6 h-6 text-blue-600" />
-                      </div>
-                    </div>
                   </div>
                 </CardContent>
 
                 {/* Footer */}
                 <CardContent className="flex items-center justify-between mb-3">
-                  <div className="flex">
+                  <div className="flex items-center">
                     <div className="flex -space-x-4">
-                      {getProjectUsers(project, users).map((user: User, userIndex: number) => (
-                        <div
-                          key={userIndex}
-                          className="h-9 w-9 rounded-full border-2 border-white bg-blue-500 flex items-center justify-center text-white text-sm font-semibold"
-                          title={user.name}
+                      {getProjectUsers(project, users).length > 0 ? (
+                        <>
+                          {getProjectUsers(project, users).map((user: User, userIndex: number) => (
+                            <div
+                              key={userIndex}
+                              className="h-9 w-9 rounded-full border-2 border-white bg-blue-500 flex items-center justify-center text-white text-sm font-semibold cursor-pointer hover:bg-blue-600 transition-colors"
+                              title={`${user.name} - Click to remove`}
+                              onClick={(e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                showConfirmDialog(user, project, () => {});
+                              }}
+                            >
+                              {user.name.charAt(0).toUpperCase()}
+                            </div>
+                          ))}
+                          {(project.users?.length || 0) > 3 && (
+                            <div 
+                              className="h-9 w-9 flex items-center justify-center text-sm font-semibold text-gray-800 bg-gray-300 border-2 border-white rounded-full cursor-pointer hover:bg-gray-400 transition-colors"
+                              title="Show all users"
+                              onClick={(e) => handleShowUsersClick(e, project)}
+                            >
+                              +{(project.users?.length || 0) - 3}
+                            </div>
+                          )}
+                        </>
+                      ) : (
+                        <div 
+                          className="h-9 w-9 rounded-full border-2 border-dashed border-gray-300 flex items-center justify-center text-gray-400 cursor-pointer hover:border-green-500 hover:text-green-500 transition-colors"
+                          onClick={(e) => handleAddUserClick(e, project)}
                         >
-                          {user.name.charAt(0).toUpperCase()}
-                        </div>
-                      ))}
-                      {users.length > 3 && (
-                        <div className="h-9 w-9 flex items-center justify-center text-sm font-semibold text-gray-800 bg-gray-300 border-2 border-white rounded-full">
-                          +{users.length - 3}
+                          <Add className="w-4 h-4" />
                         </div>
                       )}
                     </div>
-                    <Add
-                      sx={{ ml: 1, height: 30, width: 30 }}
-                      className="text-white bg-green-500 rounded-full p-1 hover:bg-green-600 transition-colors"
-                    />
+                    
+                    {/* User count and Add button */}
+                    <div className="flex items-center ml-6 gap-4">
+                      <span className="text-sm text-gray-600">
+                        {project.users?.length || 0} {lang === 'ar' ? 'مستخدم' : 'users'}
+                      </span>
+                      <Add
+                        sx={{ height: 24, width: 24, cursor: 'pointer' }}
+                        className="text-white bg-green-500 rounded-full p-1 hover:bg-green-600 transition-colors"
+                        onClick={(e) => handleAddUserClick(e, project)}
+                      />
+                    </div>
                   </div>
 
-                  <div className="flex gap-2">
+                  <div className="flex gap-2 items-center">
                     <AttachFile className="text-gray-400 hover:text-gray-600 transition-colors" />
-                    <div className="pr-2">
-                      <div className="flex justify-center text-white mt-1 rounded-full w-5 h-5 bg-green-400 items-center">
-                        {project.attachments?.length || 0}
-                      </div>
-                    </div>
-                    <InsertCommentIcon className="text-gray-400 hover:text-gray-600 transition-colors" />
-                    <div className="pr-2">
-                      <div className="flex justify-center mt-1 rounded-full text-white w-5 h-5 bg-green-400 items-center">
-                        0
-                      </div>
+                    <div className="text-black">
+                      {project.media?.length || 0}
                     </div>
                   </div>
                 </CardContent>
@@ -241,29 +398,168 @@ const Cards = ({ dict, projects, loading, lang = 'en', onEditProject, onAddProje
           )
         )}
       </div>
-
-      {/* Menu */}
+      
+      {/* Project Actions Menu */}
       <Menu
         anchorEl={anchorEl}
         open={Boolean(anchorEl)}
         onClose={handleMenuClose}
         PaperProps={{
-          sx: {
-            borderRadius: 2,
-            minWidth: 150,
+          style: {
+            borderRadius: 8,
             boxShadow: '0 4px 20px rgba(0,0,0,0.1)',
-          }
+          },
         }}
       >
         <MenuItem onClick={handleEdit}>
           <ListItemIcon>
             <Edit fontSize="small" />
           </ListItemIcon>
-          <ListItemText>
-            {lang === 'ar' ? 'تعديل' : 'Edit'}
-          </ListItemText>
+          <ListItemText primary={lang === 'ar' ? 'تعديل' : 'Edit'} />
         </MenuItem>
       </Menu>
+      
+      {/* User Dropdown Menu */}
+      <Menu
+        anchorEl={userDropdownAnchor}
+        open={Boolean(userDropdownAnchor)}
+        onClose={() => {
+          setUserDropdownAnchor(null);
+          setSelectedProjectForUsers(null);
+        }}
+        PaperProps={{
+          style: {
+            maxHeight: 300,
+            width: '250px',
+            borderRadius: 8,
+            boxShadow: '0 4px 20px rgba(0,0,0,0.1)',
+          },
+        }}
+      >
+        {users
+          .filter(user => !selectedProjectForUsers?.users?.find(u => u.id === user.id))
+          .map((user) => (
+            <MenuItem
+              key={user.id}
+              onClick={() => handleAddUserToProject(user.id)}
+              sx={{ py: 1 }}
+            >
+              <ListItemIcon>
+                <div className="h-8 w-8 rounded-full bg-blue-500 flex items-center justify-center text-white text-sm font-semibold">
+                  {user.name.charAt(0).toUpperCase()}
+                </div>
+              </ListItemIcon>
+              <ListItemText 
+                primary={user.name}
+                secondary={user.email}
+              />
+            </MenuItem>
+          ))}
+        {users.filter(user => !selectedProjectForUsers?.users?.find(u => u.id === user.id)).length === 0 && (
+          <MenuItem disabled>
+            <ListItemText primary={lang === 'ar' ? 'جميع المستخدمين مضافين بالفعل' : 'All users already added'} />
+          </MenuItem>
+        )}
+      </Menu>
+
+      {/* Show All Users Dropdown Menu */}
+      <Menu
+        anchorEl={showUsersDropdown}
+        open={Boolean(showUsersDropdown)}
+        onClose={() => {
+          setShowUsersDropdown(null);
+          setSelectedProjectForShowUsers(null);
+        }}
+        PaperProps={{
+          style: {
+            maxHeight: 300,
+            width: '250px',
+            borderRadius: 8,
+            boxShadow: '0 4px 20px rgba(0,0,0,0.1)',
+          },
+        }}
+      >
+        {selectedProjectForShowUsers?.users?.map((user) => (
+          <MenuItem
+            key={user.id}
+            onClick={() => {
+              showConfirmDialog(user, selectedProjectForShowUsers!, () => {});
+            }}
+            sx={{ py: 1, '&:hover': { backgroundColor: 'error.light' } }}
+          >
+            <ListItemIcon>
+              <div className="h-8 w-8 rounded-full bg-red-500 flex items-center justify-center text-white text-sm font-semibold">
+                {user.name.charAt(0).toUpperCase()}
+              </div>
+            </ListItemIcon>
+            <ListItemText 
+              primary={user.name}
+              secondary={lang === 'ar' ? 'اضغط للإزالة' : 'Click to remove'}
+            />
+          </MenuItem>
+        ))}
+        {(!selectedProjectForShowUsers?.users || selectedProjectForShowUsers.users.length === 0) && (
+          <MenuItem disabled>
+            <ListItemText primary={lang === 'ar' ? 'لا يوجد مستخدمين' : 'No users found'} />
+          </MenuItem>
+        )}
+      </Menu>
+
+      {/* Confirmation Dialog */}
+      <Dialog
+        open={confirmDialog.open}
+        onClose={handleConfirmDialogClose}
+        PaperProps={{
+          style: {
+            borderRadius: 12,
+            padding: '8px',
+          },
+        }}
+      >
+        <DialogTitle sx={{ pb: 1, fontWeight: 600 }}>
+          {lang === 'ar' ? 'تأكيد الإزالة' : 'Confirm Removal'}
+        </DialogTitle>
+        <DialogContent sx={{ pb: 2 }}>
+          <div className="flex items-center gap-3 mb-3">
+            {confirmDialog.user && (
+              <div className="h-12 w-12 rounded-full bg-red-500 flex items-center justify-center text-white text-lg font-semibold">
+                {confirmDialog.user.name.charAt(0).toUpperCase()}
+              </div>
+            )}
+            <div>
+              <Typography variant="body1" fontWeight={500}>
+                {confirmDialog.user?.name}
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                {confirmDialog.user?.email}
+              </Typography>
+            </div>
+          </div>
+          <Typography variant="body1">
+            {lang === 'ar' 
+              ? 'هل تريد إزالة هذا المستخدم من المشروع؟' 
+              : 'Are you sure you want to remove this user from the project?'
+            }
+          </Typography>
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2 }}>
+          <Button 
+            onClick={handleConfirmDialogClose}
+            variant="outlined"
+            sx={{ borderRadius: 2 }}
+          >
+            {lang === 'ar' ? 'إلغاء' : 'Cancel'}
+          </Button>
+          <Button 
+            onClick={handleConfirmRemove}
+            variant="contained"
+            color="error"
+            sx={{ borderRadius: 2 }}
+          >
+            {lang === 'ar' ? 'إزالة' : 'Remove'}
+          </Button>
+        </DialogActions>
+      </Dialog>
     </div>
   );
 };
