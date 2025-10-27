@@ -26,17 +26,21 @@ import AccountTreeIcon from "@mui/icons-material/AccountTree";
 import BadgeIcon from "@mui/icons-material/Badge";
 import LocalMallIcon from "@mui/icons-material/LocalMall";
 import MenuIcon from "@mui/icons-material/Menu";
+import ExpandLessIcon from "@mui/icons-material/ExpandLess";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import { Avatar, IconButton, Tooltip } from "@mui/material";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 
 const Sidebar = ({ dict, lang }: { dict: any; lang: string }) => {
   const router = useRouter();
+  const route = usePathname();
+
   const items = [
     {
       id: 1,
       title: dict.sidebar.home,
       icon: <HomeIcon />,
-      path: "dashboard",
+      path: "",
     },
     {
       id: 2,
@@ -44,25 +48,25 @@ const Sidebar = ({ dict, lang }: { dict: any; lang: string }) => {
       icon: <Diversity2Icon />,
       categories: [
         {
-          id: 1,
+          id: 2.1,
           title: dict.sidebar.vision,
           icon: <RemoveRedEyeIcon />,
           path: "organizational-structure/vision",
         },
         {
-          id: 2,
+          id: 2.2,
           title: dict.sidebar.goals,
           icon: <FlagIcon />,
           path: "organizational-structure/goals",
         },
         {
-          id: 3,
+          id: 2.3,
           title: dict.sidebar.organization_structure,
           icon: <AccountTreeIcon />,
           path: "organizational-structure/organization-structure",
         },
         {
-          id: 4,
+          id: 2.4,
           title: "الفروع",
           icon: <ApartmentIcon />,
           path: "branches",
@@ -75,13 +79,13 @@ const Sidebar = ({ dict, lang }: { dict: any; lang: string }) => {
       icon: <ManageHistoryIcon />,
       categories: [
         {
-          id: 1,
+          id: 3.1,
           icon: <BadgeIcon />,
           title: dict.sidebar.projects,
           path: "project-management/projects",
         },
         {
-          id: 2,
+          id: 3.2,
           title: "سجل العمليات",
           icon: <AccountTreeIcon />,
           path: "organizational-structure/organization-structure",
@@ -94,7 +98,7 @@ const Sidebar = ({ dict, lang }: { dict: any; lang: string }) => {
       icon: <ApartmentIcon />,
       categories: [
         {
-          id: 1,
+          id: 4.1,
           title: "التوظيف",
           path: "employment",
           children: [
@@ -123,44 +127,44 @@ const Sidebar = ({ dict, lang }: { dict: any; lang: string }) => {
         },
 
         {
-          id: 2,
+          id: 4.2,
           icon: <DashboardIcon />,
           title: dict.sidebar.employees,
           children: [
             {
-              id: 1,
+              id: 5.1,
               title: dict.sidebar.all_employees,
               path: "hr/employees/all",
             },
             {
-              id: 2,
+              id: 5.2,
               title: dict.sidebar.add_new_employee,
               path: "hr/employees/add-new-employee",
             },
           ],
         },
         {
-          id: 3,
+          id: 4.3,
           title: "الورديات",
         },
         {
-          id: 4,
+          id: 4.4,
           title: "الحضور والانصراف",
         },
         {
-          id: 5,
+          id: 4.5,
           title: "الإجازات السنوية",
         },
         {
-          id: 6,
+          id: 4.6,
           title: "الأذونات",
         },
         {
-          id: 7,
+          id: 4.7,
           title: "المهام",
         },
         {
-          id: 8,
+          id: 4.8,
           title: "مطالبات الموظفين",
           children: [
             {
@@ -178,11 +182,11 @@ const Sidebar = ({ dict, lang }: { dict: any; lang: string }) => {
           ],
         },
         {
-          id: 9,
+          id: 4.9,
           title: "المهام",
         },
         {
-          id: 10,
+          id: 4.1,
           title: "مؤشرات الأداء",
           children: [
             { id: 1, title: "تصنيفات مؤشرات الأداء" },
@@ -199,19 +203,19 @@ const Sidebar = ({ dict, lang }: { dict: any; lang: string }) => {
       icon: <AccountBalanceIcon />,
       categories: [
         {
-          id: 1,
+          id: 5.1,
           icon: <DashboardIcon />,
           title: dict.sidebar.dashboard,
           path: "dashboard",
         },
         {
-          id: 2,
+          id: 5.2,
           icon: <AssessmentIcon />,
           title: dict.sidebar.reports,
           path: "reports",
         },
         {
-          id: 3,
+          id: 5.3,
           icon: <MonetizationOnIcon />,
           title: dict.sidebar.sales,
           children: [
@@ -238,7 +242,7 @@ const Sidebar = ({ dict, lang }: { dict: any; lang: string }) => {
           ],
         },
         {
-          id: 4,
+          id: 5.4,
           icon: <ShoppingBasketIcon />,
           title: dict.sidebar.purchases,
           children: [
@@ -258,7 +262,7 @@ const Sidebar = ({ dict, lang }: { dict: any; lang: string }) => {
           ],
         },
         {
-          id: 5,
+          id: 5.5,
           icon: <SupportAgentIcon />,
           title: dict.sidebar.customers_and_suppliers,
           children: [
@@ -270,7 +274,7 @@ const Sidebar = ({ dict, lang }: { dict: any; lang: string }) => {
           ],
         },
         {
-          id: 6,
+          id: 5.6,
           icon: <PersonIcon />,
           title: dict.sidebar.payroll_and_employees,
           children: [
@@ -297,7 +301,7 @@ const Sidebar = ({ dict, lang }: { dict: any; lang: string }) => {
           ],
         },
         {
-          id: 7,
+          id: 5.7,
           icon: <MiscellaneousServicesIcon />,
           title: dict.sidebar.products_and_services,
           children: [
@@ -319,7 +323,7 @@ const Sidebar = ({ dict, lang }: { dict: any; lang: string }) => {
           ],
         },
         {
-          id: 8,
+          id: 5.8,
           icon: <CalculateIcon />,
           title: dict.sidebar.for_accountans,
           children: [
@@ -341,25 +345,25 @@ const Sidebar = ({ dict, lang }: { dict: any; lang: string }) => {
           ],
         },
         {
-          id: 9,
+          id: 5.9,
           icon: <AccountBalanceIcon />,
           title: dict.sidebar.bank_accounts,
           path: "accounting/bank-accounts",
         },
         {
-          id: 10,
+          id: 5.1,
           icon: <ExtensionIcon />,
           title: dict.sidebar.fixed_assets,
           path: "accounting/fixed-assets",
         },
         {
-          id: 11,
+          id: 5.11,
           icon: <HubIcon />,
           title: dict.sidebar.cost_centers,
           path: "accounting/cost-centers",
         },
         {
-          id: 13,
+          id: 5.12,
           icon: <CodeIcon />,
           title: dict.sidebar.developers,
           children: [{ id: 1, title: dict.sidebar.api_keys, path: "api-keys" }],
@@ -370,12 +374,11 @@ const Sidebar = ({ dict, lang }: { dict: any; lang: string }) => {
       id: 6,
       title: dict.sidebar.buffet,
       icon: <CoffeeIcon />,
-      Children: [],
       categories: [
-        { id: 1, title: "البوفيه", path: "buffet/buffet" },
-        { id: 2, title: "الأقسام", path: "buffet/categories" },
-        { id: 3, title: "المنتجات", path: "buffet/products" },
-        { id: 4, title: "الطلبات", path: "buffet/orders" },
+        { id: 6.1, title: "البوفيه", path: "buffet/buffet" },
+        { id: 6.2, title: "الأقسام", path: "buffet/categories" },
+        { id: 6.3, title: "المنتجات", path: "buffet/products" },
+        { id: 6.4, title: "الطلبات", path: "buffet/orders" },
       ],
     },
     {
@@ -383,9 +386,9 @@ const Sidebar = ({ dict, lang }: { dict: any; lang: string }) => {
       title: "المنتجات والخدمات",
       icon: <LocalMallIcon />,
       categories: [
-        { id: 1, title: "الأقسام" },
-        { id: 2, title: "المنتجات والخدمات" },
-        { id: 3, title: " عدد المشاهدات" },
+        { id: 7.1, title: "الأقسام" },
+        { id: 7.2, title: "المنتجات والخدمات" },
+        { id: 7.3, title: " عدد المشاهدات" },
       ],
     },
     {
@@ -408,11 +411,12 @@ const Sidebar = ({ dict, lang }: { dict: any; lang: string }) => {
 
   const toggleItem = (id: number) => {
     setOpenItem(id);
+
     const item = items.find((item) => item.id == id);
     router.push(
-      `${lang}/dashboard${item?.path}` ||
-        `${lang}/dashboard${item?.categories?.[0].path}` ||
-        ""
+      item?.path
+        ? `/${lang}/dashboard/${item?.path}`
+        : `/${lang}/dashboard/${item?.categories?.[0].path}`
     );
   };
 
@@ -460,106 +464,66 @@ const Sidebar = ({ dict, lang }: { dict: any; lang: string }) => {
           isClosed ? "w-[0px]" : "w-[300px] px-3"
         }`}
       >
-        {items.map((i) => {
-          return (
-            // <div key={i.id} className={`mb-10 ${isClosed && "flex"}`}>
-            //   <div
-            //     className={`flex ${
-            //       isClosed ? "ps-2" : "justify-between"
-            //     } items-center font-semibold mb-2 cursor-pointer w-full`}
-            //     onClick={() => toggleItem(i.id)}
-            //   >
-            //     <div className="flex items-center gap-3 ">
-            //       {i.icon}
-            //       {!isClosed && <p>{i.title}</p>}
-            //     </div>
+        {items
+          .find((item) => item.id == openItem)
+          ?.categories?.map((c: any) => {
+            const hasChildren = c.children && c.children.length > 0;
+            const isOpen = c.id == openMenu;
 
-            //     {!isClosed &&
-            //       i.categories &&
-            //       i.categories.length > 0 &&
-            //       (isItemOpen ? (
-            //         <ExpandLessIcon fontSize="small" />
-            //       ) : (
-            //         <ExpandMoreIcon fontSize="small" />
-            //       ))}
-            //   </div>
+            return (
+              <div key={c.id} className="pt-5 ps-5  ">
+                <div
+                  className="flex items-center justify-between cursor-pointer gap-2"
+                  onClick={() => (hasChildren ? toggleMenu(c.id) : null)}
+                >
+                  {c.path ? (
+                    <Link
+                      href={`/${lang}/dashboard/${c.path}`}
+                      className="flex items-center gap-2 flex-1"
+                    >
+                      {c.icon}
+                      {!isClosed && <p>{c.title}</p>}
+                    </Link>
+                  ) : (
+                    <div className="flex items-center gap-2 flex-1">
+                      {c.icon}
+                      {!isClosed && <p>{c.title}</p>}
+                    </div>
+                  )}
 
-            //   <div
-            //     className={`grid transition-all duration-300 overflow-hidden ${
-            //       isItemOpen && !isClosed
-            //         ? "grid-rows-[1fr] opacity-100"
-            //         : "grid-rows-[0fr] opacity-0"
-            //     }`}
-            //   >
-            //     {/* Categories */}
+                  {!isClosed &&
+                    hasChildren &&
+                    (isOpen ? (
+                      <ExpandLessIcon fontSize="small" />
+                    ) : (
+                      <ExpandMoreIcon fontSize="small" />
+                    ))}
+                </div>
 
-            //     <div className="overflow-hidden">
-            //       {i.categories?.map((c: any) => {
-            //         const hasChildren = c.children && c.children.length > 0;
-            //         const isOpen = openMenus[c.id];
-
-            //         return (
-            //           <div key={c.id} className="pt-5 ps-5  ">
-            //             <div
-            //               className="flex items-center justify-between cursor-pointer gap-2"
-            //               onClick={() =>
-            //                 hasChildren ? toggleMenu(c.id) : null
-            //               }
-            //             >
-            //               {c.path ? (
-            //                 <Link
-            //                   href={`/${lang}/dashboard/${c.path}`}
-            //                   className="flex items-center gap-2 flex-1"
-            //                 >
-            //                   {c.icon}
-            //                   {!isClosed && <p>{c.title}</p>}
-            //                 </Link>
-            //               ) : (
-            //                 <div className="flex items-center gap-2 flex-1">
-            //                   {c.icon}
-            //                   {!isClosed && <p>{c.title}</p>}
-            //                 </div>
-            //               )}
-
-            //               {!isClosed &&
-            //                 hasChildren &&
-            //                 (isOpen ? (
-            //                   <ExpandLessIcon fontSize="small" />
-            //                 ) : (
-            //                   <ExpandMoreIcon fontSize="small" />
-            //                 ))}
-            //             </div>
-
-            //             {/* children */}
-            //             <div
-            //               className={`ml-6 mt-2 grid transition-all duration-300 overflow-hidden ${
-            //                 isOpen && !isClosed
-            //                   ? "grid-rows-[1fr] opacity-100"
-            //                   : "grid-rows-[0fr] opacity-0"
-            //               }`}
-            //             >
-            //               <div className="flex flex-col gap-4 overflow-hidden ps-8">
-            //                 {hasChildren &&
-            //                   c.children.map((child: any) => (
-            //                     <Link
-            //                       key={child.id}
-            //                       href={`/${lang}/dashboard/${child.path}`}
-            //                       className="text-sm text-gray-600 hover:text-black"
-            //                     >
-            //                       {child.title}
-            //                     </Link>
-            //                   ))}
-            //               </div>
-            //             </div>
-            //           </div>
-            //         );
-            //       })}
-            //     </div>
-            //   </div>
-            // </div>
-            ""
-          );
-        })}
+                {/* children */}
+                <div
+                  className={`ml-6 mt-2 grid transition-all duration-300 overflow-hidden ${
+                    isOpen && !isClosed
+                      ? "grid-rows-[1fr] opacity-100"
+                      : "grid-rows-[0fr] opacity-0"
+                  }`}
+                >
+                  <div className="flex flex-col gap-4 overflow-hidden ps-8">
+                    {hasChildren &&
+                      c.children.map((child: any) => (
+                        <Link
+                          key={child.id}
+                          href={`/${lang}/dashboard/${child.path}`}
+                          className="text-sm text-gray-600 hover:text-black"
+                        >
+                          {child.title}
+                        </Link>
+                      ))}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
       </div>
     </aside>
   );
