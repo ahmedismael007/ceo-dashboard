@@ -13,7 +13,9 @@ export function GetProductSchema(dict: any, lang: string) {
     price: z.string().min(0),
     from: z.string().regex(/^([01]\d|2[0-3]):([0-5]\d)$/, "Invalid from time"),
     to: z.string().regex(/^([01]\d|2[0-3]):([0-5]\d)$/, "Invalid to time"),
-    is_active: z.enum(["0", "1"]).transform((v) => v === "1"),
+    is_active: z
+      .union([z.boolean(), z.enum(["0", "1"])])
+      .transform((v) => v === "1" || v === true),
     type: z.enum(["employee", "vip"]).default("employee"),
     image: z.any().optional(),
   });
