@@ -48,6 +48,11 @@ const page = async ({
       key: "description",
       title: "وقت التحديث",
     },
+    {
+      key: "actions",
+      title: "إجراءات",
+      formatter: "actions",
+    },
   ];
   return (
     <div>
