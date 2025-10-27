@@ -2,8 +2,6 @@
 import React, { Children, useEffect, useState } from "react";
 // Icons
 import HomeIcon from "@mui/icons-material/Home";
-import KeyboardDoubleArrowLeftIcon from "@mui/icons-material/KeyboardDoubleArrowLeft";
-import KeyboardDoubleArrowRightIcon from "@mui/icons-material/KeyboardDoubleArrowRight";
 import DashboardIcon from "@mui/icons-material/Dashboard";
 import AssessmentIcon from "@mui/icons-material/Assessment";
 import MonetizationOnIcon from "@mui/icons-material/MonetizationOn";
@@ -16,8 +14,6 @@ import AccountBalanceIcon from "@mui/icons-material/AccountBalance";
 import ExtensionIcon from "@mui/icons-material/Extension";
 import HubIcon from "@mui/icons-material/Hub";
 import CodeIcon from "@mui/icons-material/Code";
-import ExpandLessIcon from "@mui/icons-material/ExpandLess";
-import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import ManageHistoryIcon from "@mui/icons-material/ManageHistory";
 import Diversity2Icon from "@mui/icons-material/Diversity2";
 import CoffeeIcon from "@mui/icons-material/Coffee";
@@ -28,9 +24,13 @@ import RemoveRedEyeIcon from "@mui/icons-material/RemoveRedEye";
 import FlagIcon from "@mui/icons-material/Flag";
 import AccountTreeIcon from "@mui/icons-material/AccountTree";
 import BadgeIcon from "@mui/icons-material/Badge";
-import { title } from "process";
+import LocalMallIcon from "@mui/icons-material/LocalMall";
+import MenuIcon from "@mui/icons-material/Menu";
+import { Avatar, IconButton, Tooltip } from "@mui/material";
+import { useRouter } from "next/navigation";
 
 const Sidebar = ({ dict, lang }: { dict: any; lang: string }) => {
+  const router = useRouter();
   const items = [
     {
       id: 1,
@@ -96,6 +96,7 @@ const Sidebar = ({ dict, lang }: { dict: any; lang: string }) => {
         {
           id: 1,
           title: "التوظيف",
+          path: "employment",
           children: [
             {
               id: 1,
@@ -380,6 +381,7 @@ const Sidebar = ({ dict, lang }: { dict: any; lang: string }) => {
     {
       id: 7,
       title: "المنتجات والخدمات",
+      icon: <LocalMallIcon />,
       categories: [
         { id: 1, title: "الأقسام" },
         { id: 2, title: "المنتجات والخدمات" },
@@ -395,154 +397,170 @@ const Sidebar = ({ dict, lang }: { dict: any; lang: string }) => {
   ];
 
   const [isClosed, setIsClosed] = useState(false);
-  const [openMenus, setOpenMenus] = useState<{ [key: number]: boolean }>({});
-  const [openItems, setOpenItems] = useState<{ [key: number]: boolean }>({});
+  const [openMenu, setOpenMenu] = useState<number>(0);
+  const [openItem, setOpenItem] = useState<number>(1);
 
   const toggleSidebar = () => setIsClosed((prev) => !prev);
 
   const toggleMenu = (id: number) => {
-    setOpenMenus((prev) => ({ ...prev, [id]: !prev[id] }));
+    setOpenMenu(id);
   };
 
   const toggleItem = (id: number) => {
-    setOpenItems((prev) => ({ ...prev, [id]: !prev[id] }));
+    setOpenItem(id);
+    const item = items.find((item) => item.id == id);
+    router.push(
+      `${lang}/dashboard${item?.path}` ||
+        `${lang}/dashboard${item?.categories?.[0].path}` ||
+        ""
+    );
   };
-
-  const isRtl = dict.metadata.dir === "rtl";
 
   useEffect(() => {
     if (isClosed) {
-      setOpenMenus({});
-      setOpenItems({});
+      setOpenMenu(0);
     }
   }, [isClosed]);
 
   return (
-    <aside
-      className={`h-auto overflow-y-auto scrollbar-none p-3 transition-all duration-200 shrink-0  ${
-        isClosed ? "w-[70px]" : "w-[300px]"
-      }`}
-    >
-      <div
-        onClick={toggleSidebar}
-        className={`flex ${
-          isClosed ? "justify-center" : "justify-end"
-        } items-center mb-10  `}
-      >
-        <div className="p-3 w-8 h-8 flex justify-center items-center rounded-full ring-1 cursor-pointer ">
-          {isClosed ? (
-            isRtl ? (
-              <KeyboardDoubleArrowLeftIcon />
-            ) : (
-              <KeyboardDoubleArrowRightIcon />
-            )
-          ) : isRtl ? (
-            <KeyboardDoubleArrowRightIcon />
-          ) : (
-            <KeyboardDoubleArrowLeftIcon />
-          )}
-        </div>
-      </div>
-
-      {items.map((i) => {
-        const isItemOpen = openItems[i.id];
-
-        return (
-          <div key={i.id} className={`mb-10 ${isClosed && "flex"}`}>
-            <div
-              className={`flex ${
-                isClosed ? "ps-2" : "justify-between"
-              } items-center font-semibold mb-2 cursor-pointer w-full`}
-              onClick={() => toggleItem(i.id)}
-            >
-              <div className="flex items-center gap-3 ">
-                {i.icon}
-                {!isClosed && <p>{i.title}</p>}
-              </div>
-
-              {!isClosed &&
-                i.categories &&
-                i.categories.length > 0 &&
-                (isItemOpen ? (
-                  <ExpandLessIcon fontSize="small" />
-                ) : (
-                  <ExpandMoreIcon fontSize="small" />
-                ))}
-            </div>
-
-            <div
-              className={`grid transition-all duration-300 overflow-hidden ${
-                isItemOpen && !isClosed
-                  ? "grid-rows-[1fr] opacity-100"
-                  : "grid-rows-[0fr] opacity-0"
-              }`}
-            >
-              {/* Categories */}
-
-              <div className="overflow-hidden">
-                {i.categories?.map((c) => {
-                  const hasChildren = c.children && c.children.length > 0;
-                  const isOpen = openMenus[c.id];
-
-                  return (
-                    <div key={c.id} className="pt-5 ps-5  ">
-                      <div
-                        className="flex items-center justify-between cursor-pointer gap-2"
-                        onClick={() => (hasChildren ? toggleMenu(c.id) : null)}
-                      >
-                        {c.path ? (
-                          <Link
-                            href={`/${lang}/dashboard/${c.path}`}
-                            className="flex items-center gap-2 flex-1"
-                          >
-                            {c.icon}
-                            {!isClosed && <p>{c.title}</p>}
-                          </Link>
-                        ) : (
-                          <div className="flex items-center gap-2 flex-1">
-                            {c.icon}
-                            {!isClosed && <p>{c.title}</p>}
-                          </div>
-                        )}
-
-                        {!isClosed &&
-                          hasChildren &&
-                          (isOpen ? (
-                            <ExpandLessIcon fontSize="small" />
-                          ) : (
-                            <ExpandMoreIcon fontSize="small" />
-                          ))}
-                      </div>
-
-                      {/* children */}
-                      <div
-                        className={`ml-6 mt-2 grid transition-all duration-300 overflow-hidden ${
-                          isOpen && !isClosed
-                            ? "grid-rows-[1fr] opacity-100"
-                            : "grid-rows-[0fr] opacity-0"
-                        }`}
-                      >
-                        <div className="flex flex-col gap-4 overflow-hidden ps-8">
-                          {hasChildren &&
-                            c.children.map((child) => (
-                              <Link
-                                key={child.id}
-                                href={`/${lang}/dashboard/${child.path}`}
-                                className="text-sm text-gray-600 hover:text-black"
-                              >
-                                {child.title}
-                              </Link>
-                            ))}
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
+    <aside className="flex h-screen">
+      <div className="w-13 bg-primary py-5 flex flex-col justify-between items-center h-screen fixed">
+        {/* Toggle Sidebar */}
+        <div
+          onClick={toggleSidebar}
+          className={`text-white flex justify-center items-center mb-10`}
+        >
+          <div className="p-3 w-8 h-8 flex justify-center items-center cursor-pointer ">
+            <IconButton>
+              <MenuIcon className="text-white" />
+            </IconButton>
           </div>
-        );
-      })}
+        </div>
+
+        {/* Services */}
+        <div className="flex flex-col gap-3">
+          {items.map((item: any) => (
+            <div key={item.id} onClick={() => toggleItem(item.id)}>
+              <Tooltip title={item.title}>
+                <IconButton>
+                  <div className={openItem == item.id ? "text-white" : ""}>
+                    {item.icon}
+                  </div>
+                </IconButton>
+              </Tooltip>
+            </div>
+          ))}
+        </div>
+
+        {/* Company */}
+        <Avatar></Avatar>
+      </div>
+      <div
+        className={`bg-slate-100 h-auto overflow-y-auto text-nowrap overflow-x-hidden scrollbar-none py-3 transition-all duration-200 shrink-0  ${
+          isClosed ? "w-[0px]" : "w-[300px] px-3"
+        }`}
+      >
+        {items.map((i) => {
+          return (
+            // <div key={i.id} className={`mb-10 ${isClosed && "flex"}`}>
+            //   <div
+            //     className={`flex ${
+            //       isClosed ? "ps-2" : "justify-between"
+            //     } items-center font-semibold mb-2 cursor-pointer w-full`}
+            //     onClick={() => toggleItem(i.id)}
+            //   >
+            //     <div className="flex items-center gap-3 ">
+            //       {i.icon}
+            //       {!isClosed && <p>{i.title}</p>}
+            //     </div>
+
+            //     {!isClosed &&
+            //       i.categories &&
+            //       i.categories.length > 0 &&
+            //       (isItemOpen ? (
+            //         <ExpandLessIcon fontSize="small" />
+            //       ) : (
+            //         <ExpandMoreIcon fontSize="small" />
+            //       ))}
+            //   </div>
+
+            //   <div
+            //     className={`grid transition-all duration-300 overflow-hidden ${
+            //       isItemOpen && !isClosed
+            //         ? "grid-rows-[1fr] opacity-100"
+            //         : "grid-rows-[0fr] opacity-0"
+            //     }`}
+            //   >
+            //     {/* Categories */}
+
+            //     <div className="overflow-hidden">
+            //       {i.categories?.map((c: any) => {
+            //         const hasChildren = c.children && c.children.length > 0;
+            //         const isOpen = openMenus[c.id];
+
+            //         return (
+            //           <div key={c.id} className="pt-5 ps-5  ">
+            //             <div
+            //               className="flex items-center justify-between cursor-pointer gap-2"
+            //               onClick={() =>
+            //                 hasChildren ? toggleMenu(c.id) : null
+            //               }
+            //             >
+            //               {c.path ? (
+            //                 <Link
+            //                   href={`/${lang}/dashboard/${c.path}`}
+            //                   className="flex items-center gap-2 flex-1"
+            //                 >
+            //                   {c.icon}
+            //                   {!isClosed && <p>{c.title}</p>}
+            //                 </Link>
+            //               ) : (
+            //                 <div className="flex items-center gap-2 flex-1">
+            //                   {c.icon}
+            //                   {!isClosed && <p>{c.title}</p>}
+            //                 </div>
+            //               )}
+
+            //               {!isClosed &&
+            //                 hasChildren &&
+            //                 (isOpen ? (
+            //                   <ExpandLessIcon fontSize="small" />
+            //                 ) : (
+            //                   <ExpandMoreIcon fontSize="small" />
+            //                 ))}
+            //             </div>
+
+            //             {/* children */}
+            //             <div
+            //               className={`ml-6 mt-2 grid transition-all duration-300 overflow-hidden ${
+            //                 isOpen && !isClosed
+            //                   ? "grid-rows-[1fr] opacity-100"
+            //                   : "grid-rows-[0fr] opacity-0"
+            //               }`}
+            //             >
+            //               <div className="flex flex-col gap-4 overflow-hidden ps-8">
+            //                 {hasChildren &&
+            //                   c.children.map((child: any) => (
+            //                     <Link
+            //                       key={child.id}
+            //                       href={`/${lang}/dashboard/${child.path}`}
+            //                       className="text-sm text-gray-600 hover:text-black"
+            //                     >
+            //                       {child.title}
+            //                     </Link>
+            //                   ))}
+            //               </div>
+            //             </div>
+            //           </div>
+            //         );
+            //       })}
+            //     </div>
+            //   </div>
+            // </div>
+            ""
+          );
+        })}
+      </div>
     </aside>
   );
 };
