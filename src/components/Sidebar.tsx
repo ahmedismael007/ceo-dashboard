@@ -100,6 +100,7 @@ const Sidebar = ({ dict, lang }: { dict: any; lang: string }) => {
             {
               id: 1,
               title: "الوظائف",
+              path: "hr/employment/jobs",
             },
             {
               id: 2,
