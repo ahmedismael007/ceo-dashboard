@@ -2,6 +2,7 @@
 
 import CardsLoading from "@/components/CardsLoading";
 import { destroy, show, useIndex } from "@/lib/api/apiService";
+
 import { Search } from "@mui/icons-material";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 import {
@@ -27,8 +28,10 @@ import React, { useState } from "react";
 import RemoveRedEyeIcon from "@mui/icons-material/RemoveRedEye";
 import Link from "next/link";
 const BuffetCards = ({ dict, lang }: { dict: any; lang: string }) => {
+
   const { data: buffets, isLoading, mutate } = useIndex("buffet");
   const { data: Branches } = useIndex("branches");
+
   const router = useRouter();
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [selectedBuffet, setSelectedBuffet] = useState<number | null>(null);
@@ -208,6 +211,7 @@ const BuffetCards = ({ dict, lang }: { dict: any; lang: string }) => {
                     height={50}
                   />
                   <h1 className="text-start">{buffet.name[lang]}</h1>
+
                 </div>
               </CardContent>
 
@@ -226,6 +230,7 @@ const BuffetCards = ({ dict, lang }: { dict: any; lang: string }) => {
                         </div>
                       );
                     })()} */}
+
 
                   <div>
                     <Link

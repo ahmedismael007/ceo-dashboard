@@ -242,6 +242,15 @@
     "buffet_time_from": "وقت بداية البوفيه",
     "buffet_time_to": "وقت نهاية البوفيه",
     "buffet_allow_to": "متاح لى",
-    "buffet_price": "سعر البوفيه"
+    "buffet_price": "سعر البوفيه",
+    "buffet_category": " أقسام البوفية ",
+    "buffet_breanch": "فروع البوفية",
+    "buffet_Delete": "هل تريد حذف البوفيه؟",
+    "Delete_": "حذف",
+    "ensure_delete": " هل تريد حذف ?",
+    "Edit": "تعديل",
+    "cancel": "الغاء",
+    "there_is_no_brunch": "لا يوجد فرع",
+    "show_categories": "اظهار الفئة البوفية"
   }
 }
