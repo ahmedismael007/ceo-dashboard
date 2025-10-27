@@ -6,6 +6,7 @@ export function getBuffetSchema(dict: any, lang: string) {
       ar: z.string().min(1, dict?.validation?.required),
     }),
     branch_id: z.coerce.number(),
+
   });
 }
 

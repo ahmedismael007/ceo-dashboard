@@ -284,6 +284,7 @@ const Cards = ({ dict, lang }: { dict: any; lang: string }) => {
       </Dialog>
 
       {/* snackbar */}
+
     </div>
   );
 };

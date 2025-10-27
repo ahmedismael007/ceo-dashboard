@@ -11,6 +11,7 @@ export function getCatSchema(dict: any, lang: string) {
     }),
     buffet_id: z.coerce.number(),
     icon: z.any().optional(),
+
   });
 }
 

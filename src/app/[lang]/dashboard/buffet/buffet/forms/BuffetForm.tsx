@@ -30,6 +30,7 @@ export default function BuffetForm({
   const buffetId = params?.id as string | undefined;
   const { res: branchesData } = useIndex("branches");
 
+
   const [snackbar, setSnackbar] = React.useState<{
     message: string;
     severity: "success" | "error" | "warning" | "info";
@@ -40,6 +41,7 @@ export default function BuffetForm({
   const { submit } = useSubmit({
     resource: "/buffet",
     mode: buffetId ? "update" : "create",
+
     id: buffetId,
     onSuccess: (res: any) => {
       setSnackbar({
@@ -67,6 +69,7 @@ export default function BuffetForm({
     defaultValues,
   });
 
+  // ✅ Fetch existing buffet data by ID
   React.useEffect(() => {
     const fetchBuffet = async () => {
       if (!buffetId) return;
@@ -77,6 +80,7 @@ export default function BuffetForm({
           ...data,
           branch_id: data.branch_id,
         });
+
       } catch (err) {
         console.error(err);
         setSnackbar({
@@ -100,6 +104,7 @@ export default function BuffetForm({
     >
       {/* Arabic Name */}
       <FormControl error={!!errors.name?.ar}>
+
         <Controller
           control={control}
           name="name.ar"
@@ -109,6 +114,7 @@ export default function BuffetForm({
               {...field}
               label={dict.buffet.buffet_item}
               helperText={errors.name?.ar?.message as string | undefined}
+
               disabled={loading}
             />
           )}
@@ -139,6 +145,7 @@ export default function BuffetForm({
           control={control}
           name="branch_id"
           defaultValue={0}
+
           render={({ field }) => (
             <Select
               {...field}
@@ -156,6 +163,7 @@ export default function BuffetForm({
                   <h1 className="text-primary">{branch.name[lang]}</h1>
                 </MenuItem>
               ))}
+
             </Select>
           )}
         />

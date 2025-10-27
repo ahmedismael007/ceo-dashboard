@@ -173,6 +173,7 @@
     "Edit": "Edit",
     "cancel": "Cancel",
     "there_is_no_brunch": "there is no brunch",
+
     "show_categories": "show buffet categories",
     "buffet_item_add": "Add buffet item",
     "buffet_item_edit": "Edit buffet item",
@@ -202,5 +203,6 @@
     "address": "address",
     "postal_code": "postal code",
     "branch_status": "Branch Status"
+
   }
 }

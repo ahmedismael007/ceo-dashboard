@@ -21,6 +21,7 @@ const Page = async ({ params }: { params: LocaleParams }) => {
             variant="contained"
             className="bg-primary "
           >
+
             <Link href={`/${lang}/dashboard/buffet/categories/create`}>
               {dict.buffet.add_buffet_category}
             </Link>
