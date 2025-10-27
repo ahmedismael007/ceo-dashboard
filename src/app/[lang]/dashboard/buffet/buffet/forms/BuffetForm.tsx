@@ -28,6 +28,8 @@ export default function BuffetForm({
 }: FormProps<BuffetFormValues>) {
   const params = useParams();
   const buffetId = params?.id as string | undefined;
+  const { res: branchesData } = useIndex("branches");
+
 
   const [snackbar, setSnackbar] = React.useState<{
     message: string;
@@ -38,7 +40,8 @@ export default function BuffetForm({
 
   const { submit } = useSubmit({
     resource: "/buffet",
-    mode: buffetId ? "update" : "create", // ✅ detect mode by id
+    mode: buffetId ? "update" : "create",
+
     id: buffetId,
     onSuccess: (res: any) => {
       setSnackbar({
@@ -73,7 +76,11 @@ export default function BuffetForm({
       setLoading(true);
       try {
         const { data } = await show<BuffetFormValues>("buffet", buffetId);
-        reset(data); // ✅ populate form fields
+        reset({
+          ...data,
+          branch_id: data.branch_id,
+        });
+
       } catch (err) {
         console.error(err);
         setSnackbar({
@@ -96,16 +103,18 @@ export default function BuffetForm({
       className="grid grid-cols-1 md:grid-cols-2 gap-7"
     >
       {/* Arabic Name */}
-      <FormControl error={!!errors.name?.[lang]}>
+      <FormControl error={!!errors.name?.ar}>
+
         <Controller
           control={control}
-          name={`name.${lang}`}
+          name="name.ar"
           defaultValue=""
           render={({ field }) => (
             <TextField
               {...field}
               label={dict.buffet.buffet_item}
-              helperText={errors.name?.[lang]?.message as string | undefined}
+              helperText={errors.name?.ar?.message as string | undefined}
+
               disabled={loading}
             />
           )}
@@ -135,7 +144,8 @@ export default function BuffetForm({
         <Controller
           control={control}
           name="branch_id"
-          defaultValue=""
+          defaultValue={0}
+
           render={({ field }) => (
             <Select
               {...field}
@@ -145,9 +155,15 @@ export default function BuffetForm({
               onChange={(e) => field.onChange(e.target.value)}
               disabled={loading}
             >
-              <MenuItem value="">
+              {/* <MenuItem value="">
                 <em>اختر الفرع</em>
-              </MenuItem>
+              </MenuItem> */}
+              {branchesData?.map((branch: any) => (
+                <MenuItem key={branch.id} value={branch.id}>
+                  <h1 className="text-primary">{branch.name[lang]}</h1>
+                </MenuItem>
+              ))}
+
             </Select>
           )}
         />

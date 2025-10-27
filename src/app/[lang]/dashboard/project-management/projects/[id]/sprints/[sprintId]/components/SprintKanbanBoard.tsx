@@ -1,0 +1,2157 @@
+'use client';
+
+import React, { useState, useEffect } from 'react';
+import {
+  Box,
+  Typography,
+  Button,
+  IconButton,
+  Menu,
+  MenuItem,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  TextField,
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem as SelectMenuItem,
+  Chip,
+  Avatar,
+  Card,
+  CardContent,
+  Tooltip,
+  Alert,
+  CircularProgress,
+  Badge,
+  Divider,
+  List,
+  ListItem,
+  ListItemText,
+  ListItemAvatar,
+  Tab,
+  Tabs,
+  Paper,
+} from '@mui/material';
+import {
+  ArrowBack,
+  Add,
+  MoreVert,
+  Edit,
+  Delete,
+  DragIndicator,
+  Assignment,
+  Person,
+  Comment,
+  AttachFile,
+  Flag,
+  Schedule,
+  BugReport,
+  Task as TaskIcon,
+  AutoStories,
+  Layers,
+  Close,
+  Send,
+  CheckCircle,
+  Error,
+} from '@mui/icons-material';
+import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
+import { projectManagementApi, User } from '@/services/projectManagementApi';
+import { isBackendAvailable } from '@/lib/utils/api';
+import { useRouter } from 'next/navigation';
+
+// Enhanced Task Interface
+interface Task {
+  id: number;
+  project_id: number;
+  sprint_id?: number;
+  status_id: number;
+  assignee_id?: number;
+  title: {
+    ar: string;
+    en: string;
+  } | null;
+  description: {
+    ar: string;
+    en: string;
+  } | null;
+  type: 'task' | 'bug' | 'story' | 'epic';
+  priority: 'low' | 'medium' | 'high' | 'critical';
+  assigned_by?: number;
+  start_datetime?: string;
+  end_datetime?: string;
+  created_at: string;
+  updated_at: string;
+  assignee?: User;
+  assigner?: User;
+  users?: User[];
+  sprints?: any[];
+  comments?: Comment[];
+  media?: string[]; // JSON array of file URLs
+  status?: {
+    id: number;
+    name: string;
+    color: string;
+  };
+}
+
+interface KanbanColumn {
+  id: number;
+  name: string;
+  color: string;
+  tasks: Task[];
+}
+
+interface Comment {
+  id: number;
+  content: string;
+  user: User;
+  created_at: string;
+}
+
+interface TaskDetailsModalProps {
+  open: boolean;
+  task: Task | null;
+  onClose: () => void;
+  onUpdate: (task: Task) => void;
+  onDelete: () => Promise<void>;
+  users: User[];
+  lang: string;
+  onCommentAdded?: (taskId: number, newCount: number) => void;
+}
+
+// Task Details Modal Component
+const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({
+  open,
+  task,
+  onClose,
+  onUpdate,
+  onDelete,
+  users,
+  lang,
+  onCommentAdded,
+}) => {
+  const [comments, setComments] = useState<Comment[]>([]);
+  const [newComment, setNewComment] = useState('');
+  const [editingTask, setEditingTask] = useState<Task | null>(null);
+  const [uploadedFiles, setUploadedFiles] = useState<File[]>([]);
+  const [existingMedia, setExistingMedia] = useState<string[]>([]);
+
+  useEffect(() => {
+    if (task) {
+      setEditingTask({ ...task });
+      loadComments(task.id);
+      setExistingMedia(task.media || []);
+      setUploadedFiles([]);
+    }
+  }, [task]);
+
+  const loadComments = async (taskId: number) => {
+    try {
+      const taskComments = await projectManagementApi.getTaskComments(taskId);
+      setComments(taskComments);
+      
+      // Update comment count in parent component
+      if (onCommentAdded) {
+        onCommentAdded(taskId, taskComments.length);
+      }
+      
+      console.log('Comments loaded:', taskComments);
+    } catch (error) {
+      console.error('Error loading comments:', error);
+      // Fallback to empty array if API fails
+      setComments([]);
+      
+      // Update comment count to 0 if loading fails
+      if (onCommentAdded) {
+        onCommentAdded(taskId, 0);
+      }
+    }
+  };
+
+  const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = event.target.files;
+    if (files) {
+      const newFiles = Array.from(files);
+      setUploadedFiles(prev => [...prev, ...newFiles]);
+    }
+  };
+
+  const handleRemoveFile = async (index: number, isExisting: boolean = false) => {
+    if (isExisting) {
+      const fileUrl = existingMedia[index];
+      
+      try {
+        // Delete from server
+        const response = await fetch(`http://localhost:8000/api/tasks/${task?.id}/files`, {
+          method: 'DELETE',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ file_url: fileUrl }),
+        });
+        
+        if (response.ok) {
+          setExistingMedia(prev => prev.filter((_, i) => i !== index));
+        } else {
+          console.error('Failed to delete file from server');
+          // Still remove from UI
+          setExistingMedia(prev => prev.filter((_, i) => i !== index));
+        }
+      } catch (error) {
+        console.error('Error deleting file:', error);
+        // Still remove from UI
+        setExistingMedia(prev => prev.filter((_, i) => i !== index));
+      }
+    } else {
+      setUploadedFiles(prev => prev.filter((_, i) => i !== index));
+    }
+  };
+
+  const uploadFilesToServer = async (files: File[]): Promise<string[]> => {
+    const uploadedUrls: string[] = [];
+    
+    for (const file of files) {
+      try {
+        console.log(`🚀 Uploading file: ${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB)`);
+        console.log(`📋 Task ID: ${task?.id}`);
+        
+        const formData = new FormData();
+        formData.append('file', file);
+        
+        // Debug: Log FormData contents
+        console.log('FormData contents:');
+        for (let [key, value] of formData.entries()) {
+          console.log(`${key}:`, value);
+        }
+        
+        // Use the Laravel API endpoint with longer timeout for large files
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 300000); // 5 minutes timeout
+        
+        const uploadUrl = `http://localhost:8000/api/tasks/${task?.id}/upload`;
+        console.log(`🌐 Upload URL: ${uploadUrl}`);
+        
+        const response = await fetch(uploadUrl, {
+          method: 'POST',
+          body: formData,
+          signal: controller.signal,
+          mode: 'cors',
+          // Don't set Content-Type header - let browser set it automatically for FormData
+        });
+        
+        clearTimeout(timeoutId);
+        
+        if (response.ok) {
+          const result = await response.json();
+          console.log('Upload response:', result);
+          
+          if (result.status && result.data && result.data.url) {
+            uploadedUrls.push(result.data.url);
+            console.log(`✅ Successfully uploaded: ${file.name} -> ${result.data.url}`);
+          } else {
+            console.error('Unexpected response format:', result);
+            uploadedUrls.push(`/uploads/${Date.now()}_${file.name}`);
+          }
+        } else {
+          const errorText = await response.text();
+          console.error('Failed to upload file:', file.name, 'Status:', response.status, 'Error:', errorText);
+          
+          // Handle specific error codes
+          if (response.status === 413) {
+            alert(`فشل في رفع الملف "${file.name}" - الملف كبير جداً. جاري المحاولة مرة أخرى...`);
+          } else if (response.status === 422) {
+            alert(`خطأ في التحقق من الملف "${file.name}". جاري المحاولة مرة أخرى...`);
+          } else {
+            alert(`فشل في رفع الملف "${file.name}". يرجى المحاولة مرة أخرى.`);
+          }
+          
+          // Don't add mock URL for failed uploads
+          continue;
+        }
+      } catch (error: any) {
+        console.error('Error uploading file:', error);
+        
+        if (error.name === 'AbortError') {
+          alert(`انتهت مهلة رفع الملف "${file.name}". الملف كبير جداً وتحتاج وقت أكثر.`);
+        } else if (error.message.includes('Failed to fetch')) {
+          console.error('Network error: Failed to fetch. Possible causes:');
+          console.error('1. Server not running on port 8000');
+          console.error('2. CORS issues');
+          console.error('3. Network connectivity problems');
+          alert(`فشل الاتصال بالخادم أثناء رفع "${file.name}".\nتأكد من أن الخادم يعمل على المنفذ 8000.`);
+        } else {
+          console.error('Network error or server not responding. Check if project management service is running on port 8000');
+          alert(`خطأ في الشبكة أثناء رفع "${file.name}". تأكد من اتصال الإنترنت.`);
+        }
+        
+        // Don't add mock URL for failed uploads
+        continue;
+      }
+    }
+    
+    return uploadedUrls;
+  };
+
+  const handleSaveTask = async () => {
+    if (!editingTask) return;
+
+    try {
+      // Upload new files first
+      let newFileUrls: string[] = [];
+      if (uploadedFiles.length > 0) {
+        newFileUrls = await uploadFilesToServer(uploadedFiles);
+      }
+
+      // Combine existing media with new uploads
+      const allMediaUrls = [...existingMedia, ...newFileUrls];
+
+      const updatedTask = await projectManagementApi.updateTask(editingTask.id, {
+        title: editingTask.title,
+        description: editingTask.description,
+        assignee_id: editingTask.assignee_id,
+        priority: editingTask.priority,
+        type: editingTask.type,
+        media: allMediaUrls, // Include media URLs
+      });
+      onUpdate(updatedTask);
+    } catch (error) {
+      console.error('Error updating task:', error);
+    }
+  };
+
+  const handleAddComment = async () => {
+    if (!newComment.trim() || !task) return;
+
+    try {
+      // Save comment to database using real API
+      const savedComment = await projectManagementApi.addTaskComment(task.id, {
+        content: newComment,
+        user_id: 1 // TODO: Get current user ID from auth context
+      });
+      
+      // Add the saved comment to the list
+      const updatedComments = [...comments, savedComment];
+      setComments(updatedComments);
+      setNewComment('');
+      
+      // Update comment count in parent component
+      if (onCommentAdded && task) {
+        onCommentAdded(task.id, updatedComments.length);
+      }
+      
+      console.log('Comment saved to database:', savedComment);
+      console.log('Total comments:', updatedComments.length);
+    } catch (error) {
+      console.error('Error saving comment to database:', error);
+      
+      // Fallback: Show comment locally even if API fails
+      const fallbackComment: Comment = {
+        id: Date.now(),
+        content: newComment,
+        user: { id: 1, first_name: 'Current', last_name: 'User', username: 'current', email: 'user@example.com', created_at: '', updated_at: '' },
+        created_at: new Date().toISOString(),
+      };
+      
+      const updatedComments = [...comments, fallbackComment];
+      setComments(updatedComments);
+      setNewComment('');
+      
+      // Update comment count in parent component even for fallback
+      if (onCommentAdded && task) {
+        onCommentAdded(task.id, updatedComments.length);
+      }
+      
+      // Show error to user
+      alert('تعذر حفظ التعليق في قاعدة البيانات، لكن تم عرضه محلياً');
+    }
+  };
+
+  const handleDeleteTask = async (taskId: number) => {
+    try {
+      await projectManagementApi.deleteTask(taskId);
+      await onDelete(); // Call parent's delete handler to refresh data
+    } catch (error) {
+      console.error('Error deleting task:', error);
+      alert(lang === 'ar' ? 'حدث خطأ أثناء حذف المهمة' : 'Error deleting task');
+    }
+  };
+
+  const getTaskTypeIcon = (type: string) => {
+    switch (type) {
+      case 'bug': return <BugReport color="error" />;
+      case 'story': return <AutoStories color="primary" />;
+      case 'epic': return <Layers color="secondary" />;
+      default: return <TaskIcon color="action" />;
+    }
+  };
+
+  const getPriorityColor = (priority: string) => {
+    switch (priority) {
+      case 'critical': return '#d32f2f';
+      case 'high': return '#f57c00';
+      case 'medium': return '#fbc02d';
+      case 'low': return '#388e3c';
+      default: return '#757575';
+    }
+  };
+
+  if (!task || !editingTask) return null;
+
+  return (
+    <Dialog 
+      open={open} 
+      onClose={onClose} 
+      maxWidth="xl" 
+      fullWidth
+      PaperProps={{
+        sx: {
+          borderRadius: 0, // Remove border radius to make it square/rectangular
+          '& *': {
+            outline: 'none !important',
+            outlineOffset: '0 !important',
+            '&:focus': {
+              outline: 'none !important',
+              outlineOffset: '0 !important',
+              boxShadow: 'none !important'
+            },
+            '&:focus-visible': {
+              outline: 'none !important',
+              outlineOffset: '0 !important',
+              boxShadow: 'none !important'
+            }
+          },
+          '& .mui-rtl-wdrrs7': {
+            outline: 'none !important',
+            '&:focus': {
+              outline: 'none !important',
+              outlineOffset: '0 !important'
+            }
+          },
+          '& [class*="mui-"]': {
+            outline: 'none !important',
+            '&:focus': {
+              outline: 'none !important',
+              outlineOffset: '0 !important'
+            }
+          }
+        }
+      }}
+    >
+      <DialogTitle>
+        <Box display="flex" alignItems="center" justifyContent="space-between">
+          <Box display="flex" alignItems="center" gap={1}>
+            {getTaskTypeIcon(task.type)}
+            <Typography variant="h6">
+              {task.title?.[lang as keyof typeof task.title] || task.title?.en || 'Untitled Task'}
+            </Typography>
+            <Chip 
+              label={task.priority} 
+              size="small" 
+              sx={{ 
+                bgcolor: getPriorityColor(task.priority), 
+                color: 'white',
+                ml: 1
+              }} 
+            />
+          </Box>
+          <IconButton onClick={onClose}>
+            <Close />
+          </IconButton>
+        </Box>
+      </DialogTitle>
+
+      <DialogContent sx={{ 
+        minHeight: '80vh', 
+        p: 4,
+        '&::-webkit-scrollbar': {
+          display: 'none'
+        },
+        msOverflowStyle: 'none',
+        scrollbarWidth: 'none'
+      }}>
+        <Box display="flex" gap={6} sx={{ height: '100%', px: 2 }}>
+          {/* Left Side - Task Details */}
+          <Box flex={2} sx={{ pr: 2 }}>
+          <Box display="flex" gap={3}>
+            {/* Main Content */}
+            <Box flex={2}>
+              <TextField
+                fullWidth
+                label="Title (Arabic)"
+                value={editingTask.title?.ar || ''}
+                onChange={(e) => setEditingTask({
+                  ...editingTask,
+                  title: { ...editingTask.title!, ar: e.target.value }
+                })}
+                margin="normal"
+              />
+              <TextField
+                fullWidth
+                label="Title (English)"
+                value={editingTask.title?.en || ''}
+                onChange={(e) => setEditingTask({
+                  ...editingTask,
+                  title: { ...editingTask.title!, en: e.target.value }
+                })}
+                margin="normal"
+              />
+              <TextField
+                fullWidth
+                multiline
+                rows={4}
+                label="Description (Arabic)"
+                value={editingTask.description?.ar || ''}
+                onChange={(e) => setEditingTask({
+                  ...editingTask,
+                  description: { ...editingTask.description!, ar: e.target.value }
+                })}
+                margin="normal"
+              />
+              <TextField
+                fullWidth
+                multiline
+                rows={4}
+                label="Description (English)"
+                value={editingTask.description?.en || ''}
+                onChange={(e) => setEditingTask({
+                  ...editingTask,
+                  description: { ...editingTask.description!, en: e.target.value }
+                })}
+                margin="normal"
+              />
+
+            {/* Files Section */}
+            <Box mt={4} sx={{ px: 1 }}>
+              <Typography variant="h6" gutterBottom sx={{ mb: 2 }}>
+                {lang === 'ar' ? 'الملفات المرفقة' : 'Attached Files'} ({existingMedia.length + uploadedFiles.length})
+              </Typography>
+              
+              <Typography variant="caption" color="text.secondary" sx={{ mb: 2, display: 'block' }}>
+                {lang === 'ar' ? 'يمكنك رفع أي عدد من الملفات بأي حجم' : 'Upload unlimited files of any size'}
+              </Typography>
+              
+              {/* File Upload */}
+              <Box sx={{ mb: 3 }}>
+                <input
+                  type="file"
+                  multiple
+                  onChange={handleFileUpload}
+                  style={{ display: 'none' }}
+                  id="file-upload"
+                  accept="*/*"
+                />
+                <label htmlFor="file-upload">
+                  <Button
+                    variant="outlined"
+                    component="span"
+                    startIcon={<AttachFile />}
+                    sx={{ borderRadius: 0 }}
+                  >
+                    {lang === 'ar' ? 'إرفاق ملفات' : 'Attach Files'}
+                  </Button>
+                </label>
+              </Box>
+
+              {/* Existing Files */}
+              {existingMedia.length > 0 && (
+                <Box sx={{ mb: 2 }}>
+                  <Typography variant="subtitle2" gutterBottom>
+                    {lang === 'ar' ? 'الملفات الموجودة:' : 'Existing Files:'}
+                  </Typography>
+                  {existingMedia.map((url, index) => (
+                    <Box key={index} sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1, p: 1, bgcolor: '#f0f0f0', borderRadius: 1 }}>
+                      <AttachFile fontSize="small" />
+                      <Typography variant="body2" sx={{ flex: 1 }}>
+                        {url.split('/').pop() || 'File'}
+                      </Typography>
+                      <IconButton size="small" onClick={() => handleRemoveFile(index, true)}>
+                        <Delete fontSize="small" />
+                      </IconButton>
+                    </Box>
+                  ))}
+                </Box>
+              )}
+
+              {/* New Uploaded Files */}
+              {uploadedFiles.length > 0 && (
+                <Box sx={{ mb: 2 }}>
+                  <Typography variant="subtitle2" gutterBottom>
+                    {lang === 'ar' ? 'ملفات جديدة:' : 'New Files:'}
+                  </Typography>
+                  {uploadedFiles.map((file, index) => (
+                    <Box key={index} sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1, p: 1, bgcolor: '#e8f5e8', borderRadius: 1 }}>
+                      <AttachFile fontSize="small" color="success" />
+                      <Typography variant="body2" sx={{ flex: 1 }}>
+                        {file.name}
+                      </Typography>
+                      <Typography variant="caption" color="text.secondary">
+                        ({(file.size / 1024).toFixed(1)} KB)
+                      </Typography>
+                      <IconButton size="small" onClick={() => handleRemoveFile(index, false)}>
+                        <Delete fontSize="small" />
+                      </IconButton>
+                    </Box>
+                  ))}
+                </Box>
+              )}
+            </Box>
+
+            {/* Comments Section */}
+            <Box mt={4} sx={{ px: 1 }}>
+              <Typography variant="h6" gutterBottom sx={{ mb: 3 }}>
+                Comments ({comments.length})
+              </Typography>
+              
+              {/* Comments List */}
+              <Box sx={{ 
+                maxHeight: '300px', 
+                overflowY: 'auto', 
+                mb: 3, 
+                px: 1,
+                '&::-webkit-scrollbar': {
+                  display: 'none'
+                },
+                msOverflowStyle: 'none',
+                scrollbarWidth: 'none'
+              }}>
+                {comments.length === 0 ? (
+                  <Typography variant="body2" color="text.secondary" sx={{ p: 2, textAlign: 'center' }}>
+                    No comments yet. Be the first to comment!
+                  </Typography>
+                ) : (
+                  comments.map((comment) => (
+                    <Box key={comment.id} sx={{ mb: 2, p: 2, bgcolor: '#f5f5f5', borderRadius: 1 }}>
+                      <Box display="flex" alignItems="center" gap={1} mb={1}>
+                        <Avatar sx={{ width: 32, height: 32 }}>
+                          {comment.user.first_name[0]}
+                        </Avatar>
+                        <Box>
+                          <Typography variant="subtitle2">
+                            {comment.user.first_name} {comment.user.last_name}
+                          </Typography>
+                          <Typography variant="caption" color="text.secondary">
+                            {new Date(comment.created_at).toLocaleString()}
+                          </Typography>
+                        </Box>
+                      </Box>
+                      <Typography variant="body2">
+                        {comment.content}
+                      </Typography>
+                    </Box>
+                  ))
+                )}
+              </Box>
+
+              {/* Add Comment */}
+              <Box display="flex" gap={2}>
+                <TextField
+                  fullWidth
+                  multiline
+                  rows={2}
+                  placeholder="Add a comment..."
+                  value={newComment}
+                  onChange={(e) => setNewComment(e.target.value)}
+                  variant="outlined"
+                />
+                <IconButton
+                  onClick={handleAddComment}
+                  disabled={!newComment.trim()}
+                  sx={{ 
+                    backgroundColor: 'transparent',
+                    color: newComment.trim() ? '#4caf50' : '#9e9e9e', // Green when typing, gray when empty
+                    width: '40px',
+                    height: '40px',
+                    borderRadius: 0, // Make button rectangular
+                    '&:hover': {
+                      backgroundColor: 'rgba(76, 175, 80, 0.1)', // Light green hover
+                      color: newComment.trim() ? '#388e3c' : '#757575',
+                    },
+                    '&:disabled': {
+                      backgroundColor: 'transparent',
+                      color: '#e0e0e0',
+                    },
+                    transition: 'all 0.3s ease'
+                  }}
+                >
+                  <Send />
+                </IconButton>
+              </Box>
+            </Box>
+          </Box>
+
+          {/* Right Side - Sidebar */}
+            <Box flex={1} sx={{ pl: 2 }}>
+              <Paper sx={{ 
+                p: 3,
+                '&::-webkit-scrollbar': {
+                  display: 'none'
+                },
+                msOverflowStyle: 'none',
+                scrollbarWidth: 'none'
+              }}>
+                <Typography variant="subtitle2" gutterBottom>Task Details</Typography>
+                
+                <FormControl fullWidth sx={{ mt: 3, mb: 2 }} size="small">
+                  <InputLabel sx={{ mb: 1 }}>Assignee</InputLabel>
+                  <Select
+                    value={editingTask.assignee_id || ''}
+                    onChange={(e) => setEditingTask({
+                      ...editingTask,
+                      assignee_id: e.target.value as number
+                    })}
+                  >
+                    <SelectMenuItem value="">Unassigned</SelectMenuItem>
+                    {users.map((user) => (
+                      <SelectMenuItem key={user.id} value={user.id}>
+                        <Box display="flex" alignItems="center" gap={1}>
+                          <Avatar sx={{ width: 24, height: 24 }}>
+                            {user.first_name[0]}
+                          </Avatar>
+                          {user.first_name} {user.last_name}
+                        </Box>
+                      </SelectMenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+
+                <FormControl fullWidth sx={{ mt: 3, mb: 2 }} size="small">
+                  <InputLabel sx={{ mb: 1 }}>Priority</InputLabel>
+                  <Select
+                    value={editingTask.priority}
+                    onChange={(e) => setEditingTask({
+                      ...editingTask,
+                      priority: e.target.value as Task['priority']
+                    })}
+                    sx={{
+                      '& .mui-rtl-wdrrs7:focus': {
+                        outline: '0px solid rgb(219, 215, 180)',
+                        outlineOffset: '-2px'
+                      },
+                      '& .MuiMenuItem-root:focus': {
+                        outline: 'none !important',
+                        backgroundColor: 'transparent !important'
+                      },
+                      '& .MuiMenuItem-root:focus-visible': {
+                        outline: 'none !important',
+                        backgroundColor: 'transparent !important'
+                      },
+                      '& .MuiChip-root:focus': {
+                        outline: 'none !important',
+                        border: 'none !important'
+                      },
+                      '& .MuiChip-root:focus-visible': {
+                        outline: 'none !important',
+                        border: 'none !important'
+                      }
+                    }}
+                  >
+                    <SelectMenuItem 
+                      value="low"
+                      sx={{
+                        '&:focus': {
+                          outline: 'none',
+                          backgroundColor: 'transparent'
+                        },
+                        '&:focus-visible': {
+                          outline: 'none',
+                          backgroundColor: 'transparent'
+                        }
+                      }}
+                    >
+                      <Chip 
+                        label="Low" 
+                        size="small" 
+                        sx={{ 
+                          bgcolor: '#388e3c', 
+                          color: 'white',
+                          outline: 'none !important',
+                          border: 'none !important',
+                          '&:focus': {
+                            outline: 'none !important',
+                            border: 'none !important',
+                            boxShadow: 'none !important'
+                          },
+                          '&:focus-visible': {
+                            outline: 'none !important',
+                            border: 'none !important',
+                            boxShadow: 'none !important'
+                          },
+                          '&:hover': {
+                            outline: 'none !important',
+                            border: 'none !important'
+                          }
+                        }} 
+                      />
+                    </SelectMenuItem>
+                    <SelectMenuItem 
+                      value="medium"
+                      sx={{
+                        '&:focus': {
+                          outline: 'none',
+                          backgroundColor: 'transparent'
+                        },
+                        '&:focus-visible': {
+                          outline: 'none',
+                          backgroundColor: 'transparent'
+                        }
+                      }}
+                    >
+                      <Chip 
+                        label="Medium" 
+                        size="small" 
+                        sx={{ 
+                          bgcolor: '#fbc02d', 
+                          color: 'white',
+                          outline: 'none !important',
+                          border: 'none !important',
+                          '&:focus': {
+                            outline: 'none !important',
+                            border: 'none !important',
+                            boxShadow: 'none !important'
+                          },
+                          '&:focus-visible': {
+                            outline: 'none !important',
+                            border: 'none !important',
+                            boxShadow: 'none !important'
+                          },
+                          '&:hover': {
+                            outline: 'none !important',
+                            border: 'none !important'
+                          }
+                        }} 
+                      />
+                    </SelectMenuItem>
+                    <SelectMenuItem 
+                      value="high"
+                      sx={{
+                        '&:focus': {
+                          outline: 'none',
+                          backgroundColor: 'transparent'
+                        },
+                        '&:focus-visible': {
+                          outline: 'none',
+                          backgroundColor: 'transparent'
+                        }
+                      }}
+                    >
+                      <Chip 
+                        label="High" 
+                        size="small" 
+                        sx={{ 
+                          bgcolor: '#f57c00', 
+                          color: 'white',
+                          outline: 'none !important',
+                          border: 'none !important',
+                          '&:focus': {
+                            outline: 'none !important',
+                            border: 'none !important',
+                            boxShadow: 'none !important'
+                          },
+                          '&:focus-visible': {
+                            outline: 'none !important',
+                            border: 'none !important',
+                            boxShadow: 'none !important'
+                          },
+                          '&:hover': {
+                            outline: 'none !important',
+                            border: 'none !important'
+                          }
+                        }} 
+                      />
+                    </SelectMenuItem>
+                    <SelectMenuItem 
+                      value="critical"
+                      sx={{
+                        '&:focus': {
+                          outline: 'none',
+                          backgroundColor: 'transparent'
+                        },
+                        '&:focus-visible': {
+                          outline: 'none',
+                          backgroundColor: 'transparent'
+                        }
+                      }}
+                    >
+                      <Chip 
+                        label="Critical" 
+                        size="small" 
+                        sx={{ 
+                          bgcolor: '#d32f2f', 
+                          color: 'white',
+                          outline: 'none !important',
+                          border: 'none !important',
+                          '&:focus': {
+                            outline: 'none !important',
+                            border: 'none !important',
+                            boxShadow: 'none !important'
+                          },
+                          '&:focus-visible': {
+                            outline: 'none !important',
+                            border: 'none !important',
+                            boxShadow: 'none !important'
+                          },
+                          '&:hover': {
+                            outline: 'none !important',
+                            border: 'none !important'
+                          }
+                        }} 
+                      />
+                    </SelectMenuItem>
+                  </Select>
+                </FormControl>
+
+                <FormControl fullWidth sx={{ mt: 4, mb: 3 }} size="small">
+                  <InputLabel sx={{ mb: 1 }}>Type</InputLabel>
+                  <Select
+                    value={editingTask.type}
+                    onChange={(e) => setEditingTask({
+                      ...editingTask,
+                      type: e.target.value as Task['type']
+                    })}
+                  >
+                    <SelectMenuItem value="task">
+                      <Box display="flex" alignItems="center" gap={1}>
+                        <TaskIcon fontSize="small" />
+                        Task
+                      </Box>
+                    </SelectMenuItem>
+                    <SelectMenuItem value="bug">
+                      <Box display="flex" alignItems="center" gap={1}>
+                        <BugReport fontSize="small" color="error" />
+                        Bug
+                      </Box>
+                    </SelectMenuItem>
+                    <SelectMenuItem value="story">
+                      <Box display="flex" alignItems="center" gap={1}>
+                        <AutoStories fontSize="small" color="primary" />
+                        Story
+                      </Box>
+                    </SelectMenuItem>
+                    <SelectMenuItem value="epic">
+                      <Box display="flex" alignItems="center" gap={1}>
+                        <Layers fontSize="small" color="secondary" />
+                        Epic
+                      </Box>
+                    </SelectMenuItem>
+                  </Select>
+                </FormControl>
+
+                <Divider sx={{ my: 3 }} />
+
+                <Typography variant="caption" color="text.secondary">
+                  {lang === 'ar' ? 'تم الإنشاء: ' : 'Created: '}{new Date(task.created_at).toLocaleDateString()}
+                </Typography>
+                <br />
+                <Typography variant="caption" color="text.secondary">
+                  {lang === 'ar' ? 'تم التحديث: ' : 'Updated: '}{new Date(task.updated_at).toLocaleDateString()}
+                </Typography>
+                
+                <Divider sx={{ my: 2 }} />
+                
+                <Button
+                  variant="contained"
+                  color="error"
+                  fullWidth
+                  startIcon={<Delete />}
+                  onClick={() => handleDeleteTask(task.id)}
+                  sx={{ 
+                    borderRadius: 0, // Make button rectangular
+                    mt: 2 
+                  }}
+                >
+                  {lang === 'ar' ? 'حذف المهمة' : 'Delete Task'}
+                </Button>
+              </Paper>
+            </Box>
+          </Box>
+        </Box>
+        </Box>
+      </DialogContent>
+
+      <DialogActions sx={{ p: 3, gap: 2 }}>
+        <Button 
+          onClick={onClose} 
+          size="large"
+          sx={{ borderRadius: 0 }}
+        >
+          Cancel
+        </Button>
+        <Button 
+          onClick={handleSaveTask} 
+          variant="contained" 
+          size="large"
+          sx={{ borderRadius: 0 }}
+        >
+          Save Changes
+        </Button>
+      </DialogActions>
+    </Dialog>
+  );
+};
+
+// Enhanced Task Card Component
+interface TaskCardProps {
+  task: Task;
+  onClick: () => void;
+  users: User[];
+  lang: string;
+  commentsCount?: number;
+}
+
+const TaskCard: React.FC<TaskCardProps> = ({ task, onClick, users, lang, commentsCount = 0 }) => {
+  console.log(`TaskCard ${task.id} - commentsCount:`, commentsCount);
+  const getTaskTypeIcon = (type: string) => {
+    switch (type) {
+      case 'bug': return <BugReport fontSize="small" color="error" />;
+      case 'story': return <AutoStories fontSize="small" color="primary" />;
+      case 'epic': return <Layers fontSize="small" color="secondary" />;
+      default: return <TaskIcon fontSize="small" color="action" />;
+    }
+  };
+
+  const getPriorityColor = (priority: string) => {
+    switch (priority) {
+      case 'critical': return '#d32f2f';
+      case 'high': return '#f57c00';
+      case 'medium': return '#fbc02d';
+      case 'low': return '#388e3c';
+      default: return '#757575';
+    }
+  };
+
+  const assignedUser = users.find(u => u.id === task.assignee_id);
+
+  return (
+    <Card 
+      sx={{ 
+        mb: 1, 
+        cursor: 'pointer',
+        '&:hover': { boxShadow: 3 },
+        borderLeft: `4px solid ${getPriorityColor(task.priority)}`
+      }}
+      onClick={onClick}
+    >
+      <CardContent sx={{ p: 2, '&:last-child': { pb: 2 } }}>
+        <Box display="flex" alignItems="flex-start" justifyContent="space-between" mb={1}>
+          <Box display="flex" alignItems="center" gap={1}>
+            {getTaskTypeIcon(task.type)}
+            <Typography variant="caption" color="text.secondary">
+              #{task.id}
+            </Typography>
+          </Box>
+          <Chip 
+            label={task.priority} 
+            size="small" 
+            sx={{ 
+              bgcolor: getPriorityColor(task.priority), 
+              color: 'white',
+              fontSize: '0.7rem',
+              height: 20
+            }} 
+          />
+        </Box>
+
+        <Typography variant="body2" fontWeight="medium" mb={1}>
+          {task.title?.[lang as keyof typeof task.title] || task.title?.en || 'Untitled Task'}
+        </Typography>
+
+        {task.description && (
+          <Typography variant="caption" color="text.secondary" mb={2} display="block">
+            {(task.description[lang as keyof typeof task.description] || task.description.en || '').substring(0, 100)}
+            {(task.description[lang as keyof typeof task.description] || task.description.en || '').length > 100 && '...'}
+          </Typography>
+        )}
+
+        <Box display="flex" alignItems="center" justifyContent="space-between">
+          <Box display="flex" alignItems="center" gap={1}>
+            {assignedUser && (
+              <Tooltip title={`${assignedUser.first_name} ${assignedUser.last_name}`}>
+                <Avatar sx={{ width: 24, height: 24, fontSize: '0.8rem' }}>
+                  {assignedUser.first_name[0]}
+                </Avatar>
+              </Tooltip>
+            )}
+            {!assignedUser && (
+              <Avatar sx={{ width: 24, height: 24, bgcolor: 'grey.300' }}>
+                <Person fontSize="small" />
+              </Avatar>
+            )}
+          </Box>
+
+          <Box display="flex" alignItems="center" gap={0.5}>
+            <Comment fontSize="small" color={commentsCount > 0 ? "primary" : "disabled"} />
+            <Typography 
+              variant="caption" 
+              color={commentsCount > 0 ? "primary" : "text.secondary"}
+              fontWeight={commentsCount > 0 ? "medium" : "normal"}
+            >
+              {commentsCount}
+            </Typography>
+            <AttachFile fontSize="small" color={(task.media && task.media.length > 0) ? "success" : "disabled"} />
+            <Typography 
+              variant="caption" 
+              color={(task.media && task.media.length > 0) ? "success.main" : "text.secondary"}
+              fontWeight={(task.media && task.media.length > 0) ? "medium" : "normal"}
+            >
+              {task.media?.length || 0}
+            </Typography>
+          </Box>
+        </Box>
+      </CardContent>
+    </Card>
+  );
+};
+
+// Main Sprint Kanban Board Component
+interface SprintKanbanBoardProps {
+  dict: any;
+  lang: string;
+  projectId: number;
+  sprintId: number;
+}
+
+const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, projectId, sprintId }) => {
+  const router = useRouter();
+  const [sprint, setSprint] = useState<any>(null);
+  const [columns, setColumns] = useState<KanbanColumn[]>([]);
+  const [users, setUsers] = useState<User[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [taskCommentsCounts, setTaskCommentsCounts] = useState<Record<number, number>>({});
+
+  // Task Details Modal State
+  const [taskDetailsModal, setTaskDetailsModal] = useState({
+    open: false,
+    task: null as Task | null,
+  });
+
+  // Task Dialog State
+  const [taskDialog, setTaskDialog] = useState({
+    open: false,
+    mode: 'add' as 'add' | 'edit',
+    task: null as Partial<Task> | null,
+    columnId: null as number | null,
+  });
+
+  // Status Dialog State
+  const [statusDialog, setStatusDialog] = useState({
+    open: false,
+    mode: 'add' as 'add' | 'edit',
+    status: null as any,
+  });
+
+  // Delete Confirmation Dialog State
+  const [deleteDialog, setDeleteDialog] = useState({
+    open: false,
+    statusId: null as number | null,
+    statusName: '',
+    taskCount: 0,
+  });
+
+  // Success/Error Dialog State
+  const [notificationDialog, setNotificationDialog] = useState({
+    open: false,
+    type: 'success' as 'success' | 'error',
+    title: '',
+    message: '',
+  });
+
+  // Handle comment count updates
+  const handleCommentAdded = (taskId: number, newCount: number) => {
+    console.log(`Updating comment count for task ${taskId}: ${newCount}`);
+    setTaskCommentsCounts(prev => ({
+      ...prev,
+      [taskId]: newCount
+    }));
+  };
+
+  // Load comment counts for all tasks
+  const loadAllCommentsCounts = async () => {
+    const allTasks = columns.flatMap(column => column.tasks);
+    const commentCounts: Record<number, number> = {};
+    
+    for (const task of allTasks) {
+      try {
+        const comments = await projectManagementApi.getTaskComments(task.id);
+        commentCounts[task.id] = comments.length;
+      } catch (error) {
+        console.error(`Error loading comments for task ${task.id}:`, error);
+        commentCounts[task.id] = 0;
+      }
+    }
+    
+    setTaskCommentsCounts(commentCounts);
+    console.log('All comment counts loaded:', commentCounts);
+  };
+
+  // Menu States
+  const [statusMenuAnchor, setStatusMenuAnchor] = useState<null | HTMLElement>(null);
+  const [selectedStatusId, setSelectedStatusId] = useState<number | null>(null);
+
+
+  useEffect(() => {
+    fetchSprintData();
+    fetchUsers();
+  }, []);
+
+  // Load comment counts after columns are loaded
+  useEffect(() => {
+    if (columns.length > 0) {
+      loadAllCommentsCounts();
+    }
+  }, [columns]);
+
+  // Helper function to show notifications
+  const showNotification = (type: 'success' | 'error', title: string, message: string) => {
+    setNotificationDialog({
+      open: true,
+      type,
+      title,
+      message,
+    });
+
+    // Auto-close success notifications after 3 seconds
+    if (type === 'success') {
+      setTimeout(() => {
+        setNotificationDialog({ open: false, type: 'success', title: '', message: '' });
+      }, 3000);
+    }
+  };
+
+  const fetchSprintData = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+
+      // Fetch sprint with tasks
+      const sprintData = await projectManagementApi.getSprintWithTasks(sprintId);
+      setSprint(sprintData);
+
+      // Fetch project statuses
+      const statusesData = await projectManagementApi.getProjectStatuses(projectId);
+
+      // Organize tasks by status
+      const columnsData: KanbanColumn[] = statusesData.map((status: any) => ({
+        id: status.id,
+        name: status.name,
+        color: status.color,
+        tasks: sprintData.tasks?.filter((task: any) => {
+          // Handle both status_id and status object
+          const taskStatusId = task.status_id || task.status?.id;
+          return taskStatusId === status.id;
+        }) || [],
+      }));
+
+      setColumns(columnsData);
+    } catch (error) {
+      console.error('Error fetching sprint data:', error);
+      setError('Failed to load sprint data. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const refreshSprintData = async () => {
+    try {
+      console.log('Refreshing sprint data...');
+      
+      // Fetch sprint with tasks
+      const sprintData = await projectManagementApi.getSprintWithTasks(sprintId);
+      setSprint(sprintData);
+
+      // Fetch project statuses
+      const statusesData = await projectManagementApi.getProjectStatuses(projectId);
+
+      // Organize tasks by status
+      const columnsData: KanbanColumn[] = statusesData.map((status: any) => ({
+        id: status.id,
+        name: status.name,
+        color: status.color,
+        tasks: sprintData.tasks?.filter((task: any) => {
+          // Handle both status_id and status object
+          const taskStatusId = task.status_id || task.status?.id;
+          return taskStatusId === status.id;
+        }) || [],
+      }));
+
+      setColumns(columnsData);
+      console.log('Sprint data refreshed successfully');
+      console.log('Total columns:', columnsData.length);
+      console.log('Total tasks:', sprintData.tasks?.length || 0);
+      columnsData.forEach((col, index) => {
+        console.log(`Column ${index + 1}: ${col.tasks.length} tasks`);
+      });
+    } catch (error) {
+      console.error('Error refreshing sprint data:', error);
+    }
+  };
+
+  const fetchUsers = async () => {
+    try {
+      const usersData = await projectManagementApi.getAllUsers();
+      setUsers(usersData);
+    } catch (error) {
+      console.error('Error fetching users:', error);
+    }
+  };
+
+  const onDragEnd = async (result: any) => {
+    if (!result.destination) return;
+
+    const { source, destination, draggableId } = result;
+    const taskId = parseInt(draggableId);
+    const newStatusId = parseInt(destination.droppableId);
+
+    if (source.droppableId === destination.droppableId) return;
+
+    try {
+      // Update task status in backend
+      await projectManagementApi.updateTask(taskId, { status_id: newStatusId });
+
+      // Update local state
+      const newColumns = [...columns];
+      const sourceColumn = newColumns.find(col => col.id === parseInt(source.droppableId));
+      const destColumn = newColumns.find(col => col.id === newStatusId);
+
+      if (sourceColumn && destColumn) {
+        const taskIndex = sourceColumn.tasks.findIndex(task => task.id === taskId);
+        if (taskIndex !== -1) {
+          const [movedTask] = sourceColumn.tasks.splice(taskIndex, 1);
+          movedTask.status_id = newStatusId;
+          destColumn.tasks.splice(destination.index, 0, movedTask);
+          setColumns(newColumns);
+        }
+      }
+    } catch (error) {
+      console.error('Error updating task status:', error);
+      // Revert the change or show error message
+    }
+  };
+
+  const handleTaskClick = (task: Task) => {
+    setTaskDetailsModal({
+      open: true,
+      task,
+    });
+    
+    // Initialize comment count for this task if not already set
+    if (!(task.id in taskCommentsCounts)) {
+      setTaskCommentsCounts(prev => ({
+        ...prev,
+        [task.id]: 0
+      }));
+    }
+  };
+
+  const handleTaskUpdate = (updatedTask: Task) => {
+    const newColumns = columns.map(column => ({
+      ...column,
+      tasks: column.tasks.map(task => 
+        task.id === updatedTask.id ? updatedTask : task
+      ),
+    }));
+    setColumns(newColumns);
+    setTaskDetailsModal({ open: false, task: null });
+  };
+
+  const handleTaskDelete = async () => {
+    // Refresh sprint data after task deletion
+    await refreshSprintData();
+    setTaskDetailsModal({ open: false, task: null });
+  };
+
+  const handleAddTask = (columnId: number) => {
+    setTaskDialog({
+      open: true,
+      mode: 'add',
+      task: {
+        title: { ar: '', en: '' },
+        description: { ar: '', en: '' },
+        status_id: columnId,
+        priority: 'medium',
+        type: 'task',
+        project_id: projectId,
+        sprint_id: sprintId,
+        assignee_id: undefined,
+      },
+      columnId,
+    });
+  };
+
+  const handleTaskDialogSave = async () => {
+    if (!taskDialog.task || !taskDialog.columnId) return;
+
+    try {
+      if (taskDialog.mode === 'add') {
+        // Prepare task data with proper validation
+        const taskData = {
+          title: taskDialog.task.title || { ar: '', en: '' },
+          description: taskDialog.task.description || { ar: '', en: '' },
+          project_id: taskDialog.task.project_id || projectId,
+          status_id: taskDialog.task.status_id || taskDialog.columnId,
+          sprint_id: taskDialog.task.sprint_id || sprintId,
+          priority: taskDialog.task.priority || 'medium',
+          type: taskDialog.task.type || 'task',
+          assignee_id: taskDialog.task.assignee_id || null,
+          media: taskDialog.task.media || [], // Initialize empty media array
+        };
+
+        // Validate required fields
+        if (!taskData.title.ar && !taskData.title.en) {
+          showNotification(
+            'error',
+            lang === 'ar' ? 'خطأ في البيانات' : 'Validation Error',
+            lang === 'ar' ? 'يرجى إدخال عنوان المهمة' : 'Please enter task title'
+          );
+          return;
+        }
+
+        console.log('Creating task with data:', taskData);
+        
+        const newTask = await projectManagementApi.createTask(taskData);
+        console.log('Task created successfully:', newTask);
+        
+        // Close the dialog first
+        setTaskDialog({ open: false, mode: 'add', task: null, columnId: null });
+        
+        // Show success message
+        showNotification(
+          'success',
+          lang === 'ar' ? 'تم بنجاح!' : 'Success!',
+          lang === 'ar' ? 'تم إنشاء المهمة بنجاح!' : 'Task created successfully!'
+        );
+        
+        // Refresh the entire sprint data to get the updated tasks from database
+        await refreshSprintData();
+        console.log('Sprint data refreshed after task creation');
+      }
+      
+    } catch (error) {
+      console.error('Error saving task:', error);
+      showNotification(
+        'error',
+        lang === 'ar' ? 'خطأ!' : 'Error!',
+        lang === 'ar' ? 'حدث خطأ أثناء إنشاء المهمة: ' + (error as Error).message : 'Error creating task: ' + (error as Error).message
+      );
+    }
+  };
+
+  const handleStatusDialogSave = async () => {
+    console.log('handleStatusDialogSave called');
+    console.log('statusDialog.status:', statusDialog.status);
+    
+    if (!statusDialog.status) {
+      console.log('No status data, returning');
+      return;
+    }
+
+    // Validate required fields
+    if (!statusDialog.status.name?.ar || !statusDialog.status.name?.en) {
+      showNotification(
+        'error',
+        lang === 'ar' ? 'خطأ في البيانات' : 'Validation Error',
+        lang === 'ar' ? 'يرجى ملء جميع الحقول المطلوبة' : 'Please fill all required fields'
+      );
+      return;
+    }
+
+    try {
+      if (statusDialog.mode === 'add') {
+        console.log('Creating status with data:', statusDialog.status);
+        
+        const statusData = {
+          name: statusDialog.status.name,
+          color: statusDialog.status.color,
+          project_id: projectId,
+          label: statusDialog.status.name?.en?.toUpperCase().replace(/\s+/g, '_') || 'NEW_STATUS',
+          order: columns.length + 1 // إضافة order field
+        };
+        
+        console.log('Sending status data to API:', statusData);
+        
+        const newStatus = await projectManagementApi.createStatus(statusData);
+        console.log('Status created successfully:', newStatus);
+        
+        showNotification(
+          'success',
+          lang === 'ar' ? 'تم بنجاح!' : 'Success!',
+          lang === 'ar' ? 'تم إنشاء الحالة بنجاح!' : 'Status created successfully!'
+        );
+        
+        // Refresh the entire sprint data to get the updated statuses from database
+        await refreshSprintData();
+        console.log('Sprint data refreshed after status creation');
+      } else if (statusDialog.mode === 'edit') {
+        console.log('Updating status with data:', statusDialog.status);
+        
+        const statusData = {
+          name: statusDialog.status.name,
+          color: statusDialog.status.color,
+          label: statusDialog.status.name?.en?.toUpperCase().replace(/\s+/g, '_') || 'UPDATED_STATUS',
+        };
+        
+        console.log('Sending updated status data to API:', statusData);
+        
+        const updatedStatus = await projectManagementApi.updateStatus(statusDialog.status.id, statusData);
+        console.log('Status updated successfully:', updatedStatus);
+        
+        showNotification(
+          'success',
+          lang === 'ar' ? 'تم بنجاح!' : 'Success!',
+          lang === 'ar' ? 'تم تحديث الحالة بنجاح!' : 'Status updated successfully!'
+        );
+        
+        // Refresh the entire sprint data to get the updated statuses from database
+        await refreshSprintData();
+        console.log('Sprint data refreshed after status update');
+      }
+      
+      // Close the dialog
+      setStatusDialog({ open: false, mode: 'add', status: null });
+      
+    } catch (error) {
+      console.error('Error saving status:', error);
+      showNotification(
+        'error',
+        lang === 'ar' ? 'خطأ!' : 'Error!',
+        lang === 'ar' ? 'حدث خطأ أثناء حفظ الحالة: ' + (error as Error).message : 'Error saving status: ' + (error as Error).message
+      );
+    }
+  };
+
+  const handleDeleteStatus = (statusId: number | null) => {
+    if (!statusId) return;
+
+    // Check if this is the last column
+    if (columns.length <= 1) {
+      showNotification(
+        'error',
+        lang === 'ar' ? 'تحذير!' : 'Warning!',
+        lang === 'ar' ? 'لا يمكن حذف آخر حالة' : 'Cannot delete the last status'
+      );
+      return;
+    }
+
+    // Find the column to delete
+    const columnToDelete = columns.find(col => col.id === statusId);
+    if (!columnToDelete) return;
+
+    // Open delete confirmation dialog
+    setDeleteDialog({
+      open: true,
+      statusId: statusId,
+      statusName: typeof columnToDelete.name === 'object' 
+        ? (columnToDelete.name as any)[lang] || (columnToDelete.name as any).en || 'Column'
+        : columnToDelete.name,
+      taskCount: columnToDelete.tasks.length,
+    });
+  };
+
+  const confirmDeleteStatus = async () => {
+    if (!deleteDialog.statusId) return;
+
+    try {
+      console.log('Deleting status with ID:', deleteDialog.statusId);
+      
+      await projectManagementApi.deleteStatus(deleteDialog.statusId);
+      console.log('Status deleted successfully');
+      
+      // Close delete dialog
+      setDeleteDialog({ open: false, statusId: null, statusName: '', taskCount: 0 });
+      
+      showNotification(
+        'success',
+        lang === 'ar' ? 'تم بنجاح!' : 'Success!',
+        lang === 'ar' ? 'تم حذف الحالة بنجاح!' : 'Status deleted successfully!'
+      );
+      
+      // Refresh the entire sprint data to get the updated statuses from database
+      await refreshSprintData();
+      console.log('Sprint data refreshed after status deletion');
+      
+    } catch (error) {
+      console.error('Error deleting status:', error);
+      showNotification(
+        'error',
+        lang === 'ar' ? 'خطأ!' : 'Error!',
+        lang === 'ar' ? 'حدث خطأ أثناء حذف الحالة: ' + (error as Error).message : 'Error deleting status: ' + (error as Error).message
+      );
+    }
+  };
+
+  if (loading) {
+    return (
+      <Box display="flex" justifyContent="center" alignItems="center" height="400px">
+        <CircularProgress />
+        <Typography variant="h6" color="text.secondary" className="mt-4">
+          {lang === 'ar' ? 'جاري التحميل...' : 'Loading...'}
+        </Typography>
+      </Box>
+    );
+  }
+
+  if (error) {
+    return (
+      <Box p={3}>
+        <Alert severity="error" sx={{ mb: 2 }}>
+          {error}
+        </Alert>
+        <Button onClick={fetchSprintData} variant="contained">
+          Retry
+        </Button>
+      </Box>
+    );
+  }
+
+  return (
+    <Box className="h-screen flex flex-col">
+      {/* Header */}
+      <div className="flex items-center justify-between p-6 pb-4 flex-shrink-0">
+        <div className="flex items-center gap-4">
+          <IconButton onClick={() => router.back()}>
+            <ArrowBack />
+          </IconButton>
+          <div>
+            <Typography variant="h5" fontWeight="bold">
+              {sprint && typeof sprint.name === 'object' 
+                ? sprint.name[lang as keyof typeof sprint.name] || sprint.name.en
+                : sprint?.name || 'Sprint'}
+            </Typography>
+           
+          </div>
+        </div>
+
+        <Box display="flex" alignItems="center" gap={2}>
+          <Button
+            variant="contained"
+            startIcon={<Add />}
+            onClick={() => setStatusDialog({ 
+              open: true, 
+              mode: 'add', 
+              status: { 
+                name: { ar: '', en: '' }, 
+                color: '#1976d2' 
+              } 
+            })}
+            sx={{ bgcolor: '#1976d2' }}
+          >
+            {lang === 'ar' ? 'إضافة حالة' : 'Add Status'}
+          </Button>
+        </Box>
+      </div>
+
+      {/* Kanban Board Container */}
+      <div className="flex-1 flex flex-col overflow-hidden px-6 pb-20">
+        <DragDropContext onDragEnd={onDragEnd}>
+          <Box 
+            className="overflow-hidden relative"
+            tabIndex={0}
+            sx={{
+              overflowX: 'scroll',
+              overflowY: 'hidden',
+              outline: 'none',
+              height: 'calc(100vh - 120px)',
+              '&:focus': {
+                outline: '2px solid #3B82F6',
+                outlineOffset: '-2px',
+              },
+              '&::-webkit-scrollbar': {
+                height: '16px',
+                position: 'fixed',
+                bottom: '80px',
+                left: '84px',
+                right: '24px',
+                zIndex: 1000,
+                backgroundColor: '#F8FAFC',
+                borderRadius: '8px',
+                border: '1px solid #E2E8F0',
+              },
+              '&::-webkit-scrollbar-track': {
+                backgroundColor: '#F1F5F9',
+                borderRadius: '8px',
+                border: 'none',
+              },
+              '&::-webkit-scrollbar-thumb': {
+                backgroundColor: '#64748B',
+                borderRadius: '8px',
+                border: '2px solid #F1F5F9',
+                minWidth: '50px',
+                '&:hover': {
+                  backgroundColor: '#475569',
+                },
+                '&:active': {
+                  backgroundColor: '#334155',
+                },
+              },
+              '&::-webkit-scrollbar-corner': {
+                backgroundColor: '#F8FAFC',
+              },
+              scrollbarWidth: 'auto',
+              scrollbarColor: '#64748B #F1F5F9',
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'ArrowLeft') {
+                e.currentTarget.scrollLeft -= 100;
+              } else if (e.key === 'ArrowRight') {
+                e.currentTarget.scrollLeft += 100;
+              }
+            }}
+          >
+            <div 
+              className="flex gap-6 p-6" 
+              style={{ 
+                minWidth: `${Math.max(columns.length * 320, 1400)}px`,
+                width: 'max-content',
+                height: 'calc(100vh - 40px)',
+                paddingBottom: '120px'
+              }}
+            >
+              {columns.map((column) => (
+                <div key={column.id} className="bg-gray-50 rounded-lg p-4 min-w-[300px] flex flex-col" style={{ height: 'calc(100vh - 160px)' }}>
+                  {/* Column Header */}
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="flex items-center gap-2">
+                      <div 
+                        className="w-3 h-3 rounded-full"
+                        style={{ backgroundColor: column.color }}
+                      />
+                      <Typography variant="h6" fontWeight="bold">
+                        {typeof column.name === 'object' 
+                          ? (column.name as any)[lang] || (column.name as any).en || 'Column'
+                          : column.name
+                        }
+                      </Typography>
+                      <Box 
+                        sx={{ 
+                          ml: '2px', // 2 pixel spacing
+                          px: 1,
+                          py: 0.5,
+                          backgroundColor: 'transparent', // No background
+                          color: '#4caf50', // Green color
+                          fontWeight: 'bold',
+                          fontSize: '0.875rem',
+                          borderRadius: 0 // No border radius
+                        }}
+                      >
+                        {column.tasks.length}
+                      </Box>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <IconButton
+                        size="small"
+                        onClick={() => handleAddTask(column.id)}
+                      >
+                        <Add fontSize="small" />
+                      </IconButton>
+                      <IconButton
+                        size="small"
+                        onClick={(e) => {
+                          setStatusMenuAnchor(e.currentTarget);
+                          setSelectedStatusId(column.id);
+                        }}
+                      >
+                        <MoreVert fontSize="small" />
+                      </IconButton>
+                    </div>
+                  </div>
+
+                  {/* Tasks */}
+                  <Droppable droppableId={column.id.toString()}>
+                    {(provided) => (
+                      <div
+                        ref={provided.innerRef}
+                        {...provided.droppableProps}
+                        className="space-y-3 flex-1 overflow-y-auto"
+                        style={{ minHeight: '400px' }}
+                      >
+                        {column.tasks.map((task, index) => (
+                          <Draggable key={task.id} draggableId={task.id.toString()} index={index}>
+                            {(provided) => (
+                              <div
+                                ref={provided.innerRef}
+                                {...provided.draggableProps}
+                                {...provided.dragHandleProps}
+                              >
+                                <TaskCard
+                                  task={task}
+                                  onClick={() => handleTaskClick(task)}
+                                  users={users}
+                                  lang={lang}
+                                  commentsCount={taskCommentsCounts[task.id] || 0}
+                                />
+                              </div>
+                            )}
+                          </Draggable>
+                        ))}
+                        {provided.placeholder}
+                      </div>
+                    )}
+                  </Droppable>
+                </div>
+              ))}
+            </div>
+          </Box>
+        </DragDropContext>
+      </div>
+
+      {/* Task Details Modal */}
+      <TaskDetailsModal
+        open={taskDetailsModal.open}
+        task={taskDetailsModal.task}
+        onClose={() => setTaskDetailsModal({ open: false, task: null })}
+        onUpdate={handleTaskUpdate}
+        onDelete={handleTaskDelete}
+        users={users}
+        lang={lang}
+        onCommentAdded={handleCommentAdded}
+      />
+
+      {/* Task Dialog */}
+      <Dialog 
+        open={taskDialog.open} 
+        onClose={() => setTaskDialog({ open: false, mode: 'add', task: null, columnId: null })} 
+        maxWidth="sm" 
+        fullWidth
+        PaperProps={{
+          sx: {
+            borderRadius: 0, // Remove border radius to make it square/rectangular
+          }
+        }}
+      >
+        <DialogTitle>
+          {taskDialog.mode === 'add' ? 'Add New Task' : 'Edit Task'}
+        </DialogTitle>
+        <DialogContent>
+          <TextField
+            fullWidth
+            label="Title (Arabic)"
+            value={taskDialog.task?.title?.ar || ''}
+            onChange={(e) => setTaskDialog(prev => ({
+              ...prev,
+              task: { 
+                ...prev.task!, 
+                title: { 
+                  ...prev.task!.title!, 
+                  ar: e.target.value 
+                } 
+              }
+            }))}
+            margin="dense"
+          />
+          <TextField
+            fullWidth
+            label="Title (English)"
+            value={taskDialog.task?.title?.en || ''}
+            onChange={(e) => setTaskDialog(prev => ({
+              ...prev,
+              task: { 
+                ...prev.task!, 
+                title: { 
+                  ...prev.task!.title!, 
+                  en: e.target.value 
+                } 
+              }
+            }))}
+            margin="dense"
+          />
+          <TextField
+            fullWidth
+            multiline
+            rows={3}
+            label="Description (Arabic)"
+            value={taskDialog.task?.description?.ar || ''}
+            onChange={(e) => setTaskDialog(prev => ({
+              ...prev,
+              task: { 
+                ...prev.task!, 
+                description: { 
+                  ...prev.task!.description!, 
+                  ar: e.target.value 
+                } 
+              }
+            }))}
+            margin="dense"
+          />
+          <TextField
+            fullWidth
+            multiline
+            rows={3}
+            label="Description (English)"
+            value={taskDialog.task?.description?.en || ''}
+            onChange={(e) => setTaskDialog(prev => ({
+              ...prev,
+              task: { 
+                ...prev.task!, 
+                description: { 
+                  ...prev.task!.description!, 
+                  en: e.target.value 
+                } 
+              }
+            }))}
+            margin="dense"
+          />
+          <FormControl fullWidth margin="dense">
+            <InputLabel>Assign to User</InputLabel>
+            <Select
+              value={taskDialog.task?.assignee_id || ''}
+              onChange={(e) => setTaskDialog(prev => ({
+                ...prev,
+                task: { ...prev.task!, assignee_id: e.target.value as number }
+              }))}
+            >
+              <SelectMenuItem value="">Unassigned</SelectMenuItem>
+              {users.map((user) => (
+                <SelectMenuItem key={user.id} value={user.id}>
+                  <Box display="flex" alignItems="center" gap={1}>
+                    <Avatar sx={{ width: 24, height: 24 }}>
+                      {user.first_name[0]}
+                    </Avatar>
+                    {user.first_name} {user.last_name} ({user.username})
+                  </Box>
+                </SelectMenuItem>
+              ))}
+            </Select>
+          </FormControl>
+          <FormControl fullWidth margin="dense">
+            <InputLabel>Priority</InputLabel>
+            <Select
+              value={taskDialog.task?.priority || 'medium'}
+              onChange={(e) => setTaskDialog(prev => ({
+                ...prev,
+                task: { ...prev.task!, priority: e.target.value as Task['priority'] }
+              }))}
+            >
+              <SelectMenuItem value="low">Low</SelectMenuItem>
+              <SelectMenuItem value="medium">Medium</SelectMenuItem>
+              <SelectMenuItem value="high">High</SelectMenuItem>
+              <SelectMenuItem value="critical">Critical</SelectMenuItem>
+            </Select>
+          </FormControl>
+          <FormControl fullWidth margin="dense">
+            <InputLabel>Type</InputLabel>
+            <Select
+              value={taskDialog.task?.type || 'task'}
+              onChange={(e) => setTaskDialog(prev => ({
+                ...prev,
+                task: { ...prev.task!, type: e.target.value as Task['type'] }
+              }))}
+            >
+              <SelectMenuItem value="task">Task</SelectMenuItem>
+              <SelectMenuItem value="bug">Bug</SelectMenuItem>
+              <SelectMenuItem value="story">Story</SelectMenuItem>
+              <SelectMenuItem value="epic">Epic</SelectMenuItem>
+            </Select>
+          </FormControl>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setTaskDialog({ open: false, mode: 'add', task: null, columnId: null })}>
+            Cancel
+          </Button>
+          <Button onClick={handleTaskDialogSave} variant="contained">
+            {taskDialog.mode === 'add' ? 'Add Task' : 'Save Changes'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Status Menu */}
+      <Menu
+        anchorEl={statusMenuAnchor}
+        open={Boolean(statusMenuAnchor)}
+        onClose={() => setStatusMenuAnchor(null)}
+      >
+        <MenuItem onClick={() => {
+          const status = columns.find(col => col.id === selectedStatusId);
+          setStatusDialog({ open: true, mode: 'edit', status });
+          setStatusMenuAnchor(null);
+        }}>
+          <Edit fontSize="small" sx={{ mr: 1 }} />
+          {lang === 'ar' ? 'تعديل الحالة' : 'Edit Status'}
+        </MenuItem>
+        <MenuItem onClick={() => {
+          handleDeleteStatus(selectedStatusId);
+          setStatusMenuAnchor(null);
+        }}>
+          <Delete fontSize="small" sx={{ mr: 1 }} />
+          {lang === 'ar' ? 'حذف الحالة' : 'Delete Status'}
+        </MenuItem>
+      </Menu>
+
+      {/* Status Dialog */}
+      <Dialog 
+        open={statusDialog.open} 
+        onClose={() => setStatusDialog({ open: false, mode: 'add', status: null })} 
+        maxWidth="sm" 
+        fullWidth
+        PaperProps={{
+          sx: {
+            borderRadius: 0, // Remove border radius to make it square/rectangular
+          }
+        }}
+      >
+        <DialogTitle>
+          {statusDialog.mode === 'add' ? (lang === 'ar' ? 'إضافة حالة جديدة' : 'Add New Status') : (lang === 'ar' ? 'تعديل الحالة' : 'Edit Status')}
+        </DialogTitle>
+        <DialogContent>
+          <TextField
+            fullWidth
+            label={lang === 'ar' ? 'اسم الحالة (عربي)' : 'Status Name (Arabic)'}
+            value={statusDialog.status?.name?.ar || ''}
+            onChange={(e) => setStatusDialog(prev => ({
+              ...prev,
+              status: { 
+                ...prev.status!, 
+                name: { 
+                  ...prev.status?.name!, 
+                  ar: e.target.value 
+                } 
+              }
+            }))}
+            margin="dense"
+          />
+          <TextField
+            fullWidth
+            label={lang === 'ar' ? 'اسم الحالة (إنجليزي)' : 'Status Name (English)'}
+            value={statusDialog.status?.name?.en || ''}
+            onChange={(e) => setStatusDialog(prev => ({
+              ...prev,
+              status: { 
+                ...prev.status!, 
+                name: { 
+                  ...prev.status?.name!, 
+                  en: e.target.value 
+                } 
+              }
+            }))}
+            margin="dense"
+          />
+          <TextField
+            fullWidth
+            type="color"
+            label={lang === 'ar' ? 'لون الحالة' : 'Status Color'}
+            value={statusDialog.status?.color || '#1976d2'}
+            onChange={(e) => setStatusDialog(prev => ({
+              ...prev,
+              status: { ...prev.status!, color: e.target.value }
+            }))}
+            margin="dense"
+          />
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setStatusDialog({ open: false, mode: 'add', status: null })}>
+            {lang === 'ar' ? 'إلغاء' : 'Cancel'}
+          </Button>
+          <Button onClick={handleStatusDialogSave} variant="contained">
+            {statusDialog.mode === 'add' ? (lang === 'ar' ? 'إضافة' : 'Add') : (lang === 'ar' ? 'حفظ' : 'Save')}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Delete Confirmation Dialog */}
+      <Dialog 
+        open={deleteDialog.open} 
+        onClose={() => setDeleteDialog({ open: false, statusId: null, statusName: '', taskCount: 0 })}
+        maxWidth="sm" 
+        fullWidth
+        PaperProps={{
+          sx: {
+            borderRadius: 0, // Remove border radius to make it square/rectangular
+          }
+        }}
+      >
+        <DialogTitle sx={{ color: '#d32f2f' }}>
+          {lang === 'ar' ? 'تأكيد الحذف' : 'Confirm Delete'}
+        </DialogTitle>
+        <DialogContent>
+          <Typography variant="body1" gutterBottom>
+            {lang === 'ar' 
+              ? `هل أنت متأكد من حذف الحالة "${deleteDialog.statusName}"؟`
+              : `Are you sure you want to delete the status "${deleteDialog.statusName}"?`
+            }
+          </Typography>
+          {deleteDialog.taskCount > 0 && (
+            <Alert severity="warning" sx={{ mt: 2 }}>
+              {lang === 'ar' 
+                ? `تحذير: هذه الحالة تحتوي على ${deleteDialog.taskCount} مهمة. سيتم حذف جميع المهام مع الحالة.`
+                : `Warning: This status contains ${deleteDialog.taskCount} tasks. All tasks will be deleted with the status.`
+              }
+            </Alert>
+          )}
+        </DialogContent>
+        <DialogActions>
+          <Button 
+            onClick={() => setDeleteDialog({ open: false, statusId: null, statusName: '', taskCount: 0 })}
+          >
+            {lang === 'ar' ? 'إلغاء' : 'Cancel'}
+          </Button>
+          <Button 
+            onClick={confirmDeleteStatus} 
+            variant="contained" 
+            color="error"
+            startIcon={<Delete />}
+          >
+            {lang === 'ar' ? 'حذف' : 'Delete'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Notification Dialog */}
+      <Dialog 
+        open={notificationDialog.open} 
+        onClose={() => setNotificationDialog({ open: false, type: 'success', title: '', message: '' })}
+        maxWidth="sm" 
+        fullWidth
+        PaperProps={{
+          sx: {
+            borderRadius: 0, // Remove border radius to make it square/rectangular
+            '& .MuiDialogTitle-root': {
+              borderRadius: 0,
+            },
+            '& .MuiDialogContent-root': {
+              borderRadius: 0,
+            },
+            '& .MuiDialogActions-root': {
+              borderRadius: 0,
+            }
+          }
+        }}
+      >
+        <DialogTitle sx={{ 
+          display: 'flex', 
+          alignItems: 'center', 
+          gap: 2,
+          color: notificationDialog.type === 'success' ? '#2e7d32' : '#d32f2f'
+        }}>
+          {notificationDialog.type === 'success' ? (
+            <CheckCircle sx={{ color: '#2e7d32' }} />
+          ) : (
+            <Error sx={{ color: '#d32f2f' }} />
+          )}
+          {notificationDialog.title}
+        </DialogTitle>
+        <DialogContent>
+          <Typography variant="body1">
+            {notificationDialog.message}
+          </Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button 
+            onClick={() => setNotificationDialog({ open: false, type: 'success', title: '', message: '' })}
+            variant="contained"
+            sx={{
+              bgcolor: notificationDialog.type === 'success' ? '#2e7d32' : '#d32f2f',
+              '&:hover': {
+                bgcolor: notificationDialog.type === 'success' ? '#1b5e20' : '#b71c1c'
+              }
+            }}
+          >
+            {lang === 'ar' ? 'موافق' : 'OK'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+    </Box>
+  );
+};
+
+export default SprintKanbanBoard;

@@ -64,8 +64,8 @@ const Sidebar = ({ dict, lang }: { dict: any; lang: string }) => {
         {
           id: 4,
           title: "الفروع",
-          icon: <AccountTreeIcon />,
-          path: "organizational-structure/organization-structure",
+          icon: <ApartmentIcon />,
+          path: "branches",
         },
       ],
     },
@@ -100,6 +100,7 @@ const Sidebar = ({ dict, lang }: { dict: any; lang: string }) => {
             {
               id: 1,
               title: "الوظائف",
+              path: "hr/employment/jobs",
             },
             {
               id: 2,

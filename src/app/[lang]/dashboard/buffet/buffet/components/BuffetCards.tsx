@@ -1,7 +1,8 @@
 "use client";
 
 import CardsLoading from "@/components/CardsLoading";
-import { destroy, useIndex } from "@/lib/api/apiService";
+import { destroy, show, useIndex } from "@/lib/api/apiService";
+
 import { Search } from "@mui/icons-material";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 import {
@@ -27,8 +28,10 @@ import React, { useState } from "react";
 import RemoveRedEyeIcon from "@mui/icons-material/RemoveRedEye";
 import Link from "next/link";
 const BuffetCards = ({ dict, lang }: { dict: any; lang: string }) => {
-  // include mutate so we can refresh the list after delete
+
   const { data: buffets, isLoading, mutate } = useIndex("buffet");
+  const { data: Branches } = useIndex("branches");
+
   const router = useRouter();
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [selectedBuffet, setSelectedBuffet] = useState<number | null>(null);
@@ -207,15 +210,28 @@ const BuffetCards = ({ dict, lang }: { dict: any; lang: string }) => {
                     width={50}
                     height={50}
                   />
-                  <h1 className="text-start">{buffet.name.ar}</h1>
+                  <h1 className="text-start">{buffet.name[lang]}</h1>
+
                 </div>
               </CardContent>
 
               <CardContent>
                 <div className="flex gap-3 justify-between items-center mb-2">
-                  <h1 className="text-start">
-                    {buffet.branch_id || dict.buffet.there_is_no_brunch}
-                  </h1>
+                  {/* {Branches?.data &&
+                    (() => {
+                      const branch = Branches.data.find(
+                        (br: any) => br.id === buffet.branch_id
+                      );
+                      return (
+                        <div>
+                          {branch
+                            ? branch.name[lang]
+                            : dict.buffet.there_is_no_brunch}
+                        </div>
+                      );
+                    })()} */}
+
+
                   <div>
                     <Link
                       href={`/${lang}/dashboard/buffet/buffet/${buffet.id}`}

@@ -16,7 +16,12 @@ const Page = async ({ params }: { params: LocaleParams }) => {
           <h1 className="text-3xl text-gray-700">
             {dict.buffet.buffet_category}
           </h1>
-          <Button sx={{ borderRadius: 3 }} className="bg-primary ">
+          <Button
+            sx={{ borderRadius: 3 }}
+            variant="contained"
+            className="bg-primary "
+          >
+
             <Link href={`/${lang}/dashboard/buffet/categories/create`}>
               {dict.buffet.add_buffet_category}
             </Link>

@@ -38,8 +38,13 @@ const formatters: {
       return "-";
     }
   },
-  boolean: (val) =>
-    val == true ? (
+  manager_name: (val) => {
+    if (!val) return "-";
+    return val.name || val.display_name || val.username || "-";
+  },
+  boolean: (val) => {
+    const isActive = val === true || val === 1 || val === "active" || val === "1";
+    return isActive ? (
       <IconButton size="small" sx={{ bgcolor: green[50], color: green[500] }}>
         <CheckIcon />
       </IconButton>
@@ -47,7 +52,8 @@ const formatters: {
       <IconButton size="small" sx={{ bgcolor: red[50], color: red[500] }}>
         <CloseIcon />
       </IconButton>
-    ),
+    );
+  },
 };
 
 function flattenTreeWithLevel(nodes: any[], level = 0): any[] {

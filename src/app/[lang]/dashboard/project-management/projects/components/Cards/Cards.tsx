@@ -1,320 +1,565 @@
 "use client";
 
-import Link from "next/link";
-import {
-  Add,
-  RocketLaunch,
-  Search,
-  AccessTime,
-  BarChart,
-  FilterList,
-  Folder,
-  AccessTimeFilled,
-  CheckCircle,
-  InsertChartOutlined,
-  AssignmentTurnedIn,
-  AttachFile,
-} from "@mui/icons-material";
+import React, { useState, useEffect } from "react";
 import {
   Card,
   CardContent,
-  Box,
-  Typography,
-  Avatar,
-  InputAdornment,
-  TextField,
   Skeleton,
+  IconButton,
+  Menu,
+  MenuItem,
+  ListItemIcon,
+  ListItemText,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  Button,
+  Typography,
 } from "@mui/material";
-import { useEffect, useState } from "react";
-import Image from "next/image";
+import {
+  MoreVert,
+  Edit,
+  Folder,
+  Add,
+  AttachFile,
+} from "@mui/icons-material";
+import { Project, User } from "@/types/projectManagement";
+import { projectManagementApi } from "@/services/projectManagementApi";
+import Link from "next/link";
 
-import InsertCommentIcon from "@mui/icons-material/InsertComment";
+interface CardsProps {
+  dict: any;
+  projects: Project[];
+  loading: boolean;
+  lang?: string;
+  onEditProject?: (project: Project) => void;
+  onAddProject?: () => void;
+  onRefreshProjects?: () => void;
+}
 
-const boards = [
-  {
-    id: 1,
-    title: "UI Design",
-    description: "Create wireframes and style guide",
-    color: "bg-blue-500",
-    status: "active",
-    teams: "IT",
-    project_logo: "/project.png",
-
-    created_at: "2025-09-01",
-    ended_at: "2025-09-15",
-  },
-  {
-    id: 2,
-    title: "Frontend Development",
-    description: "Implement dashboard components",
-    color: "bg-green-500",
-    status: "completed",
-    teams: "IT",
-    project_logo: "/project.png",
-    created_at: "2025-09-05",
-    ended_at: "2025-09-20",
-  },
-  {
-    id: 3,
-    title: "Backend API",
-    description: "Set up Laravel API endpoints",
-    color: "bg-yellow-500",
-    status: "pending",
-    teams: "IT",
-    project_logo: "/project.png",
-
-    created_at: "2025-09-10",
-    ended_at: "2025-09-25",
-  },
-];
-
-const cardUsers = [
-  {
-    id: 1,
-    avatar:
-      "https://images.unsplash.com/photo-1499714608240-22fc6ad53fb2?ixlib=rb-1.2.1&auto=format&fit=crop&w=76&q=80",
-  },
-  {
-    id: 2,
-    avatar:
-      "https://images.unsplash.com/photo-1502767089025-6572583495b0?ixlib=rb-1.2.1&auto=format&fit=crop&w=76&q=80",
-  },
-  {
-    id: 3,
-    avatar:
-      "https://images.unsplash.com/photo-1502767089025-6572583495b0?ixlib=rb-1.2.1&auto=format&fit=crop&w=76&q=80",
-  },
-  {
-    id: 4,
-    avatar:
-      "https://images.unsplash.com/photo-1502767089025-6572583495b0?ixlib=rb-1.2.1&auto=format&fit=crop&w=76&q=80",
-  },
-  {
-    id: 5,
-    avatar:
-      "https://images.unsplash.com/photo-1502767089025-6572583495b0?ixlib=rb-1.2.1&auto=format&fit=crop&w=76&q=80",
-  },
-  {
-    id: 6,
-    avatar:
-      "https://images.unsplash.com/photo-1502767089025-6572583495b0?ixlib=rb-1.2.1&auto=format&fit=crop&w=76&q=80",
-  },
-];
-const Cards = ({}) => {
-  const [visibleCount, setVisibleCount] = useState(6);
-  const [loading, setLoading] = useState(true); // show first 6 initially
-
+const Cards = ({ dict, projects, loading, lang = 'en', onEditProject, onAddProject, onRefreshProjects }: CardsProps) => {
+  const [users, setUsers] = useState<User[]>([]);
+  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const [userDropdownAnchor, setUserDropdownAnchor] = useState<null | HTMLElement>(null);
+  const [selectedProjectForUsers, setSelectedProjectForUsers] = useState<Project | null>(null);
+  const [showUsersDropdown, setShowUsersDropdown] = useState<null | HTMLElement>(null);
+  const [selectedProjectForShowUsers, setSelectedProjectForShowUsers] = useState<Project | null>(null);
+  const [confirmDialog, setConfirmDialog] = useState<{
+    open: boolean;
+    user: User | null;
+    project: Project | null;
+    onConfirm: () => void;
+  }>({
+    open: false,
+    user: null,
+    project: null,
+    onConfirm: () => {},
+  });
+  
   useEffect(() => {
-    const timer = setTimeout(() => setLoading(false), 1500);
-    return () => clearTimeout(timer);
-  }, []);
+    const fetchUsers = async () => {
+      try {
+        const usersData = await projectManagementApi.getAllUsers();
+        setUsers(usersData);
+      } catch (error) {
+        console.error('Error fetching users:', error);
+      }
+    };
+    
+    if (!loading) {
+      fetchUsers();
+    }
+  }, [loading]);
+
+  const handleMenuClick = (event: React.MouseEvent<HTMLElement>, project: Project) => {
+    event.preventDefault();
+    event.stopPropagation();
+    setAnchorEl(event.currentTarget);
+    setSelectedProject(project);
+  };
+
+  const handleMenuClose = () => {
+    setAnchorEl(null);
+    setSelectedProject(null);
+  };
+
+  const handleEdit = () => {
+    if (selectedProject && onEditProject) {
+      onEditProject(selectedProject);
+    }
+    handleMenuClose();
+  };
+
+  const getStatusColor = (status: string) => {
+    switch (status?.toLowerCase()) {
+      case 'active':
+      case 'in_progress':
+        return 'bg-blue-500';
+      case 'completed':
+        return 'bg-green-500';
+      case 'pending':
+        return 'bg-yellow-500';
+      case 'paused':
+        return 'bg-gray-500';
+      default:
+        return 'bg-gray-400';
+    }
+  };
+
+  const formatDate = (dateString: string) => {
+    if (!dateString) return '';
+    const date = new Date(dateString);
+    return date.toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric'
+    });
+  };
+
+  const getProjectUsers = (project: Project, users: User[]) => {
+    // Get users assigned to this project (assuming project has users array)
+    const projectUsers = project.users || [];
+    // If no users assigned, return empty array
+    if (projectUsers.length === 0) return [];
+    // Return up to 3 random users
+    const shuffled = [...projectUsers].sort(() => 0.5 - Math.random());
+    return shuffled.slice(0, 3);
+  };
+
+  const handleAddUserClick = (event: React.MouseEvent<HTMLElement | SVGSVGElement>, project: Project) => {
+    event.preventDefault();
+    event.stopPropagation();
+    setUserDropdownAnchor(event.currentTarget as HTMLElement);
+    setSelectedProjectForUsers(project);
+  };
+
+  const handleAddUserToProject = async (userId: number) => {
+    if (!selectedProjectForUsers) return;
+    
+    try {
+      // Add user to project via API
+      await projectManagementApi.addUserToProject(selectedProjectForUsers.id, userId);
+      
+      // Show success message
+      console.log('User added to project successfully');
+      
+      // Close dropdown
+      setUserDropdownAnchor(null);
+      setSelectedProjectForUsers(null);
+      
+      // Refresh projects data
+      if (onRefreshProjects) {
+        onRefreshProjects();
+      } else {
+        // Fallback to page reload if no callback provided
+        window.location.reload();
+      }
+    } catch (error) {
+      console.error('Error adding user to project:', error);
+      alert('Failed to add user to project. Please try again.');
+    }
+  };
+
+  const handleShowUsersClick = (event: React.MouseEvent<HTMLElement>, project: Project) => {
+    event.preventDefault();
+    event.stopPropagation();
+    setShowUsersDropdown(event.currentTarget);
+    setSelectedProjectForShowUsers(project);
+  };
+
+  const handleRemoveUserFromProject = async (userId: number) => {
+    if (!selectedProjectForShowUsers) return;
+    
+    try {
+      // Remove user from project via API
+      await projectManagementApi.removeUserFromProject(selectedProjectForShowUsers.id, userId);
+      
+      // Show success message
+      console.log('User removed from project successfully');
+      
+      // Close dropdown
+      setShowUsersDropdown(null);
+      setSelectedProjectForShowUsers(null);
+      
+      // Refresh projects data
+      if (onRefreshProjects) {
+        onRefreshProjects();
+      } else {
+        // Fallback to page reload if no callback provided
+        window.location.reload();
+      }
+    } catch (error) {
+      console.error('Error removing user from project:', error);
+      alert('Failed to remove user from project. Please try again.');
+    }
+  };
+
+  const showConfirmDialog = (user: User, project: Project, onConfirm: () => void) => {
+    setConfirmDialog({
+      open: true,
+      user,
+      project,
+      onConfirm,
+    });
+  };
+
+  const handleConfirmDialogClose = () => {
+    setConfirmDialog({
+      open: false,
+      user: null,
+      project: null,
+      onConfirm: () => {},
+    });
+  };
+
+  const handleConfirmRemove = async () => {
+    if (!confirmDialog.user || !confirmDialog.project) return;
+    
+    try {
+      // Remove user from project via API
+      await projectManagementApi.removeUserFromProject(confirmDialog.project.id, confirmDialog.user.id);
+      
+      // Show success message
+      console.log('User removed from project successfully');
+      
+      // Close all dropdowns and dialogs
+      setShowUsersDropdown(null);
+      setSelectedProjectForShowUsers(null);
+      handleConfirmDialogClose();
+      
+      // Refresh projects data
+      if (onRefreshProjects) {
+        onRefreshProjects();
+      } else {
+        // Fallback to page reload if no callback provided
+        window.location.reload();
+      }
+    } catch (error) {
+      console.error('Error removing user from project:', error);
+      alert('Failed to remove user from project. Please try again.');
+      handleConfirmDialogClose();
+    }
+  };
+
   return (
     <div>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {(loading
-          ? Array.from({ length: visibleCount })
-          : boards.slice(0, visibleCount)
-        )
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          .map((board: any, index: number) =>
-            loading ? (
+        {(loading ? Array.from({ length: 6 }) : projects).map((project: any, index: number) =>
+          loading ? (
+            <Card
+              key={index}
+              sx={{
+                borderRadius: 3,
+                boxShadow: 3,
+                height: "90%",
+              }}
+              className="cursor-pointer relative"
+            >
+              <CardContent className="flex justify-between mt-1">
+                <Skeleton variant="text" width="60%" height={28} animation="wave" />
+                <Skeleton variant="circular" width={24} height={24} animation="wave" />
+              </CardContent>
+              <CardContent className="pt-0">
+                <Skeleton variant="text" width="100%" height={20} animation="wave" />
+                <Skeleton variant="text" width="80%" height={20} animation="wave" />
+              </CardContent>
+              <CardContent className="pt-0">
+                <Skeleton variant="rectangular" width={80} height={24} animation="wave" />
+              </CardContent>
+              <CardContent>
+                <div className="flex justify-between items-center">
+                  <div className="flex space-x-2">
+                    {Array.from({ length: 3 }).map((_, i) => (
+                      <Skeleton key={i} variant="circular" width={35} height={35} animation="wave" />
+                    ))}
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ) : (
+            <Link href={`/${lang}/dashboard/project-management/projects/${project.id}`} key={project.id}>
               <Card
-                key={index}
                 sx={{
                   borderRadius: 3,
-                  boxShadow: 2,
+                  boxShadow: 3,
+                  transition: "all 0.2s ease",
+                  "&:hover": { boxShadow: 6 },
                   height: "90%",
                 }}
+                className="cursor-pointer relative"
               >
-                <CardContent>
-                  {/* Title Skeleton */}
-                  <Skeleton
-                    variant="text"
-                    width="70%"
-                    height={28}
-                    animation="wave"
-                  />
-                  <Skeleton
-                    variant="text"
-                    width="50%"
-                    height={20}
-                    animation="wave"
-                  />
+                {/* Header */}
+                <CardContent className="flex justify-between mt-1">
+                  <h1 className="text-lg font-semibold text-gray-900">
+                    {lang === 'ar' ? project.name.ar : project.name.en}
+                  </h1>
+                  <div className="flex justify-center items-center gap-1">
+                    <IconButton
+                      size="small"
+                      onClick={(e) => handleMenuClick(e, project)}
+                      sx={{
+                        bgcolor: 'rgba(0,0,0,0.1)', 
+                        '&:hover': { bgcolor: 'rgba(0,0,0,0.2)' },
+                        width: 28,
+                        height: 28
+                      }}
+                    >
+                      <MoreVert fontSize="small" />
+                    </IconButton>
+                  </div>
                 </CardContent>
 
+                {/* Status */}
                 <CardContent>
-                  {/* Status Skeleton */}
-                  <Skeleton
-                    variant="rounded"
-                    width={80}
-                    height={28}
-                    animation="wave"
-                    sx={{ borderRadius: 2 }}
-                  />
+                  <div className={`rounded-xl px-2 py-1 text-sm font-medium text-white w-fit ${getStatusColor(project.status)}`}>
+                    {project.status}
+                  </div>
                 </CardContent>
 
+                {/* Date & Description */}
                 <CardContent>
-                  {/* Date Skeleton */}
-                  <Skeleton
-                    variant="text"
-                    width="40%"
-                    height={20}
-                    animation="wave"
-                  />
-                </CardContent>
-
-                <CardContent>
-                  {/* Users + Actions Skeleton */}
-                  <div className="flex justify-between items-center">
-                    <div className="flex space-x-2">
-                      {Array.from({ length: 3 }).map((_, i) => (
-                        <Skeleton
-                          key={i}
-                          variant="circular"
-                          width={35}
-                          height={35}
-                          animation="wave"
-                        />
-                      ))}
+                  <div className="flex justify-between">
+                    <div>
+                      <p className="text-sm text-gray-600 text-start mb-1">
+                        {formatDate(project.start_datetime)}
+                        {project.end_datetime && ` - ${formatDate(project.end_datetime)}`}
+                      </p>
+                      <p className="text-sm text-gray-600 line-clamp-2">
+                        {lang === 'ar' ? project.description?.ar : project.description?.en}
+                      </p>
                     </div>
-                    <Skeleton
-                      variant="rounded"
-                      width={60}
-                      height={25}
-                      animation="wave"
-                    />
+                  </div>
+                </CardContent>
+
+                {/* Footer */}
+                <CardContent className="flex items-center justify-between mb-3">
+                  <div className="flex items-center">
+                    <div className="flex -space-x-4">
+                      {getProjectUsers(project, users).length > 0 ? (
+                        <>
+                          {getProjectUsers(project, users).map((user: User, userIndex: number) => (
+                            <div
+                              key={userIndex}
+                              className="h-9 w-9 rounded-full border-2 border-white bg-blue-500 flex items-center justify-center text-white text-sm font-semibold cursor-pointer hover:bg-blue-600 transition-colors"
+                              title={`${user.name} - Click to remove`}
+                              onClick={(e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                showConfirmDialog(user, project, () => {});
+                              }}
+                            >
+                              {user.name.charAt(0).toUpperCase()}
+                            </div>
+                          ))}
+                          {(project.users?.length || 0) > 3 && (
+                            <div 
+                              className="h-9 w-9 flex items-center justify-center text-sm font-semibold text-gray-800 bg-gray-300 border-2 border-white rounded-full cursor-pointer hover:bg-gray-400 transition-colors"
+                              title="Show all users"
+                              onClick={(e) => handleShowUsersClick(e, project)}
+                            >
+                              +{(project.users?.length || 0) - 3}
+                            </div>
+                          )}
+                        </>
+                      ) : (
+                        <div 
+                          className="h-9 w-9 rounded-full border-2 border-dashed border-gray-300 flex items-center justify-center text-gray-400 cursor-pointer hover:border-green-500 hover:text-green-500 transition-colors"
+                          onClick={(e) => handleAddUserClick(e, project)}
+                        >
+                          <Add className="w-4 h-4" />
+                        </div>
+                      )}
+                    </div>
+                    
+                    {/* User count and Add button */}
+                    <div className="flex items-center ml-6 gap-4">
+                      <span className="text-sm text-gray-600">
+                        {project.users?.length || 0} {lang === 'ar' ? 'مستخدم' : 'users'}
+                      </span>
+                      <Add
+                        sx={{ height: 24, width: 24, cursor: 'pointer' }}
+                        className="text-white bg-green-500 rounded-full p-1 hover:bg-green-600 transition-colors"
+                        onClick={(e) => handleAddUserClick(e, project)}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex gap-2 items-center">
+                    <AttachFile className="text-gray-400 hover:text-gray-600 transition-colors" />
+                    <div className="text-black">
+                      {project.media?.length || 0}
+                    </div>
                   </div>
                 </CardContent>
               </Card>
-            ) : (
-              <Link
-                href={`/dashboard/project-management/projects/boards/${board.id}`}
-                key={board.id}
-              >
-                <Card
-                  sx={{
-                    borderRadius: 3,
-                    boxShadow: 3,
-                    transition: "all 0.2s ease",
-                    "&:hover": { boxShadow: 6 },
-                    height: "90%",
-                  }}
-                  className="cursor-pointer relative"
-                >
-                  {/* Header */}
-                  <CardContent className="flex justify-between mt-1 ">
-                    <h1 className="text-lg font-semibold text-gray-900">
-                      {board.title}
-                    </h1>
-                    <div className="flex justify-center items-center gap-1">
-                      <InsertChartOutlined />
-                      <div className="w-6 h-6 flex text-white items-center justify-center bg-green-400 rounded-full border-2 border-white text-sm">
-                        2
-                      </div>
-                    </div>
-                  </CardContent>
-
-                  {/* Status */}
-                  <CardContent>
-                    <div className="rounded-xl hover:bg-gray-200 bg-gray-100 border border-gray-200 text-sm font-medium text-gray-600 px-2 w-fit">
-                      {board.status}
-                    </div>
-                  </CardContent>
-
-                  {/* Date */}
-                  <CardContent>
-                    <div className="flex justify-between ">
-                      <p className="text-sm mt-3 text-gray-600 text-start">
-                        {board.created_at}
-                        {board.ended_at && ` - ${board.ended_at}`}
-                      </p>
-                      <div className="">
-                        <Image
-                          src={board.project_logo}
-                          width={50}
-                          height={50}
-                          alt={""}
-                        />
-                      </div>
-                    </div>
-                  </CardContent>
-
-                  {/* Footer */}
-                  <CardContent className="flex items-center justify-between mb-3">
-                    <div className="flex">
-                      <div className="flex -space-x-4">
-                        {cardUsers.slice(0, 3).map((user: any) => (
-                          <Image
-                            key={user.id}
-                            src={user.avatar}
-                            width={35}
-                            height={35}
-                            alt="avatar"
-                            className="h-9 w-9 rounded-full border-2 border-white object-cover bg-gray-200"
-                          />
-                        ))}
-                        {cardUsers.length > 3 && (
-                          <div className="h-9 w-9 flex items-center  justify-center text-sm font-semibold text-gray-800 bg-gray-300 border-2 border-white rounded-full">
-                            +{cardUsers.length - 3}
-                          </div>
-                        )}
-                      </div>
-                      <Add
-                        sx={{ ml: 1, height: 30, width: 30 }}
-                        className="text-white bg-green-500 rounded-full p-1 hover:bg-green-600 transition-colors"
-                      />
-                    </div>
-
-                    <div className="flex gap-2">
-                      <AttachFile className="text-gray-400 hover:text-gray-600 transition-colors" />
-                      <div className="pr-2">
-                        <div className="flex justify-center text-white mt-1 rounded-full w-5 h-5 bg-green-400 items-center">
-                          3
-                        </div>
-                      </div>
-                      <InsertCommentIcon className="text-gray-400 hover:text-gray-600 transition-colors" />
-                      <div className="pr-2">
-                        <div className="flex justify-center mt-1 rounded-full text-white w-5 h-5 bg-green-400 items-center">
-                          3
-                        </div>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              </Link>
-            )
-          )}
-
-        {/* Add New Card */}
-        {loading ? (
-          <Card
-            sx={{
-              borderRadius: 3,
-              border: "2px dashed #D1D5DB",
-              height: "100%",
-            }}
-            className="mt-4"
-          >
-            <CardContent className="p-4 sm:p-6 flex-col items-center justify-center h-full min-h-[200px]">
-              <Skeleton
-                variant="circular"
-                width={60}
-                height={60}
-                animation="wave"
-                sx={{ mx: "auto", borderRadius: 2 }}
-              />
-            </CardContent>
-          </Card>
-        ) : (
-          <Card className="mt-4 cursor-pointer border-dashed border-2 border-gray-300 hover:shadow-lg transition-shadow group">
-            <CardContent className="p-4 sm:p-6 flex-col items-center justify-center h-full min-h-[200px]">
-              <p className="text-sm sm:text-base flex items-center justify-center">
-                <Add className="h-10 w-10 rounded-lg bg-gray-200 flex mb-2 items-center justify-center" />
-              </p>
-            </CardContent>
-          </Card>
+            </Link>
+          )
         )}
       </div>
+      
+      {/* Project Actions Menu */}
+      <Menu
+        anchorEl={anchorEl}
+        open={Boolean(anchorEl)}
+        onClose={handleMenuClose}
+        PaperProps={{
+          style: {
+            borderRadius: 8,
+            boxShadow: '0 4px 20px rgba(0,0,0,0.1)',
+          },
+        }}
+      >
+        <MenuItem onClick={handleEdit}>
+          <ListItemIcon>
+            <Edit fontSize="small" />
+          </ListItemIcon>
+          <ListItemText primary={lang === 'ar' ? 'تعديل' : 'Edit'} />
+        </MenuItem>
+      </Menu>
+      
+      {/* User Dropdown Menu */}
+      <Menu
+        anchorEl={userDropdownAnchor}
+        open={Boolean(userDropdownAnchor)}
+        onClose={() => {
+          setUserDropdownAnchor(null);
+          setSelectedProjectForUsers(null);
+        }}
+        PaperProps={{
+          style: {
+            maxHeight: 300,
+            width: '250px',
+            borderRadius: 8,
+            boxShadow: '0 4px 20px rgba(0,0,0,0.1)',
+          },
+        }}
+      >
+        {users
+          .filter(user => !selectedProjectForUsers?.users?.find(u => u.id === user.id))
+          .map((user) => (
+            <MenuItem
+              key={user.id}
+              onClick={() => handleAddUserToProject(user.id)}
+              sx={{ py: 1 }}
+            >
+              <ListItemIcon>
+                <div className="h-8 w-8 rounded-full bg-blue-500 flex items-center justify-center text-white text-sm font-semibold">
+                  {user.name.charAt(0).toUpperCase()}
+                </div>
+              </ListItemIcon>
+              <ListItemText 
+                primary={user.name}
+                secondary={user.email}
+              />
+            </MenuItem>
+          ))}
+        {users.filter(user => !selectedProjectForUsers?.users?.find(u => u.id === user.id)).length === 0 && (
+          <MenuItem disabled>
+            <ListItemText primary={lang === 'ar' ? 'جميع المستخدمين مضافين بالفعل' : 'All users already added'} />
+          </MenuItem>
+        )}
+      </Menu>
+
+      {/* Show All Users Dropdown Menu */}
+      <Menu
+        anchorEl={showUsersDropdown}
+        open={Boolean(showUsersDropdown)}
+        onClose={() => {
+          setShowUsersDropdown(null);
+          setSelectedProjectForShowUsers(null);
+        }}
+        PaperProps={{
+          style: {
+            maxHeight: 300,
+            width: '250px',
+            borderRadius: 8,
+            boxShadow: '0 4px 20px rgba(0,0,0,0.1)',
+          },
+        }}
+      >
+        {selectedProjectForShowUsers?.users?.map((user) => (
+          <MenuItem
+            key={user.id}
+            onClick={() => {
+              showConfirmDialog(user, selectedProjectForShowUsers!, () => {});
+            }}
+            sx={{ py: 1, '&:hover': { backgroundColor: 'error.light' } }}
+          >
+            <ListItemIcon>
+              <div className="h-8 w-8 rounded-full bg-red-500 flex items-center justify-center text-white text-sm font-semibold">
+                {user.name.charAt(0).toUpperCase()}
+              </div>
+            </ListItemIcon>
+            <ListItemText 
+              primary={user.name}
+              secondary={lang === 'ar' ? 'اضغط للإزالة' : 'Click to remove'}
+            />
+          </MenuItem>
+        ))}
+        {(!selectedProjectForShowUsers?.users || selectedProjectForShowUsers.users.length === 0) && (
+          <MenuItem disabled>
+            <ListItemText primary={lang === 'ar' ? 'لا يوجد مستخدمين' : 'No users found'} />
+          </MenuItem>
+        )}
+      </Menu>
+
+      {/* Confirmation Dialog */}
+      <Dialog
+        open={confirmDialog.open}
+        onClose={handleConfirmDialogClose}
+        PaperProps={{
+          style: {
+            borderRadius: 12,
+            padding: '8px',
+          },
+        }}
+      >
+        <DialogTitle sx={{ pb: 1, fontWeight: 600 }}>
+          {lang === 'ar' ? 'تأكيد الإزالة' : 'Confirm Removal'}
+        </DialogTitle>
+        <DialogContent sx={{ pb: 2 }}>
+          <div className="flex items-center gap-3 mb-3">
+            {confirmDialog.user && (
+              <div className="h-12 w-12 rounded-full bg-red-500 flex items-center justify-center text-white text-lg font-semibold">
+                {confirmDialog.user.name.charAt(0).toUpperCase()}
+              </div>
+            )}
+            <div>
+              <Typography variant="body1" fontWeight={500}>
+                {confirmDialog.user?.name}
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                {confirmDialog.user?.email}
+              </Typography>
+            </div>
+          </div>
+          <Typography variant="body1">
+            {lang === 'ar' 
+              ? 'هل تريد إزالة هذا المستخدم من المشروع؟' 
+              : 'Are you sure you want to remove this user from the project?'
+            }
+          </Typography>
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2 }}>
+          <Button 
+            onClick={handleConfirmDialogClose}
+            variant="outlined"
+            sx={{ borderRadius: 2 }}
+          >
+            {lang === 'ar' ? 'إلغاء' : 'Cancel'}
+          </Button>
+          <Button 
+            onClick={handleConfirmRemove}
+            variant="contained"
+            color="error"
+            sx={{ borderRadius: 2 }}
+          >
+            {lang === 'ar' ? 'إزالة' : 'Remove'}
+          </Button>
+        </DialogActions>
+      </Dialog>
     </div>
   );
 };
