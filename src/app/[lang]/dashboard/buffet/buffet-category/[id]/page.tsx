@@ -17,9 +17,218 @@ import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { categories } from "../page";
 import { Search } from "@mui/icons-material";
 import CloseIcon from "@mui/icons-material/Close";
+
+export const categories = [
+  {
+    id: 1,
+    name: "Fruits",
+    img: "/images/buffet/food.png",
+    items: [
+      {
+        id: 1,
+        name: "Apple",
+        price: 1.5,
+        startTime: "09:00 AM",
+        endTime: "12:00 PM",
+        status: "active",
+        type: "vip",
+      },
+      {
+        id: 2,
+        name: "Banana",
+        price: 1.0,
+        startTime: "08:30 AM",
+        endTime: "11:00 AM",
+        status: "inactive",
+        type: "normal",
+      },
+      {
+        id: 3,
+        name: "Mango",
+        price: 2.2,
+        startTime: "10:00 AM",
+        endTime: "01:00 PM",
+        status: "active",
+        type: "normal",
+      },
+      {
+        id: 4,
+        name: "Mango",
+        price: 2.2,
+        startTime: "10:00 AM",
+        endTime: "01:00 PM",
+        status: "active",
+        type: "vip",
+      },
+      {
+        id: 5,
+        name: "Mango",
+        price: 2.2,
+        startTime: "10:00 AM",
+        endTime: "01:00 PM",
+        status: "active",
+        type: "normal",
+      },
+      {
+        id: 20,
+        name: "Lemon",
+        price: 1.2,
+        startTime: "06:30 AM",
+        endTime: "09:00 AM",
+        status: "active",
+        type: "normal",
+      },
+      {
+        id: 17,
+        name: "Guava",
+        price: 1.6,
+        startTime: "07:00 AM",
+        endTime: "09:00 AM",
+        status: "active",
+        type: "normal",
+      },
+    ],
+  },
+  {
+    id: 2,
+    name: "Vegetables",
+    img: "/images/buffet/vegetable.png",
+    items: [
+      {
+        id: 1,
+        name: "Carrot",
+        price: 0.9,
+        startTime: "07:00 AM",
+        endTime: "09:30 AM",
+        status: "inactive",
+        type: "vip",
+      },
+      {
+        id: 2,
+        name: "Broccoli",
+        price: 1.4,
+        startTime: "09:30 AM",
+        endTime: "12:00 PM",
+        status: "active",
+        type: "normal",
+      },
+      {
+        id: 3,
+        name: "Spinach",
+        price: 1.1,
+        startTime: "08:00 AM",
+        endTime: "10:30 AM",
+        status: "active",
+        type: "vip",
+      },
+    ],
+  },
+  {
+    id: 3,
+    name: "Drinks",
+    img: "/images/buffet/coffee.png",
+    items: [
+      {
+        id: 1,
+        name: "Coffee",
+        price: 3.0,
+        startTime: "06:00 AM",
+        endTime: "10:00 AM",
+        status: "active",
+        type: "vip",
+      },
+      {
+        id: 2,
+        name: "Orange Juice",
+        price: 2.5,
+        startTime: "08:00 AM",
+        endTime: "11:30 AM",
+        status: "inactive",
+        type: "vip",
+      },
+      {
+        id: 3,
+        name: "Water",
+        price: 0.8,
+        startTime: "All Day",
+        endTime: "—",
+        status: "active",
+        type: "normal",
+      },
+    ],
+  },
+  {
+    id: 4,
+    name: "Snacks",
+    img: "/images/buffet/canned-food.png",
+    items: [
+      {
+        id: 1,
+        name: "Chips",
+        price: 1.2,
+        startTime: "11:00 AM",
+        endTime: "03:00 PM",
+        status: "active",
+        type: "normal",
+      },
+      {
+        id: 2,
+        name: "Cookies",
+        price: 1.8,
+        startTime: "12:00 PM",
+        endTime: "04:00 PM",
+        status: "inactive",
+        type: "normal",
+      },
+      {
+        id: 3,
+        name: "Popcorn",
+        price: 1.5,
+        startTime: "02:00 PM",
+        endTime: "05:00 PM",
+        status: "active",
+        type: "vip",
+      },
+    ],
+  },
+  {
+    id: 5,
+    name: "Bakery",
+    img: "/images/buffet/croissant.png",
+    items: [
+      {
+        id: 1,
+        name: "Bread",
+        price: 1.0,
+        startTime: "05:00 AM",
+        endTime: "10:00 AM",
+        status: "active",
+        type: "vip",
+      },
+      {
+        id: 2,
+        name: "Croissant",
+        price: 2.4,
+        startTime: "06:00 AM",
+        endTime: "11:00 AM",
+        status: "active",
+        type: "normal",
+      },
+      {
+        id: 3,
+        name: "Muffin",
+        price: 2.0,
+        startTime: "07:00 AM",
+        endTime: "12:00 PM",
+        status: "inactive",
+        type: "normal",
+      },
+    ],
+  },
+];
+
 const BuffetCategoryPage = () => {
   const { id } = useParams();
   const [loading, setLoading] = useState(true);
@@ -27,24 +236,11 @@ const BuffetCategoryPage = () => {
 
   const handleOpen = (item: any) => setSelectedItem(item);
   const handleClose = () => setSelectedItem(null);
-  const category = categories.find((cat) => cat.id === Number(id));
 
   useEffect(() => {
     const timer = setTimeout(() => setLoading(false), 1200);
     return () => clearTimeout(timer);
   }, []);
-
-  if (!category)
-    return (
-      <Box sx={{ textAlign: "center", mt: 10 }}>
-        <Typography variant="h5" color="text.secondary">
-          Category not found 😢
-        </Typography>
-        <Link href="/" className="text-blue-600 hover:underline">
-          Go back
-        </Link>
-      </Box>
-    );
 
   return (
     <div className="container mx-auto mt-8 mb-12 px-4">

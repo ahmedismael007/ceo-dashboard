@@ -69,11 +69,11 @@ export default function OrganizationStructure({
     isLoading,
     error,
     mutate: mutateDepartments,
-  } = useIndex<Department>("project-management/departments/tree");
+  } = useIndex<Department>("departments/tree");
 
   // Also fetch root department for CEO node
   const { data: rootDepartment, mutate: mutateRootDepartment } =
-    useIndex<Department>("project-management/departments/root");
+    useIndex<Department>("departments/root");
 
   // Debug API responses
   useEffect(() => {
@@ -124,7 +124,7 @@ export default function OrganizationStructure({
 
       // Use the new departments-with-jobs/{id} endpoint
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/project-management/departments-with-jobs/${departmentId}`
+        `${process.env.NEXT_PUBLIC_API_URL}/departments-with-jobs/${departmentId}`
       );
       const data = await response.json();
 
@@ -205,7 +205,7 @@ export default function OrganizationStructure({
             "Creating root department (first department):",
             departmentData
           );
-          await store("project-management/departments/root", departmentData);
+          await store("departments/root", departmentData);
           // Refresh both tree and root data
           mutateRootDepartment();
         } else {
@@ -228,7 +228,7 @@ export default function OrganizationStructure({
           };
 
           console.log("Creating department:", regularDepartmentData);
-          await store("project-management/departments", regularDepartmentData);
+          await store("departments", regularDepartmentData);
         }
 
         // Refresh departments data
@@ -265,7 +265,7 @@ export default function OrganizationStructure({
         if (isRootDepartment) {
           // Use root department update API endpoint
           await update(
-            "project-management/departments/root",
+            "departments/root",
             targetNode.data.id,
             departmentData
           );
@@ -274,7 +274,7 @@ export default function OrganizationStructure({
         } else {
           // Use regular department update API endpoint
           await update(
-            "project-management/departments",
+            "departments",
             targetNode.data.id,
             departmentData
           );
@@ -650,7 +650,7 @@ export default function OrganizationStructure({
       });
 
       await update(
-        "project-management/departments",
+        "departments",
         dragNode.data.id,
         updatePayload
       );

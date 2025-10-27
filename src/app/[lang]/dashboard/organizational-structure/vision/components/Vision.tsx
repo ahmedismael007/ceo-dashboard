@@ -11,7 +11,7 @@ import { VisionFormValues } from "../forms/visionSchema";
 
 const Vision = ({ dict, lang }: { dict: any; lang: string }) => {
   const { data, mutate, isLoading, error } = useIndex<VisionFormValues>(
-    "project-management/visions"
+    "visions"
   );
 
   const [open, setOpen] = React.useState(false);

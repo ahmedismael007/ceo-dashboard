@@ -91,6 +91,15 @@ export const categories = [
         status: "active",
         type: "normal",
       },
+      {
+        id: 17,
+        name: "Guava",
+        price: 1.6,
+        startTime: "07:00 AM",
+        endTime: "09:00 AM",
+        status: "active",
+        type: "normal",
+      },
     ],
   },
   {

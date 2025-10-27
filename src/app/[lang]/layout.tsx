@@ -27,8 +27,8 @@ export default async function RootLayout({
   const dir = lang === "ar" ? "rtl" : "ltr";
 
   return (
-    <html lang={lang} dir={dir} className={`${tajawal.variable} antialiased`}>
-      <body>
+    <html lang={lang} dir={dir} className={`${tajawal.variable} antialiased`} suppressHydrationWarning={true}>
+      <body suppressHydrationWarning={true}>
         <AppRouterCacheProvider>
           <DirectionProvider direction={dir}>{children}</DirectionProvider>
         </AppRouterCacheProvider>

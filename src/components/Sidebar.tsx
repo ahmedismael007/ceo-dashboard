@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { Children, useEffect, useState } from "react";
 // Icons
 import HomeIcon from "@mui/icons-material/Home";
 import KeyboardDoubleArrowLeftIcon from "@mui/icons-material/KeyboardDoubleArrowLeft";
@@ -64,8 +64,8 @@ const Sidebar = ({ dict, lang }: { dict: any; lang: string }) => {
         {
           id: 4,
           title: "الفروع",
-          icon: <AccountTreeIcon />,
-          path: "organizational-structure/organization-structure",
+          icon: <ApartmentIcon />,
+          path: "branches",
         },
       ],
     },
@@ -100,6 +100,7 @@ const Sidebar = ({ dict, lang }: { dict: any; lang: string }) => {
             {
               id: 1,
               title: "الوظائف",
+              path: "hr/employment/jobs",
             },
             {
               id: 2,
@@ -368,11 +369,12 @@ const Sidebar = ({ dict, lang }: { dict: any; lang: string }) => {
       id: 6,
       title: dict.sidebar.buffet,
       icon: <CoffeeIcon />,
+      Children: [],
       categories: [
-        { id: 1, title: "البوفيه", path: "/buffet" },
-        { id: 2, title: "الأقسام", path: "/cato" },
-        { id: 3, title: "المنتجات" },
-        { id: 4, title: "الطلبات" },
+        { id: 1, title: "البوفيه", path: "buffet/buffet" },
+        { id: 2, title: "الأقسام", path: "buffet/categories" },
+        { id: 3, title: "المنتجات", path: "buffet/products" },
+        { id: 4, title: "الطلبات", path: "buffet/orders" },
       ],
     },
     {
