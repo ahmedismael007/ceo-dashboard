@@ -10,7 +10,6 @@ import {
   InputLabel,
   Select,
   MenuItem,
-  Typography,
 } from "@mui/material";
 import SaveAsIcon from "@mui/icons-material/SaveAs";
 import CloudUploadIcon from "@mui/icons-material/CloudUpload";
@@ -20,30 +19,28 @@ import SnackbarAlert from "@/components/Snackbar";
 import { show, useIndex } from "@/lib/api/apiService";
 import { addProduct, GetProductSchema } from "./ProductSchema";
 
-interface FormProps<T> {
-  dict: any;
-  lang: string;
-  defaultValues?: T;
-  goal?: any;
-}
-
 export default function ProductForm({
   dict,
   lang,
   defaultValues,
   goal,
-}: FormProps<addProduct>) {
+}: {
+  dict: any;
+  lang: string;
+  defaultValues?: addProduct;
+  goal?: any;
+}) {
   const params = useParams();
   const buffetId = params?.id as string | undefined;
-  const { data: buffetCatData } = useIndex("buffet-categories");
+  const { data: buffetCats } = useIndex<{ data: any[] }>("buffet-categories");
 
   const [snackbar, setSnackbar] = React.useState<{
     message: string;
-    severity: "success" | "error" | "warning" | "info";
+    severity: "success" | "error";
   } | null>(null);
 
   const [imagePreview, setImagePreview] = React.useState<string | null>(
-    goal?.media_url ?? null
+    goal?.image_url || goal?.media_url || null
   );
   const fileInputRef = React.useRef<HTMLInputElement>(null);
 
@@ -69,16 +66,13 @@ export default function ProductForm({
     },
   });
 
-  /** ✅ Format Laravel time (e.g. 2025-10-21T12:40:00.000000Z → 12:40) */
-  const formatTime = (time: string | null | undefined) => {
-    if (!time) return "";
-    return time.slice(11, 16); // take HH:mm only
-  };
+  /** 🕒 format backend time (2025-10-21T12:40:00.000000Z → 12:40) */
+  const formatTime = (time?: string) => (time ? time.slice(11, 16) : "");
 
-  /** ✅ If editing, fetch existing buffet item */
+  /** 🧭 Fetch existing product if editing */
   React.useEffect(() => {
-    const fetchBuffet = async () => {
-      if (!buffetId || goal) return;
+    if (goal || !buffetId) return;
+    (async () => {
       try {
         const { data } = await show<addProduct>("buffet-items", buffetId);
         reset({
@@ -87,25 +81,24 @@ export default function ProductForm({
           to: formatTime(data.to),
           image: null,
         });
-        setImagePreview(data.media_url ?? null);
+        setImagePreview(data.image_url || data.media_url || null);
       } catch {
         setSnackbar({
-          message: "فشل تحميل بيانات البوفيه 😢",
+          message: "فشل تحميل بيانات المنتج",
           severity: "error",
         });
       }
-    };
-    fetchBuffet();
-  }, [buffetId, goal, reset]);
+    })();
+  }, [goal, buffetId, reset]);
 
-  /** ✅ Image remove handler */
+  /** 🖼️ Remove image */
   const handleRemoveImage = (onChange?: (v: any) => void) => {
     setImagePreview(null);
-    if (fileInputRef.current) fileInputRef.current.value = "";
+    fileInputRef.current && (fileInputRef.current.value = "");
     onChange?.(null);
   };
 
-  /** ✅ Submit handler */
+  /** 💾 Submit form */
   const onSubmit = async (data: addProduct) => {
     try {
       const formData = new FormData();
@@ -119,17 +112,20 @@ export default function ProductForm({
       formData.append("to", data.to);
       formData.append("is_active", data.is_active ? "1" : "0");
       formData.append("type", data.type);
-      if (data.image) formData.append("image", data.image as File);
+      if (data.image instanceof File) formData.append("image", data.image);
 
       const base = `${process.env.NEXT_PUBLIC_API_URL}/buffet-items`;
       const url = goal?.id ? `${base}/${goal.id}` : base;
+      if (goal?.id) formData.append("_method", "PUT"); // Laravel style update
 
-      const response = await axios.post(url, formData, {
+      const res = await axios.post(url, formData, {
         headers: { "Content-Type": "multipart/form-data" },
       });
 
+      const saved = res.data?.data;
+      setImagePreview(saved?.image_url || saved?.media_url || imagePreview);
       setSnackbar({
-        message: response.data?.message || "تم الحفظ بنجاح ✅",
+        message: res.data?.message || "تم الحفظ بنجاح ✅",
         severity: "success",
       });
     } catch (err) {
@@ -145,8 +141,8 @@ export default function ProductForm({
     <Box
       component="form"
       onSubmit={handleSubmit(onSubmit)}
-      noValidate
       className="grid grid-cols-1 md:grid-cols-2 gap-7"
+      noValidate
     >
       {/* 🏷️ Names */}
       {["ar", "en"].map((key) => (
@@ -186,6 +182,7 @@ export default function ProductForm({
                 }
                 helperText={errors.description?.[key]?.message}
                 fullWidth
+                multiline
               />
             )}
           />
@@ -200,10 +197,10 @@ export default function ProductForm({
           name="buffet_category_id"
           render={({ field }) => (
             <Select {...field} label={dict.buffet.buffet_breanch}>
-              {Array.isArray(buffetCatData?.data) &&
-                buffetCatData.data.map((cat: any) => (
+              {Array.isArray(buffetCats?.data) &&
+                buffetCats.data.map((cat: any) => (
                   <MenuItem key={cat.id} value={cat.id}>
-                    {cat?.title?.[lang] ?? cat?.title?.en ?? "—"}
+                    {cat.title?.[lang] ?? cat.title?.en ?? "—"}
                   </MenuItem>
                 ))}
             </Select>
@@ -226,7 +223,7 @@ export default function ProductForm({
         )}
       />
 
-      {/* ⏰ Time range */}
+      {/* ⏰ From / To */}
       {["from", "to"].map((key) => (
         <Controller
           key={key}
@@ -242,21 +239,21 @@ export default function ProductForm({
                   : dict.buffet.buffet_item_to
               }
               helperText={errors[key]?.message}
-              fullWidth
               InputLabelProps={{ shrink: true }}
+              fullWidth
             />
           )}
         />
       ))}
 
-      {/* 🔘 Status */}
+      {/* 🔘 Active */}
       <Controller
         control={control}
         name="is_active"
         render={({ field }) => (
           <Select {...field} label={dict.buffet.buffet_status_product}>
-            <MenuItem value="1">{dict.buffet.buffet_active}</MenuItem>
-            <MenuItem value="0">{dict.buffet.buffet_inActive}</MenuItem>
+            <MenuItem value={true}>{dict.buffet.buffet_active}</MenuItem>
+            <MenuItem value={false}>{dict.buffet.buffet_inActive}</MenuItem>
           </Select>
         )}
       />
@@ -292,12 +289,11 @@ export default function ProductForm({
                   accept="image/*"
                   ref={fileInputRef}
                   onChange={(e) => {
-                    const file = e.target.files?.[0] ?? null;
+                    const file = e.target.files?.[0];
                     if (file) {
                       const preview = URL.createObjectURL(file);
                       setImagePreview(preview);
                       onChange(file);
-                      setValue("image", file);
                     } else handleRemoveImage(onChange);
                   }}
                 />
@@ -329,9 +325,8 @@ export default function ProductForm({
         <Button
           type="submit"
           variant="contained"
-          color="primary"
-          disabled={isSubmitting}
           startIcon={<SaveAsIcon />}
+          disabled={isSubmitting}
         >
           حفظ البيانات
         </Button>

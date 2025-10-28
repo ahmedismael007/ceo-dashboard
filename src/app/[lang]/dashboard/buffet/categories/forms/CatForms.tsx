@@ -103,7 +103,7 @@ export default function CatForms({
         buffet_id: goal?.buffet_id ?? 0,
         icon: null,
       });
-      setImagePreview(goal?.media_url ?? null);
+      setImagePreview(goal?.icon_url || goal?.media_url || null);
       setSelectedImage(null);
       return;
     }
@@ -133,7 +133,7 @@ export default function CatForms({
             buffet_id: data.buffet_id ?? 0,
             icon: data.icon ?? null,
           });
-          setImagePreview(data?.media_url ?? null);
+          setImagePreview(data?.icon_url || data?.media_url || null);
         }
       } catch (e) {
         setSnackbar({ message: "فشل تحميل بيانات التصنيف", severity: "error" });
