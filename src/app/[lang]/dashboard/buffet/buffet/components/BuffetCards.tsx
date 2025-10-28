@@ -28,8 +28,9 @@ import React, { useState } from "react";
 import RemoveRedEyeIcon from "@mui/icons-material/RemoveRedEye";
 import Link from "next/link";
 const BuffetCards = ({ dict, lang }: { dict: any; lang: string }) => {
+  const [perpage, setPage] = useState(1);
+  const { data: buffets, isLoading, mutate } = useIndex("buffet", { perpage });
 
-  const { data: buffets, isLoading, mutate } = useIndex("buffet");
   const { data: Branches } = useIndex("branches");
 
   const router = useRouter();
@@ -88,10 +89,9 @@ const BuffetCards = ({ dict, lang }: { dict: any; lang: string }) => {
     }
 
     try {
-      console.log("Deleting buffet id:", selectedBuffet);
+      console.log("Deleting buffet with id:", selectedBuffet);
       await destroy("buffet", [selectedBuffet]);
 
-      // refresh SWR data (mutate)
       if (typeof mutate === "function") await mutate();
 
       setSnackbar({ message: "تم حذف البوفيه بنجاح ✅", severity: "success" });
