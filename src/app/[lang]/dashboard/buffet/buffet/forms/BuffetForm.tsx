@@ -30,7 +30,6 @@ export default function BuffetForm({
   const buffetId = params?.id as string | undefined;
   const { res: branchesData } = useIndex("branches");
 
-
   const [snackbar, setSnackbar] = React.useState<{
     message: string;
     severity: "success" | "error" | "warning" | "info";
@@ -80,7 +79,6 @@ export default function BuffetForm({
           ...data,
           branch_id: data.branch_id,
         });
-
       } catch (err) {
         console.error(err);
         setSnackbar({
@@ -104,7 +102,6 @@ export default function BuffetForm({
     >
       {/* Arabic Name */}
       <FormControl error={!!errors.name?.ar}>
-
         <Controller
           control={control}
           name="name.ar"
@@ -114,7 +111,6 @@ export default function BuffetForm({
               {...field}
               label={dict.buffet.buffet_item}
               helperText={errors.name?.ar?.message as string | undefined}
-
               disabled={loading}
             />
           )}
@@ -145,25 +141,24 @@ export default function BuffetForm({
           control={control}
           name="branch_id"
           defaultValue={0}
-
           render={({ field }) => (
             <Select
               {...field}
               labelId="branch-label"
               label={dict.buffet.buffet_breanch}
               value={field.value || ""}
-              onChange={(e) => field.onChange(e.target.value)}
+              onChange={(e) => field.onChange(Number(e.target.value))}
               disabled={loading}
             >
               {/* <MenuItem value="">
                 <em>اختر الفرع</em>
               </MenuItem> */}
-              {branchesData?.map((branch: any) => (
-                <MenuItem key={branch.id} value={branch.id}>
-                  <h1 className="text-primary">{branch.name[lang]}</h1>
-                </MenuItem>
-              ))}
-
+              {Array.isArray(branchesData) &&
+                branchesData.map((branch: any) => (
+                  <MenuItem key={branch.id} value={branch.id}>
+                    <h1 className="text-primary">{branch.name[lang]}</h1>
+                  </MenuItem>
+                ))}
             </Select>
           )}
         />
