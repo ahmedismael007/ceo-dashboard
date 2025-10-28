@@ -27,7 +27,9 @@ export const ltrTheme = createTheme({
   palette: {
     mode: "light",
     primary: {
-      main: amber[500],
+      main: "#c69960",
+      light: "#f4ecdf",
+      contrastText: "#ffffff",
     },
   },
   components: {
@@ -65,8 +67,9 @@ export const rtlTheme = createTheme({
   palette: {
     mode: "light",
     primary: {
-      main: "#0B8C00",
-      light: green[300],
+      main: "#c69960",
+      light: "#f4ecdf",
+      contrastText: "#ffffff",
     },
   },
   components: {
