@@ -152,10 +152,10 @@
     "edit_buffet_category": "Edit Buffet Category",
     "delete_buffet_category": "Delete Buffet Category",
     "no_buffet_category": "No Buffet Category",
-    "Category_name": "Category_name",
+    "Category_name": "Category name",
     "buffet_employee": "Employee",
     "buffet_active": "Active",
-    "buffet_inActive": "InActive",
+    "buffet_inActive": "Inactive",
     "buffet_item": "Buffet Item with Arabic",
     "buffet_item_en": "Buffet Item with English",
     "buffet_desc_ar": "Product description in Arabic",
@@ -173,6 +173,36 @@
     "Edit": "Edit",
     "cancel": "Cancel",
     "there_is_no_brunch": "there is no brunch",
-    "show_categories": "show buffet categories"
+
+    "show_categories": "show buffet categories",
+    "buffet_item_add": "Add buffet item",
+    "buffet_item_edit": "Edit buffet item",
+    "buffet_item_price": "Buffet Item Price",
+    "buffet_item_from": "Available From",
+    "buffet_item_to": "Available To",
+    "buffet_product": "Buffet Product",
+    "buffet_status_product": "product status",
+    "buffet_pervilage": "pervilage product",
+    "buffet_type_user": "Employee",
+    "upload_image": "upload image",
+    "buffet_item_name ": "Item Name",
+    "buffet_item_desc": "Item Description",
+    "created_at": "created at",
+    "buffet_info_b": "Buffet Information",
+    "buffet_name_": "Buffet Name",
+    "buffet_order_add": "Add order",
+    "buffet_order_edit": "Edit order",
+    "buffet_order_note": "Note"
+  },
+  "branch": {
+    "branch_info": "Branch Information",
+    "branch_name": "branch_name",
+    "branch_Code": "Branch Code",
+    "city": "City",
+    "district": "district",
+    "address": "address",
+    "postal_code": "postal code",
+    "branch_status": "Branch Status"
+
   }
 }
