@@ -428,7 +428,7 @@ const Sidebar = ({ dict, lang }: { dict: any; lang: string }) => {
 
   return (
     <aside className="flex h-screen">
-      <div className="w-13 bg-primary py-5 flex flex-col justify-between items-center h-screen fixed">
+      <div className="w-13 bg-primary py-5 flex flex-col justify-between items-center h-screen  ">
         {/* Toggle Sidebar */}
         <div
           onClick={toggleSidebar}
