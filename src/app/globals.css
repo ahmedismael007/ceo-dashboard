@@ -3,8 +3,8 @@
 @import "primeicons/primeicons.css";
 
 @theme {
-  --color-primary: #0B8C00;
-  --color-secondary: #0B8C001A;
+  --color-primary: #c69960;
+  --color-secondary: #f0e8db;
   --color-tertiary: #202020;
   --color-text-secondary: #10141A80;
 }
@@ -12,7 +12,6 @@
 :root {
   font-family: var(--font-tajawal), sans-serif;
   color: #4b5563;
-  /* saad */
 }
 
 * {
@@ -21,14 +20,6 @@
 .p-dialog {
   border-radius: 2rem !important;
   overflow: hidden; 
-}
-body {
-  margin: 0;
-  background: #f8f4f0;
-  background: linear-gradient(135deg, #f5f1e3 45%, #e2ece1 100%);
-  background-attachment: fixed;
-  background-repeat: no-repeat;
-  background-size: cover;
 }
 
 .scrollbar-none::-webkit-scrollbar {

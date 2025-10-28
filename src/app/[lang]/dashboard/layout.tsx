@@ -16,14 +16,14 @@ const Dashboardlayout = async ({
   const dict = await getDictionary(lang);
   return (
     <div className="flex flex-col w-full max-w-full overflow-hidden">
-      {/* Navbar*/}
-      <Navbar dict={dict} />
-
       {/* Sidebar + Main Content */}
       <div className="flex flex-1 w-full max-w-full ">
         <Sidebar dict={dict} lang={lang} />
 
         <main className="flex-1 flex flex-col gap-5 relative w-full max-w-full overflow-x-auto px-5">
+          {/* Navbar*/}
+          <Navbar dict={dict} />
+
           {children}
         </main>
       </div>
