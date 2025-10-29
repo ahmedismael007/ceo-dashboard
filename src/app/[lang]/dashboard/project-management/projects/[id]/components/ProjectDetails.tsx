@@ -50,7 +50,6 @@ const ProjectDetails: React.FC<ProjectDetailsProps> = ({ dict, lang, projectId }
         setBackendAvailable(available);
 
         if (!available) {
-          setError('Backend service is not available. Please make sure the Laravel API is running on http://127.0.0.1:8000');
           return;
         }
 
