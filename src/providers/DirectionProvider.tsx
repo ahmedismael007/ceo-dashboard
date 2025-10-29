@@ -78,6 +78,7 @@ export const rtlTheme = createTheme({
         root: {
           backgroundColor: "transparent",
           borderRadius: 10,
+          fontFamily: "Tajawal",
         },
         input: {
           color: "#000",
@@ -99,8 +100,8 @@ export const rtlTheme = createTheme({
       styleOverrides: {
         root: {
           padding: "10px 20px",
-          fontFamily: "Cairo",
           borderRadius: 10,
+          fontFamily: "Tajawal",
         },
       },
     },
@@ -128,7 +129,7 @@ export const rtlTheme = createTheme({
     MuiTypography: {
       styleOverrides: {
         root: {
-          fontFamily: "Cairo",
+          fontFamily: "Tajawal",
         },
       },
     },
