@@ -160,7 +160,6 @@ const Projects = ({ dict, lang }: { dict: any; lang: string }) => {
         setBackendAvailable(available);
         
         if (!available) {
-          setError('Backend service is not available. Please make sure the Laravel API is running on http://127.0.0.1:8000');
           // Set fallback data
           setDepartments([]);
           setProjectStats({ total: 0, pending: 0, approved: 0, in_progress: 0, cancelled: 0, completed: 0, accepted: 0 });
@@ -252,13 +251,7 @@ const Projects = ({ dict, lang }: { dict: any; lang: string }) => {
                   </Typography>
                 </Box>
               )}
-              {!backendAvailable && (
-                <Box mt={2} p={2} bgcolor="warning.light" borderRadius={2}>
-                  <Typography variant="body2" color="warning.dark">
-                    💡 Make sure your Laravel backend is running: <code>php artisan serve --host=127.0.0.1 --port=8000</code>
-                  </Typography>
-                </Box>
-              )}
+             
             </>
           )}
         </Box>
