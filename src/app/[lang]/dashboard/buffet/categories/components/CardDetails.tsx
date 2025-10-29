@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { show } from "@/lib/api/apiService";
+import { show, useIndex } from "@/lib/api/apiService";
 import {
   Box,
   Typography,
@@ -23,19 +23,18 @@ const CardDetails = ({ dict, lang }: { dict: any; lang: string }) => {
   const [buffet, setBuffet] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-
+  const { data: items } = useIndex("buffet-items", {
+    buffet_category_id: id,
+  });
   useEffect(() => {
     const fetchCategoryData = async () => {
       try {
         setLoading(true);
         setError(null);
 
-        console.log("🔍 Fetching category with ID:", id);
-
         // Fetch category data
         const categoryResponse = await show("buffet-categories", id as string);
         const categoryData = categoryResponse.data || categoryResponse.res;
-        console.log("📦 Category data received:", categoryData);
 
         if (!categoryData) {
           throw new Error("Category not found");
@@ -43,24 +42,19 @@ const CardDetails = ({ dict, lang }: { dict: any; lang: string }) => {
 
         setCategory(categoryData);
 
-        // Try to fetch buffet data if category has buffet_id
         if (categoryData?.buffet_id) {
           try {
-            console.log("🏢 Fetching buffet with ID:", categoryData.buffet_id);
             const buffetResponse = await show(
               "buffet",
               categoryData.buffet_id.toString()
             );
             const buffetData = buffetResponse.data || buffetResponse.res;
-            console.log("📍 Buffet data received:", buffetData);
             setBuffet(buffetData);
           } catch (buffetError) {
-            console.error("❌ Failed to load buffet:", buffetError);
             // Continue without buffet data
           }
         }
       } catch (err: any) {
-        console.error("❌ Failed to load category:", err);
         if (err.response?.status === 404) {
           setError("التصنيف غير موجود");
         } else {

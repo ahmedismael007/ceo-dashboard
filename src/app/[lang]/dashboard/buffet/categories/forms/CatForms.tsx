@@ -21,10 +21,6 @@ import SnackbarAlert from "@/components/Snackbar";
 import { useIndex, show } from "@/lib/api/apiService";
 import { getCatSchema, addCatSchema } from "./AddCatSchema";
 
-/**
- * Helper to normalize common API response shapes
- * Accepts either { data: {...} } or { data: { data: {...} } }
- */
 function extract<T = any>(res: any): T | null {
   if (!res) return null;
   if (res.data !== undefined && res.data.data !== undefined)
