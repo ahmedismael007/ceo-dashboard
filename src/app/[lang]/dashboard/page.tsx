@@ -1,9 +1,13 @@
-import React from 'react'
+import { redirect } from "next/navigation";
+import { LocaleParams } from "@/types/globals";
+import { getDictionary } from "@/lib/utils/dictionaries";
 
-const page = () => {
-    return (
-        <div></div>
-    )
-}
+const page = async ({ params }: { params: LocaleParams }) => {
+  const { lang } = await params;
 
-export default page
+  const dict = await getDictionary(lang);
+
+  redirect(`/${lang}/dashboard/home`);
+};
+
+export default page;
