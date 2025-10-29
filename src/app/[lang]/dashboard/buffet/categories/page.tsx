@@ -4,6 +4,7 @@ import { getDictionary } from "@/lib/utils/dictionaries";
 import { Box } from "@mui/system";
 import { Button } from "@mui/material";
 import Link from "next/link";
+import Search from "./components/Search";
 
 const Page = async ({ params }: { params: LocaleParams }) => {
   const { lang } = await params;
@@ -12,6 +13,7 @@ const Page = async ({ params }: { params: LocaleParams }) => {
   return (
     <div>
       <Box>
+        <Search dict={undefined} lang={""} />
         <div className="flex justify-between gap-2 mt-4 ">
           <h1 className="text-3xl text-gray-700">
             {dict.buffet.buffet_category}
@@ -21,7 +23,6 @@ const Page = async ({ params }: { params: LocaleParams }) => {
             variant="contained"
             className="bg-primary "
           >
-
             <Link href={`/${lang}/dashboard/buffet/categories/create`}>
               {dict.buffet.add_buffet_category}
             </Link>
