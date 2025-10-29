@@ -270,7 +270,9 @@
     "buffet_name_": "اسم البوفيه",
     "buffet_order_add": "اضافة طلب",
     "buffet_order_edit": "تعديل طلب",
-    "buffet_order_note": "ملاحظات"
+    "buffet_order_note": "ملاحظات",
+    "order_number": "رقم الطلب",
+    "total": "الحساب الكلي"
   },
   "branch": {
     "branch_info": "بيانات الفرع",
@@ -281,6 +283,5 @@
     "address": "العنوان",
     "postal_code": "الكود البريدي",
     "branch_status": "حالة الفرع"
-
   }
 }
