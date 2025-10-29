@@ -1,46 +1,133 @@
 "use client";
-
-import { show } from "@/lib/api/apiService";
+import React, { useEffect, useState } from "react";
+import { Controller, useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import {
+  Box,
   Button,
   CircularProgress,
+  FormControl,
+  FormHelperText,
   TextareaAutosize,
   Typography,
 } from "@mui/material";
+import { useParams } from "next/navigation";
 import Image from "next/image";
-import { useRouter, useParams } from "next/navigation";
-import React, { useEffect, useState } from "react";
+import { AxiosError } from "axios";
 
-const BuffetDetails = ({ dict, lang }: { dict: any; lang: string }) => {
-  const router = useRouter();
+import { show, store } from "@/lib/api/apiService";
+import SnackbarAlert from "@/components/Snackbar";
+import { z } from "zod";
+
+//
+// ✅ Zod schema
+//
+const orderSchema = z.object({
+  notes: z.string(),
+});
+
+type BuffetOrderFormValues = z.infer<typeof orderSchema>;
+
+export default function BuffetOrderForm({
+  dict,
+  lang,
+}: {
+  dict: any;
+  lang: string;
+}) {
   const { id } = useParams();
   const [buffet, setBuffet] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
   const [category, setCategory] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
 
+  const [snackbar, setSnackbar] = useState<{
+    message: string;
+    severity: "success" | "error" | "warning" | "info";
+  } | null>(null);
+
+  //
+  // ✅ React Hook Form setup
+  //
+  const {
+    control,
+    handleSubmit,
+    reset,
+    formState: { errors, isSubmitting },
+  } = useForm<BuffetOrderFormValues>({
+    resolver: zodResolver(orderSchema),
+    defaultValues: {
+      notes: "",
+    },
+  });
+
+  //
+  // ✅ Fetch buffet & category
+  //
   useEffect(() => {
     const fetchBuffet = async () => {
+      if (!id) return;
       try {
-        const { data: buffetData } = await show(`buffet-items`, id as string);
+        setLoading(true);
+        const { data: buffetData } = await show("buffet-items", id as string);
         setBuffet(buffetData);
 
         if (buffetData.buffet_category_id) {
           const { data: categoryData } = await show(
-            `buffet-categories`,
+            "buffet-categories",
             buffetData.buffet_category_id
           );
           setCategory(categoryData);
         }
       } catch (err) {
         console.error("Failed to load buffet:", err);
+        setSnackbar({
+          message: "فشل تحميل بيانات البوفيه 😢",
+          severity: "error",
+        });
       } finally {
         setLoading(false);
       }
     };
 
-    if (id) fetchBuffet();
+    fetchBuffet();
   }, [id]);
 
+  //
+  // ✅ Submit function
+  //
+  const onSubmit = async (formData: BuffetOrderFormValues) => {
+    if (!buffet) return;
+
+    const payload = {
+      buffet_item_id: buffet.id,
+      buffet_item_total: buffet.price,
+      total: buffet.price,
+      notes: formData.notes,
+    };
+
+    try {
+      const res = await store("buffet-orders", payload);
+      setSnackbar({
+        message: res?.message || "تم إنشاء الطلب بنجاح ✅",
+        severity: "success",
+      });
+      reset();
+    } catch (error) {
+      const err = error as AxiosError<any>;
+      console.error(err);
+      setSnackbar({
+        message:
+          err.response?.data?.message ||
+          dict.buffet.order_failed ||
+          "حدث خطأ أثناء إنشاء الطلب 😢",
+        severity: "error",
+      });
+    }
+  };
+
+  //
+  // ✅ Loading & not found states
+  //
   if (loading)
     return (
       <div className="flex justify-center items-center h-64">
@@ -51,13 +138,22 @@ const BuffetDetails = ({ dict, lang }: { dict: any; lang: string }) => {
   if (!buffet)
     return (
       <Typography align="center" sx={{ mt: 5 }}>
-        {dict?.buffet?.not_found || "لم يتم العثور على البوفيه"}
+        {dict.buffet.not_found || "لم يتم العثور على البوفيه"}
       </Typography>
     );
 
+  //
+  // ✅ Render buffet details + form
+  //
   return (
-    <div className="flex flex-col justify-between gap-3 mt-8 rounded-3xl border border-gray-200">
-      <div className="mt-7 ml-7 flex gap-8 items-center">
+    <Box
+      component="form"
+      onSubmit={handleSubmit(onSubmit)}
+      noValidate
+      className="flex flex-col gap-6 mt-8 rounded-3xl border border-gray-200 p-8"
+    >
+      {/* Header */}
+      <div className="flex flex-col md:flex-row gap-8 items-center">
         <Image
           src={buffet.image_url || "/images/buffet/food-delivery.webp"}
           width={250}
@@ -65,91 +161,99 @@ const BuffetDetails = ({ dict, lang }: { dict: any; lang: string }) => {
           alt={buffet.name[lang] || "default"}
           className="rounded-3xl"
         />
-        {/* Name */}
-        <div className="flex flex-col space-y-5">
-          <h1 className="font-bold text-2xl">
+
+        <div className="flex flex-col gap-4">
+          <Typography variant="h5" className="font-bold">
             {dict.buffet.buffet_item_name} : {buffet.name[lang]}
-          </h1>
-          {/* Description */}
-          <p className="text-gray-600">
+          </Typography>
+
+          <Typography color="text.secondary">
             {dict.buffet.buffet_item_desc} : {buffet.description[lang]}
-          </p>
-          {/* Price */}
-          <p className="text-gray-600">
+          </Typography>
+
+          <Typography color="text.secondary">
             {dict.buffet.buffet_item_price} : {buffet.price}
-          </p>
-          {/* Category name */}
-          <div>
-            <h1>
-              {dict.buffet.Category_name} :{" "}
-              {category ? category.title[lang] : dict.buffet.no_category}
-            </h1>
-          </div>
-          <div className="flex items-center mb-3  gap-2">
+          </Typography>
+
+          <Typography>
+            {dict.buffet.Category_name} :{" "}
+            {category ? category.title[lang] : dict.buffet.no_category}
+          </Typography>
+
+          <div className="flex items-center gap-2">
             <span>{dict.buffet.buffet_status_product} :</span>
-            {/* Status dot */}
             <div
               className={`w-3 h-3 rounded-full ${
                 buffet.is_active ? "bg-green-500" : "bg-red-500"
               }`}
             ></div>
-
-            {/* Status text */}
-            <span className="text-sm font-medium text-gray-700">
+            <span>
               {buffet.is_active
-                ? dict.buffet.buffet_active || "نشط"
-                : dict.buffet.buffet_inActive || "غير نشط"}
+                ? dict.buffet.buffet_active
+                : dict.buffet.buffet_inActive}
             </span>
           </div>
-          <div className="flex items-center   gap-5 mb-3 ">
+
+          <div className="flex items-center gap-3">
             <span>{dict.buffet.buffet_pervilage}</span>
-            <div className="flex items-center justify-between  ">
-              <div
-                className={`relative px-6 py-1.5 text-sm font-bold tracking-widest overflow-hidden rounded-md
-                    ${
-                      buffet.type?.toLowerCase() === "vip"
-                        ? "bg-gradient-to-r from-gray-900 via-black to-gray-800 text-yellow-400 shadow-[0_0_15px_rgba(255,215,0,0.5)] border border-yellow-500"
-                        : "bg-gray-300 text-gray-800 shadow-inner border border-gray-200"
-                    }`}
-              >
-                <span className="relative z-10">
-                  {buffet.type ? buffet.type.toUpperCase() : "—"}
-                </span>
-              </div>
+            <div
+              className={`px-4 py-1 rounded-md text-sm font-semibold ${
+                buffet.type?.toLowerCase() === "vip"
+                  ? "bg-black text-yellow-400 border border-yellow-500"
+                  : "bg-gray-200 text-gray-800"
+              }`}
+            >
+              {buffet.type?.toUpperCase() || "—"}
             </div>
           </div>
         </div>
       </div>
-      <div className="flex items-center justify-center w-[50%]">
-        <h1 className="text-2xl text-start  ">
-          {dict.buffet.buffet_order_note}
-        </h1>
-      </div>
-      <div className="flex flex-col items-center justify-center">
-        <TextareaAutosize
-          aria-label="minimum height"
-          minRows={5}
-          placeholder={dict.buffet.buffet_order_note}
-          style={{
-            width: "60%",
-            margin: "auto",
-            border: "2px solid #ccc",
-            borderRadius: "10px",
-            backgroundColor: "#fff",
-          }}
-        />
-      </div>
-      <div className=" flex items-center justify-center">
-        <Button
-          variant="contained"
-          sx={{ width: "20%", height: "80%" }}
-          className="bg-primary"
-        >
-          order
-        </Button>
-      </div>
-    </div>
-  );
-};
 
-export default BuffetDetails;
+      {/* Notes Field */}
+      <FormControl fullWidth error={!!errors.notes}>
+        <Controller
+          control={control}
+          name="notes"
+          render={({ field }) => (
+            <TextareaAutosize
+              {...field}
+              minRows={5}
+              placeholder={dict.buffet.buffet_order_note}
+              style={{
+                width: "100%",
+                border: "2px solid #ccc",
+                borderRadius: "10px",
+                padding: "10px",
+                backgroundColor: "#fff",
+              }}
+              disabled={isSubmitting}
+            />
+          )}
+        />
+      </FormControl>
+
+      {/* Submit Button */}
+      <Box display="flex" justifyContent="center">
+        <Button
+          type="submit"
+          variant="contained"
+          color="primary"
+          disabled={isSubmitting}
+          sx={{ width: "30%", py: 1.5 }}
+        >
+          {isSubmitting
+            ? dict.buffet.submitting || "جاري الإرسال..."
+            : dict.buffet.order || "إرسال الطلب"}
+        </Button>
+      </Box>
+
+      {/* Snackbar */}
+      {snackbar && (
+        <SnackbarAlert
+          message={snackbar.message}
+          severity={snackbar.severity}
+        />
+      )}
+    </Box>
+  );
+}
