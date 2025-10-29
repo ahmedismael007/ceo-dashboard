@@ -192,7 +192,9 @@
     "buffet_name_": "Buffet Name",
     "buffet_order_add": "Add order",
     "buffet_order_edit": "Edit order",
-    "buffet_order_note": "Note"
+    "buffet_order_note": "Note",
+    "order_number": "Order Number",
+    "total": "Total Number"
   },
   "branch": {
     "branch_info": "Branch Information",
@@ -203,6 +205,5 @@
     "address": "address",
     "postal_code": "postal code",
     "branch_status": "Branch Status"
-
   }
 }

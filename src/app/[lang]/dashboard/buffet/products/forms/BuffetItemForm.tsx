@@ -59,9 +59,11 @@ export default function ProductForm({
       price: "0",
       from: "",
       to: "",
-      is_active: false,
+      is_active: "1",
       type: "employee",
       image: null,
+      image_url: null,
+      media_url: null,
       ...defaultValues,
     },
   });
@@ -79,6 +81,7 @@ export default function ProductForm({
           ...data,
           from: formatTime(data.from),
           to: formatTime(data.to),
+          is_active: data.is_active ? "1" : "0",
           image: null,
         });
         setImagePreview(data.image_url || data.media_url || null);
@@ -252,8 +255,8 @@ export default function ProductForm({
         name="is_active"
         render={({ field }) => (
           <Select {...field} label={dict.buffet.buffet_status_product}>
-            <MenuItem value={true}>{dict.buffet.buffet_active}</MenuItem>
-            <MenuItem value={false}>{dict.buffet.buffet_inActive}</MenuItem>
+            <MenuItem value={"0"}>{dict.buffet.buffet_active}</MenuItem>
+            <MenuItem value={"1"}>{dict.buffet.buffet_inActive}</MenuItem>
           </Select>
         )}
       />
