@@ -2,7 +2,6 @@
 
 import CardsLoading from "@/components/CardsLoading";
 import { destroy, show, useIndex } from "@/lib/api/apiService";
-import { Search } from "@mui/icons-material";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 import {
   Card,
@@ -10,16 +9,12 @@ import {
   Dialog,
   DialogActions,
   DialogContent,
-  DialogTitle,
   IconButton,
-  InputAdornment,
   Menu,
   MenuItem,
-  TextField,
   Typography,
   Button,
-  Snackbar,
-  Alert,
+  Pagination,
 } from "@mui/material";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -28,8 +23,19 @@ import RemoveRedEyeIcon from "@mui/icons-material/RemoveRedEye";
 import Link from "next/link";
 const Cards = ({ dict, lang }: { dict: any; lang: string }) => {
   // include mutate so we can refresh the list after delete
-  const { data: buffets } = useIndex("buffet");
-  const { data: Categories, isLoading, mutate } = useIndex("buffet-categories");
+  const [currentPage, setCurrentPage] = useState(1);
+  const {
+    res: Categories,
+    isLoading,
+    mutate,
+  } = useIndex("buffet-categories", {
+    per_page: 10,
+    page: currentPage,
+  });
+
+  const Category = Categories?.data?.data || [];
+  const pagination = Categories?.data?.pagination;
+
   const router = useRouter();
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [selectedCategory, setselectedCategory] = useState<number | null>(null);
@@ -80,13 +86,11 @@ const Cards = ({ dict, lang }: { dict: any; lang: string }) => {
   // Confirmed deletion
   const handleConfirmDelete = async () => {
     if (!selectedCategory) {
-      console.warn("No selectedCategory when confirming delete");
       setConfirmOpen(false);
       return;
     }
 
     try {
-      console.log("Deleting categories id:", selectedCategory);
       await destroy("buffet-categories", [selectedCategory]);
 
       // refresh SWR data (mutate)
@@ -94,7 +98,6 @@ const Cards = ({ dict, lang }: { dict: any; lang: string }) => {
 
       setSnackbar({ message: "تم حذف البوفيه بنجاح ✅", severity: "success" });
     } catch (err: any) {
-      console.error("Delete error:", err);
       setSnackbar({
         message: err?.response?.data?.message || "حدث خطأ أثناء الحذف ❌",
         severity: "error",
@@ -109,34 +112,11 @@ const Cards = ({ dict, lang }: { dict: any; lang: string }) => {
 
   return (
     <div className="mx-auto container mt-10">
-      {/* search */}
-      <TextField
-        id="search"
-        placeholder="Search"
-        variant="outlined"
-        size="small"
-        InputProps={{
-          startAdornment: (
-            <InputAdornment position="start">
-              <Search style={{ color: "#6B7280" }} />
-            </InputAdornment>
-          ),
-        }}
-        sx={{
-          "& .MuiOutlinedInput-root": {
-            borderRadius: 3,
-            bgcolor: "background.paper",
-          },
-          "& input": { pl: 0.5 },
-          width: 300,
-          m: 3,
-        }}
-      />
-
       {/* list */}
-      <div className="grid grid-cols-4 sm:grid-cols-5 gap-5">
-        {Array.isArray(Categories?.data) && Categories.data.length > 0 ? (
-          Categories.data.map((Categories: any) => (
+      <div className="grid grid-cols-1 sm:grid-cols-4 gap-5 md:grid-cols-5">
+        {/* {Array.isArray(Categories?.data) && Categories.data.length > 0 ? ( */}
+        {Category.length > 0 ? (
+          Category.map((Categories: any) => (
             <Card
               key={Categories.id}
               elevation={2}
@@ -162,7 +142,7 @@ const Cards = ({ dict, lang }: { dict: any; lang: string }) => {
                   aria-haspopup="true"
                   aria-expanded={open ? "true" : undefined}
                 >
-                  <MoreVertIcon sx={{ color: "black" }} />
+                  <MoreVertIcon className="text-primary" />
                 </IconButton>
 
                 <Menu
@@ -214,9 +194,9 @@ const Cards = ({ dict, lang }: { dict: any; lang: string }) => {
                     <Image
                       width={100}
                       height={100}
-                      src="/images/buffet/food-delivery.webp"
+                      src="/images/buffet/menu.png"
                       alt={"category"}
-                      className="w-16 h-16 object-cover rounded-full mb-3"
+                      className="w-18 h-18 object-cover text-primary  mb-3"
                     />
                   )}
                   <h1 className="text-start">{Categories.title[lang]}</h1>
@@ -252,8 +232,21 @@ const Cards = ({ dict, lang }: { dict: any; lang: string }) => {
             </Card>
           ))
         ) : (
-          <Typography color="text.secondary" className="mt-4">
-            لا توجد بوفيهات حالياً
+          <Typography
+            color="text.secondary"
+            className="mt-6 flex items-center justify-center col-span-5 flex-col"
+          >
+            <Image
+              src="/images/empty.svg"
+              width={350}
+              height={350}
+              alt="category"
+              className="text-primary"
+            />
+            <h1 className="text-primary text-3xl font-bold">
+              {" "}
+              {dict.buffet.no_buffet_category}
+            </h1>
           </Typography>
         )}
       </div>
@@ -282,9 +275,16 @@ const Cards = ({ dict, lang }: { dict: any; lang: string }) => {
           </Button>
         </DialogActions>
       </Dialog>
+      <div className="flex items-center justify-center">
+        <Pagination
+          count={pagination?.last_page}
+          page={currentPage}
+          onChange={(_, page) => setCurrentPage(page)}
+          color="primary"
+        />
+      </div>
 
       {/* snackbar */}
-
     </div>
   );
 };
