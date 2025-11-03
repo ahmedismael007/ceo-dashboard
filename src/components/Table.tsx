@@ -1,18 +1,11 @@
 "use client";
 import React from "react";
 import SwapVertIcon from "@mui/icons-material/SwapVert";
-import {
-  Button,
-  Checkbox,
-  IconButton,
-  Skeleton,
-  Typography,
-} from "@mui/material";
+import { Button, Checkbox, Skeleton, Typography } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import FileUploadIcon from "@mui/icons-material/FileUpload";
 import FileDownloadIcon from "@mui/icons-material/FileDownload";
 import FilterListIcon from "@mui/icons-material/FilterList";
-import { green, red } from "@mui/material/colors";
 import { TableProps } from "@/types/table";
 import { destroy, useIndex } from "@/lib/api/apiService";
 import CheckIcon from "@mui/icons-material/Check";
@@ -43,15 +36,12 @@ const formatters: {
     return val.name || val.display_name || val.username || "-";
   },
   boolean: (val) => {
-    const isActive = val === true || val === 1 || val === "active" || val === "1";
+    const isActive =
+      val === true || val === 1 || val === "active" || val === "1";
     return isActive ? (
-      <IconButton size="small" sx={{ bgcolor: green[50], color: green[500] }}>
-        <CheckIcon />
-      </IconButton>
+      <CheckIcon color="success" fontSize="small" />
     ) : (
-      <IconButton size="small" sx={{ bgcolor: red[50], color: red[500] }}>
-        <CloseIcon />
-      </IconButton>
+      <CloseIcon color="error" fontSize="small" />
     );
   },
 };
@@ -121,15 +111,12 @@ const Table: React.FC<TableProps> = ({ dict, lang, path, title, columns }) => {
 
   return (
     <div>
-      <Typography variant="h4" gutterBottom>
+      <Typography variant="h5" gutterBottom>
         {title}
       </Typography>
-      <div className="relative mt-5 p-5">
-        <div className="absolute top-0 left-0 w-full h-full -z-50 bg-white opacity-40 rounded-2xl"></div>
-
+      <div className="relative mt-5 py-5">
         <div className="flex justify-end gap-5 mb-5">
           <Button
-            variant="outlined"
             color="error"
             endIcon={<DeleteIcon />}
             onClick={handleDelete}
@@ -139,8 +126,6 @@ const Table: React.FC<TableProps> = ({ dict, lang, path, title, columns }) => {
           </Button>
 
           <Button
-            variant="outlined"
-            color="info"
             endIcon={<EditIcon />}
             onClick={handleEdit}
             disabled={selectedRows.size !== 1}
@@ -148,28 +133,15 @@ const Table: React.FC<TableProps> = ({ dict, lang, path, title, columns }) => {
             تعديل
           </Button>
 
-          <Button
-            size="small"
-            endIcon={<FileUploadIcon />}
-            sx={{ bgcolor: green[50] }}
-          >
+          <Button size="small" endIcon={<FileUploadIcon />}>
             استيراد من ملف Excel
           </Button>
 
-          <Button
-            color="success"
-            size="small"
-            endIcon={<FileDownloadIcon />}
-            sx={{ bgcolor: green[50] }}
-          >
+          <Button size="small" endIcon={<FileDownloadIcon />}>
             تصدير لملف Excel
           </Button>
 
-          <Button
-            size="small"
-            endIcon={<FilterListIcon />}
-            sx={{ bgcolor: green[50] }}
-          >
+          <Button size="small" endIcon={<FilterListIcon />}>
             تصفية
           </Button>
           <Link href={`${pathname}/create`}>
@@ -179,11 +151,12 @@ const Table: React.FC<TableProps> = ({ dict, lang, path, title, columns }) => {
           </Link>
         </div>
         <div className="w-full max-w-full overflow-x-auto">
-          <table className="w-full table-auto border-separate border-spacing-y-2   ">
-            <thead>
+          <table className="w-full table-auto border-collapse">
+            <thead className="bg-slate-100">
               <tr>
                 <th className="font-semibold text-start w-10">
                   <Checkbox
+                    size="small"
                     checked={
                       selectedRows.size === flatData.length &&
                       flatData.length > 0
@@ -202,8 +175,7 @@ const Table: React.FC<TableProps> = ({ dict, lang, path, title, columns }) => {
                     key={colIndex}
                     className={`
                     px-4 py-2 font-semibold text-start text-nowrap
-                    ${colIndex === 0 ? "rounded-l-2xl" : ""}
-                    ${colIndex === columns.length - 1 ? "rounded-r-2xl" : ""}
+                
                   `}
                   >
                     {col.title} <SwapVertIcon />
@@ -212,100 +184,38 @@ const Table: React.FC<TableProps> = ({ dict, lang, path, title, columns }) => {
               </tr>
             </thead>
             <tbody>
-              {isLoading ? (
-                [...Array(10)].map((_, idx) => (
-                  <tr key={idx}>
-                    <td
-                      className={`
-                        p-4 relative
-                        rounded-4xl
-                      `}
-                    >
-                      <div
-                        className={`absolute top-0 left-0 w-full h-full -z-50 bg-white opacity-50 rounded-4xl `}
-                      ></div>
-                      <Skeleton variant="text" width="80%" />
-                    </td>
-                    {columns.map((col, colIndex) => (
+              {flatData.map((row, rowIndex) => (
+                <tr key={rowIndex}>
+                  <td>
+                    <Checkbox
+                      size="small"
+                      checked={selectedRows.has(row.id)}
+                      onChange={() => toggleRow(row.id)}
+                    />
+                  </td>
+                  {columns.map((col, colIndex) => {
+                    const value = row[col.key];
+                    const display = col.formatter
+                      ? formatters[col.formatter](value, lang)
+                      : value ?? "-";
+                    return (
                       <td
                         key={colIndex}
-                        className={`
-                        p-4 relative
-                        ${colIndex === 0 ? "rounded-s-4xl" : ""}
-                        ${
-                          colIndex === columns.length - 1 ? "rounded-e-4xl" : ""
-                        }
-                      `}
-                      >
-                        <div
-                          className={`absolute top-0 left-0 w-full h-full -z-50 bg-white opacity-50 ${
-                            colIndex === 0 ? "rounded-s-4xl" : ""
-                          } ${
-                            colIndex === columns.length - 1
-                              ? "rounded-e-4xl"
-                              : ""
-                          }`}
-                        ></div>
-                        <Skeleton variant="text" width="80%" />
-                      </td>
-                    ))}
-                  </tr>
-                ))
-              ) : flatData.length > 0 ? (
-                flatData.map((row, rowIndex) => (
-                  <tr key={rowIndex}>
-                    <td>
-                      <Checkbox
-                        checked={selectedRows.has(row.id)}
-                        onChange={() => toggleRow(row.id)}
-                      />
-                    </td>
-                    {columns.map((col, colIndex) => {
-                      const value = row[col.key];
-                      const display = col.formatter
-                        ? formatters[col.formatter](value, lang)
-                        : value ?? "-";
-                      return (
-                        <td
-                          key={colIndex}
-                          className={`%",
-                          p-4 relative
-                          ${colIndex === 0 ? "rounded-s-4xl" : ""}
-                          ${
-                            colIndex === columns.length - 1
-                              ? "rounded-e-4xl"
-                              : ""
-                          }
+                        className={`%",
+                          px-4 py-1 relative border-b border-slate-100
+                        
                         `}
-                          style={{
-                            paddingLeft:
-                              colIndex === 0
-                                ? `${row.level * 20}px`
-                                : undefined,
-                          }}
-                        >
-                          <div
-                            className={`absolute top-0 left-0 w-full h-full -z-50 bg-white opacity-50 ${
-                              colIndex === 0 ? "rounded-s-4xl" : ""
-                            } ${
-                              colIndex === columns.length - 1
-                                ? "rounded-e-4xl"
-                                : ""
-                            }`}
-                          ></div>
-                          {display}
-                        </td>
-                      );
-                    })}
-                  </tr>
-                ))
-              ) : (
-                <tr>
-                  <td colSpan={columns.length + 1}>
-                    <EmptyState>لم يتم العثور على نتائج.</EmptyState>
-                  </td>
+                        style={{
+                          paddingLeft:
+                            colIndex === 0 ? `${row.level * 20}px` : undefined,
+                        }}
+                      >
+                        {display}
+                      </td>
+                    );
+                  })}
                 </tr>
-              )}
+              ))}
             </tbody>
           </table>
         </div>

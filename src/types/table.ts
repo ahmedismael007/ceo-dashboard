@@ -1,5 +1,4 @@
 export type Column = {
-  tasks: any;
   key: string;
   title: string;
   formatter?: string;
