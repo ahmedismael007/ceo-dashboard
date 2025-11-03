@@ -1,6 +1,6 @@
 import { Box } from "@mui/material";
 import Table from "@/components/Table";
-import { Column } from "@/types/table";
+import { Column } from "@/types/spreadsheet";
 import { LocaleParams } from "@/types/globals";
 import { getDictionary } from "@/lib/utils/dictionaries";
 

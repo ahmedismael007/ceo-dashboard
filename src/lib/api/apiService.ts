@@ -19,6 +19,7 @@ function buildQuery(params?: QueryParams): string {
 
 export function useIndex<T>(resource: string, params?: QueryParams) {
   const query = buildQuery(params);
+
   const { data, error, mutate, isLoading } = useSWR<{ data: T[]; meta?: any }>(
     `${resource}${query}`,
     (url: string) => api.get(url).then((res) => res.data)
