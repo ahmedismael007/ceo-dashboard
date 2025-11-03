@@ -114,6 +114,7 @@ const Sidebar = ({ dict, lang }: { dict: any; lang: string }) => {
             {
               id: 2,
               title: "إعلانات التوظيف",
+              path: "hr/employment/recruitment-ads",
             },
             {
               id: 3,
