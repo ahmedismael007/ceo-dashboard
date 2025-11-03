@@ -397,21 +397,33 @@ const Cards = ({ dict, projects, loading, lang = 'en', onEditProject, onAddProje
                 </CardContent>
 
                 {/* Title Below Timer and Menu */}
-                <CardContent sx={{ pt: 1 }}>
+                <CardContent sx={{ pt: 1, pb: 1 }}>
                   <h1 className="text-lg font-semibold text-gray-900">
                     {lang === 'ar' ? project.name.ar : project.name.en}
                   </h1>
                 </CardContent>
 
                 {/* Status */}
-                <CardContent>
+                <CardContent sx={{ pt: 0 }}>
                   <div className={`rounded-xl px-2 py-1 text-sm font-medium text-white w-fit ${getStatusColor(project.status)}`}>
                     {project.status}
                   </div>
                 </CardContent>
 
+                {/* Department */}
+                {project.department && (
+                  <CardContent sx={{ pt: 0, pb: 1 }}>
+                    <div className="flex items-center gap-2">
+                      <Folder fontSize="small" className="text-gray-500" />
+                      <p className="text-sm text-gray-700 font-medium">
+                        {lang === 'ar' ? project.department.name.ar : project.department.name.en}
+                      </p>
+                    </div>
+                  </CardContent>
+                )}
+
                 {/* Date & Description */}
-                <CardContent>
+                <CardContent sx={{ pt: project.department ? 0 : 2 }}>
                   <div className="flex justify-between">
                     <div>
                       <p className="text-sm text-gray-600 text-start mb-1">

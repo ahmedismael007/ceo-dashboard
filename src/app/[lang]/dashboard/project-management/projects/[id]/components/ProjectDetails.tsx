@@ -327,6 +327,17 @@ const ProjectDetails: React.FC<ProjectDetailsProps> = ({ dict, lang, projectId }
                   </Typography>
                 </Grid>
 
+                {project.department && (
+                  <Grid item xs={12} md={6}>
+                    <Typography variant="body2" color="text.secondary" gutterBottom>
+                      {lang === 'ar' ? 'القسم' : 'Department'}
+                    </Typography>
+                    <Typography variant="body1" fontWeight="medium">
+                      {lang === 'ar' ? project.department.name.ar : project.department.name.en}
+                    </Typography>
+                  </Grid>
+                )}
+
                 <Grid item xs={12} md={6}>
                   <Typography variant="body2" color="text.secondary" gutterBottom>
                     {lang === 'ar' ? 'الحالة' : 'Status'}
