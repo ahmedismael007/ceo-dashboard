@@ -41,6 +41,7 @@ const ProjectModal: React.FC<ProjectModalProps> = ({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [users, setUsers] = useState<User[]>([]);
+  const [departments, setDepartments] = useState<any[]>([]);
   const [formData, setFormData] = useState({
     name: {
       ar: '',
@@ -52,6 +53,7 @@ const ProjectModal: React.FC<ProjectModalProps> = ({
     },
     key: '',
     owner_id: '',
+    department_id: '',
     start_datetime: '',
     end_datetime: '',
     estimated_datetime: '',
@@ -61,19 +63,23 @@ const ProjectModal: React.FC<ProjectModalProps> = ({
 
   const isEditMode = !!project;
 
-  // Load users for owner selection
+  // Load users and departments for selection
   useEffect(() => {
-    const fetchUsers = async () => {
+    const fetchData = async () => {
       try {
-        const usersData = await projectManagementApi.getAllUsers();
+        const [usersData, departmentsData] = await Promise.all([
+          projectManagementApi.getAllUsers(),
+          projectManagementApi.getAllDepartments()
+        ]);
         setUsers(usersData);
+        setDepartments(departmentsData);
       } catch (error) {
-        console.error('Error fetching users:', error);
+        console.error('Error fetching data:', error);
       }
     };
 
     if (open) {
-      fetchUsers();
+      fetchData();
     }
   }, [open]);
 
@@ -91,6 +97,7 @@ const ProjectModal: React.FC<ProjectModalProps> = ({
         },
         key: project.key || '',
         owner_id: project.owner_id?.toString() || '',
+        department_id: project.department_id?.toString() || '',
         start_datetime: project.start_datetime ? project.start_datetime.split('T')[0] : '',
         end_datetime: project.end_datetime ? project.end_datetime.split('T')[0] : '',
         estimated_datetime: project.estimated_datetime ? project.estimated_datetime.split('T')[0] : '',
@@ -104,6 +111,7 @@ const ProjectModal: React.FC<ProjectModalProps> = ({
         description: { ar: '', en: '' },
         key: '',
         owner_id: '',
+        department_id: '',
         start_datetime: '',
         end_datetime: '',
         estimated_datetime: '',
@@ -158,7 +166,7 @@ const ProjectModal: React.FC<ProjectModalProps> = ({
       }
 
       // Prepare data for Laravel API (nested object structure)
-      const projectData = {
+      const projectData: any = {
         name: {
           ar: formData.name.ar,
           en: formData.name.en
@@ -175,6 +183,9 @@ const ProjectModal: React.FC<ProjectModalProps> = ({
         end_datetime: formData.end_datetime ? `${formData.end_datetime}T23:59:59.000Z` : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
         estimated_datetime: formData.estimated_datetime ? `${formData.estimated_datetime}T23:59:59.000Z` : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
       };
+
+      // Add department_id (can be null for "No Department")
+      projectData.department_id = formData.department_id ? parseInt(formData.department_id) : null;
 
       let savedProject;
       if (isEditMode && project) {
@@ -290,6 +301,25 @@ const ProjectModal: React.FC<ProjectModalProps> = ({
               </Select>
             </FormControl>
           </Box>
+
+          {/* Department Row */}
+          <FormControl fullWidth>
+            <InputLabel>{lang === 'ar' ? 'القسم' : 'Department'}</InputLabel>
+            <Select
+              value={formData.department_id}
+              onChange={(e) => handleInputChange('department_id', e.target.value)}
+              label={lang === 'ar' ? 'القسم' : 'Department'}
+            >
+              <MenuItem value="">
+                <em>{lang === 'ar' ? 'بدون قسم' : 'No Department'}</em>
+              </MenuItem>
+              {departments.map((dept) => (
+                <MenuItem key={dept.id} value={dept.id.toString()}>
+                  {lang === 'ar' ? dept.name.ar : dept.name.en}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
 
           {/* Status Row */}
           <FormControl fullWidth>

@@ -33,8 +33,8 @@ import Image from "next/image";
 
 import InsertCommentIcon from "@mui/icons-material/InsertComment";
 import Cards from "./Cards/Cards";
-import { projectManagementApi } from "@/services/projectManagementApi";
-import { Department, ProjectStats, Project } from "@/types/projectManagement";
+import { projectManagementApi, Department } from "@/services/projectManagementApi";
+import { ProjectStats, Project } from "@/types/projectManagement";
 import { isBackendAvailable } from "@/lib/utils/api";
 import ProjectModal from "./ProjectModal";
 
@@ -59,8 +59,9 @@ const Projects = ({ dict, lang }: { dict: any; lang: string }) => {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [departmentFilter, setDepartmentFilter] = useState('all');
 
-  // Filter projects based on search and status
+  // Filter projects based on search, status, and department
   useEffect(() => {
     let filtered = projects;
 
@@ -71,6 +72,17 @@ const Projects = ({ dict, lang }: { dict: any; lang: string }) => {
         project.name.en.toLowerCase().includes(searchTerm.toLowerCase()) ||
         project.key.toLowerCase().includes(searchTerm.toLowerCase())
       );
+    }
+
+    // Filter by department
+    if (departmentFilter !== 'all') {
+      if (departmentFilter === 'no_department') {
+        // Show projects without department
+        filtered = filtered.filter(project => !project.department_id);
+      } else {
+        // Show projects with specific department
+        filtered = filtered.filter(project => project.department_id?.toString() === departmentFilter);
+      }
     }
 
     // Filter by status
@@ -101,7 +113,7 @@ const Projects = ({ dict, lang }: { dict: any; lang: string }) => {
     }
 
     setFilteredProjects(filtered);
-  }, [projects, searchTerm, statusFilter]);
+  }, [projects, searchTerm, statusFilter, departmentFilter]);
 
   // Create dynamic project stats for display (6 cards)
   const projectStatsDisplay = [
@@ -362,8 +374,30 @@ const Projects = ({ dict, lang }: { dict: any; lang: string }) => {
             </div>
           </div>
 
-          {/* Search Bar and Add Button */}
+          {/* Department Filter, Search Bar and Add Button */}
           <Box display="flex" alignItems="center" gap={2}>
+            {/* Department Filter Dropdown */}
+            <FormControl sx={{ minWidth: 200 }}>
+              <InputLabel>{lang === 'ar' ? 'القسم' : 'Department'}</InputLabel>
+              <Select
+                value={departmentFilter}
+                onChange={(e) => setDepartmentFilter(e.target.value)}
+                label={lang === 'ar' ? 'القسم' : 'Department'}
+                size="small"
+              >
+                <MenuItem value="all">
+                  {lang === 'ar' ? 'كل الأقسام' : 'All Departments'}
+                </MenuItem>
+                <MenuItem value="no_department">
+                  {lang === 'ar' ? 'بدون قسم' : 'No Department'}
+                </MenuItem>
+                {departments.map((dept) => (
+                  <MenuItem key={dept.id} value={dept.id.toString()}>
+                    {lang === 'ar' ? dept.name.ar : dept.name.en}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
             <Box sx={{ position: "relative", width: 300 }}>
               {loading ? (
                 <Skeleton
@@ -456,12 +490,12 @@ const Projects = ({ dict, lang }: { dict: any; lang: string }) => {
               {lang === 'ar' ? 'لا توجد مشاريع' : 'No projects found'}
             </Typography>
             <Typography variant="body2" color="text.secondary" mb={3}>
-              {searchTerm || statusFilter !== 'all' 
+              {searchTerm || statusFilter !== 'all' || departmentFilter !== 'all'
                 ? (lang === 'ar' ? 'جرب تغيير البحث أو الفلتر' : 'Try changing your search or filter')
                 : (lang === 'ar' ? 'ابدأ بإضافة مشروع جديد' : 'Start by adding a new project')
               }
             </Typography>
-            {(!searchTerm && statusFilter === 'all') && (
+            {(!searchTerm && statusFilter === 'all' && departmentFilter === 'all') && (
               <Button 
                 variant="contained" 
                 onClick={handleAddProject}
