@@ -1,7 +1,7 @@
 import Table from "@/components/Table";
 import { getDictionary } from "@/lib/utils/dictionaries";
 import { LocaleParams } from "@/types/globals";
-import { Column } from "@/types/table";
+import { Column } from "@/types/spreadsheet";
 import React from "react";
 
 const page = async ({ params }: { params: LocaleParams }) => {

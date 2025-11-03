@@ -77,8 +77,15 @@
     "amount_paid_dc": "المبلغ بالعملة الأساسية",
     "branch": "الفرع",
     "adjustment_amount": "مبلغ التسوية",
-    "adjustment_account": "حساب التسوية"
-  },
+    "adjustment_account": "حساب التسوية",
+    "customer_id": "العميل",
+    "quote_number": "رقم عرض السعر",
+    "due_date": "تاريخ الاستحقاق",
+    "purchase_order": "أمر الشراء",
+    "warehouse_id": "المستودع",
+    "tax_amount_type": "نوع الضريبة",
+    "line_items": "البنود"
+    },
 
   "validation": {
     "email": "البريد الإلكتروني غير صالح.",

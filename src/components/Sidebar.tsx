@@ -449,23 +449,18 @@ const Sidebar = ({ dict, lang }: { dict: any; lang: string }) => {
     setOpenItem(id);
 
     const item = items.find((item) => item.id == id);
-    router.push(
-      item?.path
-        ? `/${lang}/dashboard/${item?.path}`
-        : `/${lang}/dashboard/${item?.categories?.[0].path}`
-    );
+
+    router.push(`/${lang}/dashboard/${item?.path}`);
   };
 
   useEffect(() => {
     const activeItem = items.find((item) => route.includes(item.path));
-    console.log(activeItem);
-
     activeItem ? setOpenItem(activeItem.id) : setOpenItem(1);
   }, []);
 
   return (
-    <aside className="flex h-screen">
-      <div className="w-15 bg-primary py-5 flex flex-col justify-between items-center h-screen ">
+    <aside className="flex">
+      <div className="w-15 bg-primary py-5 flex flex-col justify-between items-center h-screen fixed">
         {/* Toggle Sidebar */}
         <div
           onClick={toggleSidebar}
@@ -484,9 +479,13 @@ const Sidebar = ({ dict, lang }: { dict: any; lang: string }) => {
             <div key={item.id} onClick={() => toggleItem(item.id)}>
               <Tooltip title={item.title}>
                 <IconButton>
-                  <div className={openItem == item.id ? "text-white" : ""}>
+                  <span
+                    className={`${
+                      openItem == item.id ? "text-white" : ""
+                    } flex items-center justify-center`}
+                  >
                     {item.icon}
-                  </div>
+                  </span>
                 </IconButton>
               </Tooltip>
             </div>
@@ -496,81 +495,99 @@ const Sidebar = ({ dict, lang }: { dict: any; lang: string }) => {
         {/* Company */}
         <Avatar></Avatar>
       </div>
-      <div
-        className={`bg-slate-100 h-auto overflow-y-auto text-nowrap overflow-x-hidden scrollbar-none py-3 transition-all duration-200 shrink-0  ${
-          isClosed ? "w-[0px]" : "w-[300px] px-3"
-        }`}
-      >
-        <div className="pb-10 flex items-center gap-5">
-          <Image src={"/images/logo.webp"} alt="logo" width={50} height={50} />
-          <Typography
-            variant="h5"
-            sx={{ color: rtlTheme.palette.primary.main }}
-          >
-            {items.find((item) => item.id == openItem)?.title}
-          </Typography>
-        </div>
-        {items
-          .find((item) => item.id == openItem)
-          ?.categories?.map((c: any) => {
-            const hasChildren = c.children && c.children.length > 0;
-            const isOpen = c.id == openMenu;
+      {openItem == 1 ? (
+        <div
+          className={`bg-slate-100 min-h-screen h-full overflow-y-auto text-nowrap overflow-x-hidden scrollbar-none py-3 transition-all duration-200 shrink-0 ms-[60px] w-[0px]`}
+        ></div>
+      ) : (
+        <div
+          className={`bg-slate-100 min-h-screen h-full overflow-y-auto text-nowrap overflow-x-hidden scrollbar-none py-3 transition-all duration-200 shrink-0 ms-[60px]  ${
+            isClosed ? "w-[0px]" : "w-[300px] px-3"
+          }`}
+        >
+          <div className="pb-10 flex items-center gap-5">
+            <Image
+              src={"/images/logo.webp"}
+              alt="logo"
+              width={50}
+              height={50}
+            />
+            <Typography
+              variant="h5"
+              sx={{ color: rtlTheme.palette.primary.main }}
+            >
+              {items.find((item) => item.id == openItem)?.title}
+            </Typography>
+          </div>
+          {items
+            .find((item) => item.id == openItem)
+            ?.categories?.map((c: any) => {
+              const hasChildren = c.children && c.children.length > 0;
+              const isOpen = c.id == openMenu;
 
-            return (
-              <div key={c.id}>
+              return (
                 <div
-                  className="flex items-center justify-between cursor-pointer gap-2"
-                  onClick={() => (hasChildren ? toggleMenu(c.id) : null)}
+                  key={c.id}
+                  className={route.includes(c.path) ? "text-primary" : ""}
                 >
-                  {c.path ? (
-                    <Link
-                      href={`/${lang}/dashboard/${c.path}`}
-                      className="flex items-center gap-2 flex-1"
-                    >
-                      {c.icon}
-                      {!isClosed && <p>{c.title}</p>}
-                    </Link>
-                  ) : (
-                    <div className="flex items-center gap-2 flex-1">
-                      {c.icon}
-                      {!isClosed && <p>{c.title}</p>}
-                    </div>
-                  )}
-
-                  {!isClosed &&
-                    hasChildren &&
-                    (isOpen ? (
-                      <ExpandLessIcon fontSize="small" />
+                  <div
+                    className="flex items-center justify-between cursor-pointer gap-2"
+                    onClick={() => (hasChildren ? toggleMenu(c.id) : null)}
+                  >
+                    {!hasChildren ? (
+                      <Link
+                        href={`/${lang}/dashboard/${c.path}`}
+                        className="flex items-center gap-2 flex-1"
+                      >
+                        {c.icon}
+                        {!isClosed && <p>{c.title}</p>}
+                      </Link>
                     ) : (
-                      <ExpandMoreIcon fontSize="small" />
-                    ))}
-                </div>
+                      <div className="flex items-center gap-2 flex-1">
+                        {c.icon}
+                        {!isClosed && <p>{c.title}</p>}
+                      </div>
+                    )}
 
-                {/* children */}
-                <div
-                  className={`py-5 grid transition-all duration-300 overflow-hidden ${
-                    isOpen && !isClosed
-                      ? "grid-rows-[1fr] opacity-100"
-                      : "grid-rows-[0fr] opacity-0"
-                  }`}
-                >
-                  <div className="flex flex-col gap-5 overflow-hidden ps-8">
-                    {hasChildren &&
-                      c.children.map((child: any) => (
-                        <Link
-                          key={child.id}
-                          href={`/${lang}/dashboard/${child.path}`}
-                          className="text-sm text-gray-600 hover:text-black"
-                        >
-                          {child.title}
-                        </Link>
+                    {!isClosed &&
+                      hasChildren &&
+                      (isOpen ? (
+                        <ExpandLessIcon fontSize="small" />
+                      ) : (
+                        <ExpandMoreIcon fontSize="small" />
                       ))}
                   </div>
+
+                  {/* children */}
+                  <div
+                    className={`py-5 grid transition-all duration-300 overflow-hidden ${
+                      isOpen && !isClosed
+                        ? "grid-rows-[1fr] opacity-100"
+                        : "grid-rows-[0fr] opacity-0"
+                    }`}
+                  >
+                    <div className="flex flex-col gap-5 overflow-hidden ps-8">
+                      {hasChildren &&
+                        c.children.map((child: any) => (
+                          <Link
+                            key={child.id}
+                            href={`/${lang}/dashboard/${child.path}`}
+                            className={`text-sm text-gray-600 hover:text-primary ${
+                              route == `/${lang}/dashboard/${child.path}`
+                                ? "text-primary"
+                                : ""
+                            }`}
+                          >
+                            {child.title}
+                          </Link>
+                        ))}
+                    </div>
+                  </div>
                 </div>
-              </div>
-            );
-          })}
-      </div>
+              );
+            })}
+        </div>
+      )}
     </aside>
   );
 };
