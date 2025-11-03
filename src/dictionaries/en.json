@@ -156,6 +156,7 @@
     "buffet_employee": "Employee",
     "buffet_active": "Active",
     "buffet_inActive": "Inactive",
+    "category": "Categories",
     "buffet_item": "Buffet Item with Arabic",
     "buffet_item_en": "Buffet Item with English",
     "buffet_desc_ar": "Product description in Arabic",
@@ -173,6 +174,7 @@
     "Edit": "Edit",
     "cancel": "Cancel",
     "there_is_no_brunch": "there is no brunch",
+    "buffet_no_items": "there is no buffet items",
 
     "show_categories": "show buffet categories",
     "buffet_item_add": "Add buffet item",
@@ -194,7 +196,11 @@
     "buffet_order_edit": "Edit order",
     "buffet_order_note": "Note",
     "order_number": "Order Number",
-    "total": "Total Number"
+    "total": "Total Number",
+    "buffet_order": "Buffet Orders",
+    "no_branch_info": "No branch information available",
+    "no_buffet_info": "Buffet information is not available currently",
+    "no_results": "No resalt"
   },
   "branch": {
     "branch_info": "Branch Information",
