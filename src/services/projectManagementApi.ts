@@ -10,6 +10,7 @@ export interface Project {
     en: string;
   };
   owner_id: number;
+  department_id?: number | null;
   key: string;
   description: {
     ar: string;
@@ -23,6 +24,13 @@ export interface Project {
   updated_at: string;
   sprints?: Sprint[];
   users?: User[];
+  department?: {
+    id: number;
+    name: {
+      ar: string;
+      en: string;
+    };
+  };
 }
 
 export interface Sprint {
@@ -39,6 +47,8 @@ export interface Sprint {
   start_date: string;
   end_date: string;
   status: string;
+  is_closed?: boolean;
+  closed_at?: string | null;
   created_at: string;
   updated_at: string;
   tasks?: any[]; // Add tasks array for sprint with tasks
@@ -176,7 +186,7 @@ class ProjectManagementApi {
 
   // Departments API
   async getAllDepartments(): Promise<Department[]> {
-    const response = await this.fetchApi<Department[]>('/departments');
+    const response = await this.fetchApi<Department[]>('/departments/all');
     return response.data;
   }
 
@@ -310,6 +320,39 @@ class ProjectManagementApi {
     }
   }
 
+  // Close current sprint and start new one
+  async closeSprintAndStartNew(sprintId: number, newSprintData?: any): Promise<{ closed_sprint: Sprint; new_sprint: Sprint; moved_tasks_count: number; message?: string }> {
+    try {
+      console.log('API Call: closeSprintAndStartNew', { sprintId, newSprintData });
+      
+      const response = await fetch(`${API_BASE_URL}/sprints/${sprintId}/close-and-start-new`, {
+        method: 'POST',
+        headers: getApiHeaders(),
+        body: JSON.stringify(newSprintData || {}),
+      });
+
+      console.log('Response status:', response.status);
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => null);
+        console.error('Error response:', errorData);
+        
+        if (errorData?.message) {
+          throw new Error(errorData.message);
+        }
+        
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const data = await response.json();
+      console.log('Success response:', data);
+      return data.data;
+    } catch (error) {
+      console.error('Error closing sprint and starting new:', error);
+      throw handleApiError(error);
+    }
+  }
+
   // Status Management
   async getProjectStatuses(projectId: number): Promise<any[]> {
     try {
@@ -423,6 +466,23 @@ class ProjectManagementApi {
       return data.data;
     } catch (error) {
       console.error('Error updating task:', error);
+      throw handleApiError(error);
+    }
+  }
+
+  async reorderStatuses(statuses: { id: number; order: number }[]): Promise<void> {
+    try {
+      const response = await fetch(`${API_BASE_URL}/statuses/reorder`, {
+        method: 'POST',
+        headers: getApiHeaders(),
+        body: JSON.stringify({ statuses }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+    } catch (error) {
+      console.error('Error reordering statuses:', error);
       throw handleApiError(error);
     }
   }

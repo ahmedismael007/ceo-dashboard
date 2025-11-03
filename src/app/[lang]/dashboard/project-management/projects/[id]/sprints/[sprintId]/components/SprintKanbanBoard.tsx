@@ -1158,6 +1158,18 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
     message: '',
   });
 
+  // Close Sprint Dialog State
+  const [closeSprintDialog, setCloseSprintDialog] = useState({
+    open: false,
+    endDate: '',
+  });
+
+  // Reorder Statuses Dialog State
+  const [reorderDialog, setReorderDialog] = useState({
+    open: false,
+    statuses: [] as any[],
+  });
+
   // Handle comment count updates
   const handleCommentAdded = (taskId: number, newCount: number) => {
     console.log(`Updating comment count for task ${taskId}: ${newCount}`);
@@ -1297,10 +1309,128 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
     }
   };
 
+  // Handle close sprint and start new
+  const handleCloseSprintAndStartNew = async () => {
+    try {
+      // Prepare data - only send end_date if provided
+      const newSprintData: any = {};
+      
+      if (closeSprintDialog.endDate && closeSprintDialog.endDate.trim() !== '') {
+        newSprintData.end_date = closeSprintDialog.endDate;
+      }
+
+      console.log('Closing sprint with data:', newSprintData);
+
+      const result = await projectManagementApi.closeSprintAndStartNew(sprintId, newSprintData);
+      
+      console.log('Sprint closed successfully:', result);
+      
+      const newSprintName = typeof result.new_sprint.name === 'string' 
+        ? result.new_sprint.name 
+        : (lang === 'ar' ? result.new_sprint.name?.ar : result.new_sprint.name?.en);
+
+      const movedTasksCount = result.moved_tasks_count || 0;
+      
+      let message = '';
+      if (result.message && result.message.includes('already closed')) {
+        // Sprint was already closed
+        const tasksMessage = lang === 'ar' 
+          ? `تم نسخ ${movedTasksCount} مهمة إلى السباق الجديد`
+          : `${movedTasksCount} tasks copied to new sprint`;
+        
+        message = lang === 'ar' 
+          ? `السباق كان مقفولاً بالفعل. تم إنشاء سباق جديد (${newSprintName}). ${tasksMessage}`
+          : `Sprint was already closed. New sprint created (${newSprintName}). ${tasksMessage}`;
+      } else {
+        // Normal close and create
+        const tasksMessage = lang === 'ar' 
+          ? `تم نسخ ${movedTasksCount} مهمة إلى السباق الجديد`
+          : `${movedTasksCount} tasks copied to new sprint`;
+        
+        message = lang === 'ar' 
+          ? `تم إغلاق السباق الحالي وبدء سباق جديد (${newSprintName}). ${tasksMessage}` 
+          : `Current sprint closed and new sprint started (${newSprintName}). ${tasksMessage}`;
+      }
+
+      showNotification(
+        'success',
+        lang === 'ar' ? 'تم بنجاح' : 'Success',
+        message
+      );
+
+      setCloseSprintDialog({ open: false, endDate: '' });
+      
+      // Small delay before redirect to ensure notification is visible
+      setTimeout(() => {
+        router.push(`/${lang}/dashboard/project-management/projects/${projectId}/sprints/${result.new_sprint.id}`);
+      }, 1000);
+      
+    } catch (error: any) {
+      console.error('Error closing sprint:', error);
+      
+      // Extract error message if available
+      let errorMessage = lang === 'ar' ? 'فشل إغلاق السباق' : 'Failed to close sprint';
+      
+      if (error?.message) {
+        errorMessage += `: ${error.message}`;
+      }
+      
+      showNotification(
+        'error',
+        lang === 'ar' ? 'خطأ' : 'Error',
+        errorMessage
+      );
+    }
+  };
+
   const onDragEnd = async (result: any) => {
+    // Prevent drag & drop if sprint is closed
+    if (sprint?.is_closed) {
+      showNotification(
+        'error',
+        lang === 'ar' ? 'سباق مغلق' : 'Sprint Closed',
+        lang === 'ar' ? 'لا يمكن تحريك المهام في سباق مغلق' : 'Cannot move tasks in a closed sprint'
+      );
+      return;
+    }
+
     if (!result.destination) return;
 
-    const { source, destination, draggableId } = result;
+    const { source, destination, draggableId, type } = result;
+
+    // Handle column reordering
+    if (type === 'column') {
+      const newColumns = Array.from(columns);
+      const [reorderedColumn] = newColumns.splice(source.index, 1);
+      newColumns.splice(destination.index, 0, reorderedColumn);
+
+      // Update order for all columns
+      const updatedColumns = newColumns.map((col, index) => ({
+        ...col,
+        order: index + 1,
+      }));
+
+      setColumns(updatedColumns);
+
+      // Send reorder request to backend
+      try {
+        await projectManagementApi.reorderStatuses(
+          updatedColumns.map((col, index) => ({
+            id: col.id,
+            order: index + 1,
+          }))
+        );
+        showNotification('success', lang === 'ar' ? 'تم إعادة الترتيب' : 'Reordered', lang === 'ar' ? 'تم إعادة ترتيب الحالات بنجاح' : 'Statuses reordered successfully');
+      } catch (error) {
+        console.error('Error reordering columns:', error);
+        showNotification('error', lang === 'ar' ? 'خطأ' : 'Error', lang === 'ar' ? 'فشل إعادة ترتيب الحالات' : 'Failed to reorder statuses');
+        // Revert on error
+        setColumns(columns);
+      }
+      return;
+    }
+
+    // Handle task movement between columns
     const taskId = parseInt(draggableId);
     const newStatusId = parseInt(destination.droppableId);
 
@@ -1624,6 +1754,39 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
         </div>
 
         <Box display="flex" alignItems="center" gap={2}>
+          {/* Close Sprint Button - Only show if sprint is not closed */}
+          {sprint && !sprint.is_closed && (
+            <Button
+              variant="outlined"
+              color="warning"
+              onClick={() => setCloseSprintDialog({ open: true, endDate: '' })}
+              sx={{ borderColor: '#f57c00', color: '#f57c00' }}
+            >
+              {lang === 'ar' ? 'إغلاق السباق وبدء جديد' : 'Close Sprint & Start New'}
+            </Button>
+          )}
+          
+          {/* Sprint Closed Badge */}
+          {sprint && sprint.is_closed && (
+            <Chip 
+              label={lang === 'ar' ? 'سباق مغلق' : 'Sprint Closed'} 
+              color="error" 
+              size="medium"
+            />
+          )}
+          
+          <Button
+            variant="outlined"
+            startIcon={<DragIndicator />}
+            onClick={() => setReorderDialog({ 
+              open: true, 
+              statuses: columns.map(col => ({ ...col }))
+            })}
+            sx={{ mr: 2 }}
+            disabled={sprint?.is_closed}
+          >
+            {lang === 'ar' ? 'ترتيب الحالات' : 'Reorder Statuses'}
+          </Button>
           <Button
             variant="contained"
             startIcon={<Add />}
@@ -1636,11 +1799,30 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
               } 
             })}
             sx={{ bgcolor: '#1976d2' }}
+            disabled={sprint?.is_closed}
           >
             {lang === 'ar' ? 'إضافة حالة' : 'Add Status'}
           </Button>
         </Box>
       </div>
+
+      {/* Sprint Closed Warning Banner */}
+      {sprint && sprint.is_closed && (
+        <Alert 
+          severity="warning" 
+          icon={<Error />}
+          sx={{ 
+            mx: 6, 
+            mt: 2,
+            borderRadius: 2,
+            fontWeight: 'bold'
+          }}
+        >
+          {lang === 'ar' 
+            ? '⚠️ هذا السباق مغلق - لا يمكن تحريك أو تعديل المهام. جميع المهام للعرض فقط.'
+            : '⚠️ This sprint is closed - Tasks cannot be moved or edited. All tasks are read-only.'}
+        </Alert>
+      )}
 
       {/* Kanban Board Container */}
       <div className="flex-1 flex flex-col overflow-hidden px-6 pb-20">
@@ -1699,20 +1881,38 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
               }
             }}
           >
-            <div 
-              className="flex gap-6 p-6" 
-              style={{ 
-                minWidth: `${Math.max(columns.length * 320, 1400)}px`,
-                width: 'max-content',
-                height: 'calc(100vh - 40px)',
-                paddingBottom: '120px'
-              }}
-            >
-              {columns.map((column) => (
-                <div key={column.id} className="bg-gray-50 rounded-lg p-4 min-w-[300px] flex flex-col" style={{ height: 'calc(100vh - 160px)' }}>
+            <Droppable droppableId="all-columns" direction="horizontal" type="column">
+              {(provided) => (
+                <div 
+                  {...provided.droppableProps}
+                  ref={provided.innerRef}
+                  className="flex gap-6 p-6" 
+                  style={{ 
+                    minWidth: `${Math.max(columns.length * 320, 1400)}px`,
+                    width: 'max-content',
+                    height: 'calc(100vh - 40px)',
+                    paddingBottom: '120px'
+                  }}
+                >
+                  {columns.map((column, index) => (
+                    <Draggable key={column.id} draggableId={`column-${column.id}`} index={index}>
+                      {(provided, snapshot) => (
+                <div 
+                  ref={provided.innerRef}
+                  {...provided.draggableProps}
+                  className="bg-gray-50 rounded-lg p-4 min-w-[300px] flex flex-col" 
+                  style={{ 
+                    height: 'calc(100vh - 160px)',
+                    ...provided.draggableProps.style,
+                    opacity: snapshot.isDragging ? 0.8 : 1,
+                  }}
+                >
                   {/* Column Header */}
                   <div className="flex items-center justify-between mb-4">
                     <div className="flex items-center gap-2">
+                      <div {...provided.dragHandleProps} style={{ cursor: 'grab' }}>
+                        <DragIndicator fontSize="small" className="text-gray-400" />
+                      </div>
                       <div 
                         className="w-3 h-3 rounded-full"
                         style={{ backgroundColor: column.color }}
@@ -1742,6 +1942,7 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
                       <IconButton
                         size="small"
                         onClick={() => handleAddTask(column.id)}
+                        disabled={sprint?.is_closed}
                       >
                         <Add fontSize="small" />
                       </IconButton>
@@ -1751,6 +1952,7 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
                           setStatusMenuAnchor(e.currentTarget);
                           setSelectedStatusId(column.id);
                         }}
+                        disabled={sprint?.is_closed}
                       >
                         <MoreVert fontSize="small" />
                       </IconButton>
@@ -1767,12 +1969,22 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
                         style={{ minHeight: '400px' }}
                       >
                         {column.tasks.map((task, index) => (
-                          <Draggable key={task.id} draggableId={task.id.toString()} index={index}>
-                            {(provided) => (
+                          <Draggable 
+                            key={task.id} 
+                            draggableId={task.id.toString()} 
+                            index={index}
+                            isDragDisabled={sprint?.is_closed || sprint?.status === 'inactive'}
+                          >
+                            {(provided, snapshot) => (
                               <div
                                 ref={provided.innerRef}
                                 {...provided.draggableProps}
                                 {...provided.dragHandleProps}
+                                style={{
+                                  ...provided.draggableProps.style,
+                                  opacity: sprint?.is_closed ? 0.7 : 1,
+                                  cursor: sprint?.is_closed ? 'not-allowed' : 'grab',
+                                }}
                               >
                                 <TaskCard
                                   task={task}
@@ -1790,8 +2002,13 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
                     )}
                   </Droppable>
                 </div>
-              ))}
-            </div>
+                      )}
+                    </Draggable>
+                  ))}
+                  {provided.placeholder}
+                </div>
+              )}
+            </Droppable>
           </Box>
         </DragDropContext>
       </div>
@@ -2096,6 +2313,53 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
         </DialogActions>
       </Dialog>
 
+      {/* Close Sprint Dialog */}
+      <Dialog 
+        open={closeSprintDialog.open} 
+        onClose={() => setCloseSprintDialog({ open: false, endDate: '' })}
+        maxWidth="sm" 
+        fullWidth
+      >
+        <DialogTitle>
+          {lang === 'ar' ? 'إغلاق السباق وبدء جديد' : 'Close Sprint & Start New'}
+        </DialogTitle>
+        <DialogContent>
+          <Typography variant="body1" gutterBottom sx={{ mb: 2 }}>
+            {lang === 'ar' 
+              ? 'سيتم إغلاق السباق الحالي وبدء سباق جديد. يمكنك تحديد تاريخ انتهاء للسباق الجديد (اختياري).'
+              : 'The current sprint will be closed and a new sprint will be started. You can specify an end date for the new sprint (optional).'
+            }
+          </Typography>
+          <TextField
+            label={lang === 'ar' ? 'تاريخ انتهاء السباق الجديد (اختياري)' : 'New Sprint End Date (Optional)'}
+            type="datetime-local"
+            value={closeSprintDialog.endDate}
+            onChange={(e) => setCloseSprintDialog({ ...closeSprintDialog, endDate: e.target.value })}
+            fullWidth
+            margin="dense"
+            InputLabelProps={{ shrink: true }}
+          />
+          <Alert severity="warning" sx={{ mt: 2 }}>
+            {lang === 'ar' 
+              ? 'تحذير: لن تتمكن من تعديل المهام في السباق المغلق.'
+              : 'Warning: You will not be able to edit tasks in the closed sprint.'
+            }
+          </Alert>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setCloseSprintDialog({ open: false, endDate: '' })}>
+            {lang === 'ar' ? 'إلغاء' : 'Cancel'}
+          </Button>
+          <Button 
+            onClick={handleCloseSprintAndStartNew} 
+            variant="contained" 
+            color="warning"
+          >
+            {lang === 'ar' ? 'إغلاق وبدء جديد' : 'Close & Start New'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
       {/* Notification Dialog */}
       <Dialog 
         open={notificationDialog.open} 
@@ -2147,6 +2411,117 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
             }}
           >
             {lang === 'ar' ? 'موافق' : 'OK'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Reorder Statuses Dialog */}
+      <Dialog 
+        open={reorderDialog.open} 
+        onClose={() => setReorderDialog({ open: false, statuses: [] })}
+        maxWidth="sm"
+        fullWidth
+      >
+        <DialogTitle>
+          {lang === 'ar' ? 'ترتيب الحالات' : 'Reorder Statuses'}
+        </DialogTitle>
+        <DialogContent>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+            {lang === 'ar' 
+              ? `أدخل رقم الترتيب لكل حالة (من 1 إلى ${reorderDialog.statuses.length})` 
+              : `Enter the order number for each status (1 to ${reorderDialog.statuses.length})`
+            }
+          </Typography>
+          {reorderDialog.statuses.map((status, index) => (
+            <Box key={status.id} sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 2 }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flex: 1 }}>
+                <div 
+                  style={{ 
+                    width: 12, 
+                    height: 12, 
+                    borderRadius: '50%', 
+                    backgroundColor: status.color 
+                  }} 
+                />
+                <Typography variant="body1">
+                  {typeof status.name === 'object' 
+                    ? (status.name as any)[lang] || (status.name as any).en 
+                    : status.name
+                  }
+                </Typography>
+              </Box>
+              <TextField
+                type="number"
+                label={lang === 'ar' ? 'الترتيب' : 'Order'}
+                value={status.order || index + 1}
+                onChange={(e) => {
+                  const newStatuses = [...reorderDialog.statuses];
+                  const newValue = parseInt(e.target.value) || 1;
+                  // Limit to max number of columns
+                  const limitedValue = Math.min(Math.max(newValue, 1), reorderDialog.statuses.length);
+                  newStatuses[index].order = limitedValue;
+                  setReorderDialog({ ...reorderDialog, statuses: newStatuses });
+                }}
+                sx={{ width: 100 }}
+                inputProps={{ 
+                  min: 1, 
+                  max: reorderDialog.statuses.length 
+                }}
+              />
+            </Box>
+          ))}
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setReorderDialog({ open: false, statuses: [] })}>
+            {lang === 'ar' ? 'إلغاء' : 'Cancel'}
+          </Button>
+          <Button 
+            onClick={async () => {
+              try {
+                // Check for duplicate order numbers
+                const orderNumbers = reorderDialog.statuses.map(s => s.order);
+                const hasDuplicates = orderNumbers.some((order, index) => 
+                  orderNumbers.indexOf(order) !== index
+                );
+
+                if (hasDuplicates) {
+                  showNotification(
+                    'error', 
+                    lang === 'ar' ? 'خطأ في الترتيب' : 'Order Error', 
+                    lang === 'ar' ? 'يوجد أرقام مكررة، يرجى مراجعة الترتيب' : 'Duplicate order numbers found, please review the order'
+                  );
+                  return;
+                }
+
+                // Sort by order
+                const sortedStatuses = [...reorderDialog.statuses].sort((a, b) => a.order - b.order);
+                
+                // Update order values to be sequential
+                const statusesWithOrder = sortedStatuses.map((status, index) => ({
+                  id: status.id,
+                  order: index + 1,
+                }));
+
+                // Send to backend
+                await projectManagementApi.reorderStatuses(statusesWithOrder);
+
+                // Update local state
+                const newColumns = sortedStatuses.map((status, index) => ({
+                  ...status,
+                  order: index + 1,
+                }));
+                setColumns(newColumns);
+
+                setReorderDialog({ open: false, statuses: [] });
+                showNotification('success', lang === 'ar' ? 'تم الترتيب' : 'Reordered', lang === 'ar' ? 'تم ترتيب الحالات بنجاح' : 'Statuses reordered successfully');
+              } catch (error) {
+                console.error('Error reordering statuses:', error);
+                showNotification('error', lang === 'ar' ? 'خطأ' : 'Error', lang === 'ar' ? 'فشل ترتيب الحالات' : 'Failed to reorder statuses');
+              }
+            }}
+            variant="contained"
+          >
+            {lang === 'ar' ? 'حفظ' : 'Save'}
           </Button>
         </DialogActions>
       </Dialog>

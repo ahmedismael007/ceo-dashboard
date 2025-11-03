@@ -21,6 +21,7 @@ export interface Project {
     en: string;
   };
   owner_id: number;
+  department_id?: number | null;
   key: string;
   description: {
     ar: string;
@@ -36,6 +37,13 @@ export interface Project {
   updated_at: string;
   sprints?: Sprint[];
   users?: User[];
+  department?: {
+    id: number;
+    name: {
+      ar: string;
+      en: string;
+    };
+  };
 }
 
 export interface Sprint {
