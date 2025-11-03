@@ -21,10 +21,6 @@ import SnackbarAlert from "@/components/Snackbar";
 import { useIndex, show } from "@/lib/api/apiService";
 import { getCatSchema, addCatSchema } from "./AddCatSchema";
 
-/**
- * Helper to normalize common API response shapes
- * Accepts either { data: {...} } or { data: { data: {...} } }
- */
 function extract<T = any>(res: any): T | null {
   if (!res) return null;
   if (res.data !== undefined && res.data.data !== undefined)
@@ -71,7 +67,6 @@ export default function CatForms({
   );
   const fileInputRef = React.useRef<HTMLInputElement>(null);
 
-
   // react-hook-form
   const {
     handleSubmit,
@@ -92,7 +87,6 @@ export default function CatForms({
   // fill form on goal or defaultValues change
   React.useEffect(() => {
     if (goal) {
-      console.log("Filling form from goal:", goal);
       reset({
         title: {
           en: goal?.title?.en ?? "",
@@ -105,13 +99,12 @@ export default function CatForms({
         buffet_id: goal?.buffet_id ?? 0,
         icon: null,
       });
-      setImagePreview(goal?.media_url ?? null);
+      setImagePreview(goal?.icon_url || goal?.media_url || null);
       setSelectedImage(null);
       return;
     }
 
     if (defaultValues) {
-      console.log("Filling form from defaultValues:", defaultValues);
       reset(defaultValues as any);
       setImagePreview((defaultValues as any)?.media_url ?? null);
     }
@@ -124,10 +117,8 @@ export default function CatForms({
       const id = idFromParams;
       if (!id) return;
       try {
-        console.log("Fetching category for id", id);
         const res = await show("buffet-categories", id);
         const data = extract(res);
-        console.log("Fetched category:", data);
         if (data) {
           reset({
             title: { en: data.title?.en ?? "", ar: data.title?.ar ?? "" },
@@ -136,12 +127,11 @@ export default function CatForms({
               ar: data.description?.ar ?? "",
             },
             buffet_id: data.buffet_id ?? 0,
-            icon: null,
+            icon: data.icon ?? null,
           });
-          setImagePreview(data.media_url ?? null);
+          setImagePreview(data?.icon_url || data?.media_url || null);
         }
       } catch (e) {
-        console.error("Failed to fetch category by id:", e);
         setSnackbar({ message: "فشل تحميل بيانات التصنيف", severity: "error" });
       }
     };
@@ -158,7 +148,6 @@ export default function CatForms({
 
   const onSubmit = async (data: addCatSchema) => {
     try {
-      console.log("Submitting form data (raw):", data);
       const formData = new FormData();
       formData.append("title[en]", data.title.en ?? "");
       formData.append("title[ar]", data.title.ar ?? "");
@@ -180,11 +169,9 @@ export default function CatForms({
         const targetId = goal?.id ?? idFromParams;
         formData.append("_method", "PUT");
         const url = `${process.env.NEXT_PUBLIC_API_URL}/buffet-categories/${targetId}`;
-        console.log("Sending update to", url);
         const response = await axios.post(url, formData, {
           headers: { "Content-Type": "multipart/form-data" },
         });
-        console.log("Update response:", response);
         const saved = extract(response);
         // reset to saved values (if backend returns them)
         if (saved) {
@@ -220,7 +207,7 @@ export default function CatForms({
               ar: saved.description?.ar ?? "",
             },
             buffet_id: saved.buffet_id ?? 0,
-            icon: null,
+            icon: saved.icon ?? null,
           });
           setImagePreview(saved.media_url ?? null);
         }
@@ -278,7 +265,6 @@ export default function CatForms({
               label={dict.buffet.buffet_item_en}
               helperText={errors.title?.en?.message as string | undefined}
               fullWidth
-
             />
           )}
         />
@@ -307,8 +293,6 @@ export default function CatForms({
         <Controller
           control={control}
           name="description.en"
-
-
           render={({ field }) => (
             <TextField
               {...field}
@@ -317,7 +301,6 @@ export default function CatForms({
               fullWidth
               multiline
               rows={2}
-
             />
           )}
         />

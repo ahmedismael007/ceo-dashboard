@@ -1,6 +1,6 @@
 "use client";
 import Table from "@/components/Table";
-import { Column } from "@/types/table";
+import { Column } from "@/types/spreadsheet";
 import { getDictionary } from "@/lib/utils/clientDictionaries";
 import { useParams } from "next/navigation";
 import { SupportedLocales } from "@/types/globals";

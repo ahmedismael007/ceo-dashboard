@@ -77,8 +77,15 @@
     "amount_paid_dc": "المبلغ بالعملة الأساسية",
     "branch": "الفرع",
     "adjustment_amount": "مبلغ التسوية",
-    "adjustment_account": "حساب التسوية"
-  },
+    "adjustment_account": "حساب التسوية",
+    "customer_id": "العميل",
+    "quote_number": "رقم عرض السعر",
+    "due_date": "تاريخ الاستحقاق",
+    "purchase_order": "أمر الشراء",
+    "warehouse_id": "المستودع",
+    "tax_amount_type": "نوع الضريبة",
+    "line_items": "البنود"
+    },
 
   "validation": {
     "email": "البريد الإلكتروني غير صالح.",
@@ -270,7 +277,9 @@
     "buffet_name_": "اسم البوفيه",
     "buffet_order_add": "اضافة طلب",
     "buffet_order_edit": "تعديل طلب",
-    "buffet_order_note": "ملاحظات"
+    "buffet_order_note": "ملاحظات",
+    "order_number": "رقم الطلب",
+    "total": "الحساب الكلي"
   },
   "branch": {
     "branch_info": "بيانات الفرع",
@@ -281,6 +290,5 @@
     "address": "العنوان",
     "postal_code": "الكود البريدي",
     "branch_status": "حالة الفرع"
-
   }
 }

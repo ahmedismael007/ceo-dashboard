@@ -1,7 +1,7 @@
 "use client";
+import React from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-
 import {
   Box,
   TextField,
@@ -10,7 +10,6 @@ import {
   InputLabel,
   Select,
   MenuItem,
-  Typography,
 } from "@mui/material";
 import SaveAsIcon from "@mui/icons-material/SaveAs";
 import CloudUploadIcon from "@mui/icons-material/CloudUpload";
@@ -19,43 +18,36 @@ import { useParams } from "next/navigation";
 import SnackbarAlert from "@/components/Snackbar";
 import { show, useIndex } from "@/lib/api/apiService";
 import { addProduct, GetProductSchema } from "./ProductSchema";
-import React from "react";
 
-interface FormProps<T> {
-  dict: any;
-  lang: string;
-  defaultValues?: T;
-  goal?: any;
-}
-
-export default function CatForms({
+export default function ProductForm({
   dict,
   lang,
   defaultValues,
   goal,
-}: FormProps<addProduct>) {
+}: {
+  dict: any;
+  lang: string;
+  defaultValues?: addProduct;
+  goal?: any;
+}) {
   const params = useParams();
   const buffetId = params?.id as string | undefined;
+  const { data: buffetCats } = useIndex<{ data: any[] }>("buffet-categories");
 
   const [snackbar, setSnackbar] = React.useState<{
     message: string;
-    severity: "success" | "error" | "warning" | "info";
+    severity: "success" | "error";
   } | null>(null);
 
-  const { data: buffetCatData } = useIndex("buffet-categories");
-
-  const [selectedImage, setSelectedImage] = React.useState<File | null>(null);
   const [imagePreview, setImagePreview] = React.useState<string | null>(
-    goal?.media_url || null
+    goal?.image_url || goal?.media_url || null
   );
   const fileInputRef = React.useRef<HTMLInputElement>(null);
-  const [loading, setLoading] = React.useState(false);
 
-  // --- IMPORTANT: provide initial shape that matches your schema
   const {
     handleSubmit,
-    reset,
     control,
+    reset,
     setValue,
     formState: { errors, isSubmitting },
   } = useForm<addProduct>({
@@ -65,122 +57,84 @@ export default function CatForms({
       description: { en: "", ar: "" },
       buffet_category_id: 0,
       price: "0",
-      from: "0",
-      to: "0",
-      is_active: false,
+      from: "",
+      to: "",
+      is_active: "1",
       type: "employee",
       image: null,
+      image_url: null,
+      media_url: null,
+      ...defaultValues,
     },
   });
 
-  React.useEffect(() => {
-    if (goal) {
-      reset({
-        name: {
-          en: goal?.title?.en ?? "",
-          ar: goal?.title?.ar ?? "",
-        },
-        description: {
-          en: goal?.description?.en ?? "",
-          ar: goal?.description?.ar ?? "",
-        },
-        buffet_category_id: goal?.buffet_id ?? 0,
-        price: goal?.price ?? "0",
-        from: goal?.from ?? "0",
-        to: goal?.to ?? "0",
-        is_active: goal?.is_active ?? false,
-        type: goal?.type ?? "employee",
-        image: null,
-      });
+  /** 🕒 format backend time (2025-10-21T12:40:00.000000Z → 12:40) */
+  const formatTime = (time?: string) => (time ? time.slice(11, 16) : "");
 
-      setImagePreview(goal?.media_url ?? null);
-      setSelectedImage(null);
-    } else if (defaultValues) {
-      reset(defaultValues as any);
-      setImagePreview((defaultValues as any)?.media_url ?? null);
-    }
-    const fetchBuffet = async () => {
-      if (!buffetId) return;
-      setLoading(true);
+  /** 🧭 Fetch existing product if editing */
+  React.useEffect(() => {
+    if (goal || !buffetId) return;
+    (async () => {
       try {
         const { data } = await show<addProduct>("buffet-items", buffetId);
         reset({
           ...data,
-          buffet_category_id: data.buffet_category_id,
+          from: formatTime(data.from),
+          to: formatTime(data.to),
+          is_active: data.is_active ? "1" : "0",
+          image: null,
         });
-      } catch (err) {
-        console.error(err);
+        setImagePreview(data.image_url || data.media_url || null);
+      } catch {
         setSnackbar({
-          message: "فشل تحميل بيانات البوفيه 😢",
+          message: "فشل تحميل بيانات المنتج",
           severity: "error",
         });
-      } finally {
-        setLoading(false);
       }
-    };
-    fetchBuffet();
-  }, [goal, defaultValues, reset, buffetId]);
+    })();
+  }, [goal, buffetId, reset]);
 
+  /** 🖼️ Remove image */
   const handleRemoveImage = (onChange?: (v: any) => void) => {
-    setSelectedImage(null);
     setImagePreview(null);
-    if (fileInputRef.current) fileInputRef.current.value = "";
-
-    if (onChange) onChange(null);
-    else setValue("image" as any, null);
+    fileInputRef.current && (fileInputRef.current.value = "");
+    onChange?.(null);
   };
 
+  /** 💾 Submit form */
   const onSubmit = async (data: addProduct) => {
     try {
       const formData = new FormData();
-      formData.append(
-        "buffet_category_id",
-        String(data.buffet_category_id ?? "")
-      );
+      formData.append("buffet_category_id", String(data.buffet_category_id));
       formData.append("name[en]", data.name.en);
       formData.append("name[ar]", data.name.ar);
       formData.append("description[en]", data.description.en);
       formData.append("description[ar]", data.description.ar);
-      formData.append("price", String(data.price ?? 0));
-      formData.append("from", String(data.from ?? 0));
-      formData.append("to", String(data.to ?? 0));
+      formData.append("price", String(data.price));
+      formData.append("from", data.from);
+      formData.append("to", data.to);
       formData.append("is_active", data.is_active ? "1" : "0");
       formData.append("type", data.type);
-
-      if (data.image) {
-        formData.append("image", data.image as File);
-      }
-
-      console.log("FormData entries:");
-      for (const pair of formData.entries()) {
-        console.log(pair[0], pair[1]);
-      }
+      if (data.image instanceof File) formData.append("image", data.image);
 
       const base = `${process.env.NEXT_PUBLIC_API_URL}/buffet-items`;
       const url = goal?.id ? `${base}/${goal.id}` : base;
+      if (goal?.id) formData.append("_method", "PUT"); // Laravel style update
 
-      const axiosConfig = {
-        method: "post" as const,
-        url,
-        data: formData,
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
-      };
+      const res = await axios.post(url, formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
 
-      const response = await axios(axiosConfig);
+      const saved = res.data?.data;
+      setImagePreview(saved?.image_url || saved?.media_url || imagePreview);
       setSnackbar({
-        message: response.data?.message || "تم الحفظ بنجاح ✅",
+        message: res.data?.message || "تم الحفظ بنجاح ✅",
         severity: "success",
       });
     } catch (err) {
       const error = err as AxiosError<any>;
-      console.error("Submit error:", error.response?.data ?? error);
       setSnackbar({
-        message:
-          error.response?.data?.message ||
-          error.response?.data?.errors?.[0] ||
-          "حدث خطأ أثناء الحفظ 😢",
+        message: error.response?.data?.message || "حدث خطأ أثناء الحفظ 😢",
         severity: "error",
       });
     }
@@ -190,208 +144,137 @@ export default function CatForms({
     <Box
       component="form"
       onSubmit={handleSubmit(onSubmit)}
-      noValidate
       className="grid grid-cols-1 md:grid-cols-2 gap-7"
+      noValidate
     >
-      {/* Arabic name */}
-      <FormControl error={!!errors.name?.[lang]}>
-        <Controller
-          control={control}
-          name={`name.${lang}` as any}
-          defaultValue=""
-          render={({ field }) => (
-            <TextField
-              {...field}
-              label={dict.buffet.buffet_item}
-              helperText={errors.name?.[lang]?.message as string | undefined}
-              fullWidth
-            />
-          )}
-        />
-      </FormControl>
+      {/* 🏷️ Names */}
+      {["ar", "en"].map((key) => (
+        <FormControl key={key} error={!!errors.name?.[key]}>
+          <Controller
+            control={control}
+            name={`name.${key}` as any}
+            render={({ field }) => (
+              <TextField
+                {...field}
+                label={
+                  key === "ar"
+                    ? dict.buffet.buffet_item
+                    : dict.buffet.buffet_item_en
+                }
+                helperText={errors.name?.[key]?.message}
+                fullWidth
+              />
+            )}
+          />
+        </FormControl>
+      ))}
 
-      {/* English Title */}
-      <FormControl error={!!errors.name?.en}>
-        <Controller
-          control={control}
-          name="name.en" // English field
-          render={({ field }) => (
-            <TextField
-              {...field}
-              label={dict.buffet.buffet_item_en}
-              helperText={errors.name?.en?.message as string | undefined}
-              fullWidth
-            />
-          )}
-        />
-      </FormControl>
+      {/* 📝 Descriptions */}
+      {["ar", "en"].map((key) => (
+        <FormControl key={key} error={!!errors.description?.[key]}>
+          <Controller
+            control={control}
+            name={`description.${key}` as any}
+            render={({ field }) => (
+              <TextField
+                {...field}
+                label={
+                  key === "ar"
+                    ? dict.buffet.buffet_category_des_ar
+                    : dict.buffet.buffet_category_des_en
+                }
+                helperText={errors.description?.[key]?.message}
+                fullWidth
+                multiline
+              />
+            )}
+          />
+        </FormControl>
+      ))}
 
-      {/* Arabic Description */}
-      <FormControl error={!!errors.description?.[lang]}>
-        <Controller
-          control={control}
-          name={`description.${lang}` as any}
-          render={({ field }) => (
-            <TextField
-              {...field}
-              label={dict.buffet.buffet_category_des_ar}
-              helperText={
-                errors.description?.[lang]?.message as string | undefined
-              }
-              fullWidth
-            />
-          )}
-        />
-      </FormControl>
-
-      {/* English Description */}
-      <FormControl error={!!errors.description?.en}>
-        <Controller
-          control={control}
-          name="description.en"
-          render={({ field }) => (
-            <TextField
-              {...field}
-              label={dict.buffet.buffet_category_des_en}
-              helperText={errors.description?.en?.message as string | undefined}
-              fullWidth
-            />
-          )}
-        />
-      </FormControl>
-
-      {/* Buffet category select */}
+      {/* 🧭 Category */}
       <FormControl fullWidth error={!!errors.buffet_category_id}>
-        <InputLabel id="buffet_category_id">
-          {dict.buffet.buffet_breanch}
-        </InputLabel>
+        <InputLabel>{dict.buffet.buffet_breanch}</InputLabel>
         <Controller
           control={control}
           name="buffet_category_id"
           render={({ field }) => (
-            <Select
-              {...field}
-              labelId="buffet_category_id"
-              label={dict.buffet.buffet_breanch}
-              value={field.value ?? ""}
-              onChange={(e) => field.onChange(e.target.value)}
-            >
-              {Array.isArray(buffetCatData?.data) &&
-                buffetCatData.data.map((cat: any) => (
+            <Select {...field} label={dict.buffet.buffet_breanch}>
+              {Array.isArray(buffetCats?.data) &&
+                buffetCats.data.map((cat: any) => (
                   <MenuItem key={cat.id} value={cat.id}>
-                    {cat?.title?.[lang] ?? cat?.title?.en ?? "—"}
+                    {cat.title?.[lang] ?? cat.title?.en ?? "—"}
                   </MenuItem>
                 ))}
             </Select>
           )}
         />
       </FormControl>
-      <FormControl fullWidth error={!!errors.price}>
-        <Controller
-          control={control}
-          name="price"
-          render={({ field }) => (
-            <TextField
-              {...field}
-              label={dict.buffet.buffet_item_price}
-              type="number"
-              fullWidth
-              variant="outlined"
-              margin="normal"
-              helperText={errors.price?.message as string | undefined}
-            />
-          )}
-        />
-      </FormControl>
 
-      {/* From Time */}
-      <FormControl fullWidth error={!!errors.from}>
+      {/* 💰 Price */}
+      <Controller
+        control={control}
+        name="price"
+        render={({ field }) => (
+          <TextField
+            {...field}
+            label={dict.buffet.buffet_item_price}
+            type="number"
+            helperText={errors.price?.message}
+            fullWidth
+          />
+        )}
+      />
+
+      {/* ⏰ From / To */}
+      {["from", "to"].map((key) => (
         <Controller
+          key={key}
           control={control}
-          name="from"
+          name={key as "from" | "to"}
           render={({ field }) => (
             <TextField
               {...field}
-              value={field.value ?? ""}
-              label={dict.buffet.buffet_item_from}
               type="time"
-              fullWidth
-              variant="outlined"
-              margin="normal"
+              label={
+                key === "from"
+                  ? dict.buffet.buffet_item_from
+                  : dict.buffet.buffet_item_to
+              }
+              helperText={errors[key]?.message}
               InputLabelProps={{ shrink: true }}
-              helperText={errors.from?.message as string | undefined}
+              fullWidth
             />
           )}
         />
-      </FormControl>
+      ))}
 
-      {/* To Time */}
-      <FormControl fullWidth error={!!errors.to}>
-        <Controller
-          control={control}
-          name="to"
-          render={({ field }) => (
-            <TextField
-              {...field}
-              label={dict.buffet.buffet_item_to}
-              type="time"
-              value={field.value ?? ""}
-              fullWidth
-              variant="outlined"
-              margin="normal"
-              InputLabelProps={{ shrink: true }}
-              helperText={errors.to?.message as string | undefined}
-            />
-          )}
-        />
-      </FormControl>
+      {/* 🔘 Active */}
+      <Controller
+        control={control}
+        name="is_active"
+        render={({ field }) => (
+          <Select {...field} label={dict.buffet.buffet_status_product}>
+            <MenuItem value={"0"}>{dict.buffet.buffet_active}</MenuItem>
+            <MenuItem value={"1"}>{dict.buffet.buffet_inActive}</MenuItem>
+          </Select>
+        )}
+      />
 
-      {/* Is Active */}
-      <FormControl fullWidth margin="normal" error={!!errors.is_active}>
-        <InputLabel id="is_active-label">
-          {dict.buffet.buffet_status_product}
-        </InputLabel>
-        <Controller
-          control={control}
-          name="is_active"
-          render={({ field }) => (
-            <Select
-              {...field}
-              labelId="is_active-label"
-              value={field.value ?? ""}
-              label={dict.buffet.buffet_status_product}
-            >
-              <MenuItem value="1">{dict.buffet.buffet_active}</MenuItem>
-              <MenuItem value="0">{dict.buffet.buffet_inActive}</MenuItem>
-            </Select>
-          )}
-        />
-      </FormControl>
+      {/* 👥 Type */}
+      <Controller
+        control={control}
+        name="type"
+        render={({ field }) => (
+          <Select {...field} label={dict.buffet.buffet_pervilage}>
+            <MenuItem value="employee">{dict.buffet.buffet_type_user}</MenuItem>
+            <MenuItem value="vip">VIP</MenuItem>
+          </Select>
+        )}
+      />
 
-      {/* Type */}
-      <FormControl fullWidth margin="normal" error={!!errors.type}>
-        <InputLabel id="type-label">{dict.buffet.buffet_pervilage}</InputLabel>
-        <Controller
-          control={control}
-          name="type"
-          render={({ field }) => (
-            <Select
-              {...field}
-              labelId="type-label"
-              label="Type"
-              value={field.value ?? ""}
-            >
-              <MenuItem value="employee">
-                {dict.buffet.buffet_type_user}
-              </MenuItem>
-              <MenuItem value="vip">VIP</MenuItem>
-            </Select>
-          )}
-        />
-      </FormControl>
-
-      {/* Image Upload */}
-      <FormControl fullWidth margin="normal" error={!!errors?.image}>
+      {/* 🖼️ Image */}
+      <FormControl fullWidth>
         <Controller
           control={control}
           name="image"
@@ -409,64 +292,44 @@ export default function CatForms({
                   accept="image/*"
                   ref={fileInputRef}
                   onChange={(e) => {
-                    const file = e.target.files?.[0] ?? null;
-                    setSelectedImage(file);
-
+                    const file = e.target.files?.[0];
                     if (file) {
-                      const previewUrl = URL.createObjectURL(file);
-                      setImagePreview(previewUrl);
-
+                      const preview = URL.createObjectURL(file);
+                      setImagePreview(preview);
                       onChange(file);
-                      setValue("image", file, { shouldValidate: true });
-                    } else {
-                      handleRemoveImage(onChange);
-                    }
+                    } else handleRemoveImage(onChange);
                   }}
                 />
               </Button>
 
               {imagePreview && (
                 <Box mt={2} display="flex" alignItems="center" gap={2}>
-                  <Box
-                    component="img"
+                  <img
                     src={imagePreview}
-                    alt="Icon Preview"
-                    sx={{
-                      width: 80,
-                      height: 80,
-                      borderRadius: 2,
-                      objectFit: "cover",
-                      border: "1px solid #ddd",
-                    }}
+                    alt="Preview"
+                    className="w-20 h-20 rounded-lg object-cover border"
                   />
                   <Button
                     variant="outlined"
                     color="error"
                     onClick={() => handleRemoveImage(onChange)}
                   >
-                    Remove
+                    {dict.actions?.remove ?? "إزالة"}
                   </Button>
                 </Box>
-              )}
-
-              {errors.image && (
-                <Typography color="error" variant="caption">
-                  {errors.image.message as string}
-                </Typography>
               )}
             </>
           )}
         />
       </FormControl>
 
-      {/* Submit */}
+      {/* 💾 Submit */}
       <Box className="md:col-span-2" display="flex" justifyContent="end">
         <Button
           type="submit"
           variant="contained"
-          color="primary"
-          disabled={isSubmitting}
           startIcon={<SaveAsIcon />}
+          disabled={isSubmitting}
         >
           حفظ البيانات
         </Button>

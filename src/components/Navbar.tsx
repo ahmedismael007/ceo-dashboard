@@ -8,13 +8,7 @@ const Navbar = ({ dict }: { dict: any }) => {
   const isRTL = dict.metadata.dir === "rtl";
 
   return (
-    <nav className="flex justify-between items-center gap-5 py-3 px-4">
-      <div className="flex justify-between items-center gap-5">
-        <div className={`flex items-center gap-3`}>
-          <Avatar alt="أحمد إسماعيل" src="/images/avatar/1.jpg" />
-          <p>شركة شريدة</p></div>
-
-      </div>
+    <nav className="flex justify-between items-center gap-5 py-3">
       <div className="relative rounded-3xl overflow-hidden ring-1 ring-gray-300 ">
         <input
           type="text"
