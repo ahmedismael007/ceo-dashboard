@@ -22,8 +22,14 @@ import { z } from "zod";
 //
 // ✅ Zod schema
 //
+interface BuffetOrderResponse {
+  message?: string;
+}
+
+// ...
 const orderSchema = z.object({
-  notes: z.string(),
+  notes: z.string().optional(),
+  user_id: z.coerce.number().optional(),
 });
 
 type BuffetOrderFormValues = z.infer<typeof orderSchema>;
@@ -57,6 +63,7 @@ export default function BuffetOrderForm({
     resolver: zodResolver(orderSchema),
     defaultValues: {
       notes: "",
+      user_id: undefined,
     },
   });
 
@@ -68,18 +75,20 @@ export default function BuffetOrderForm({
       if (!id) return;
       try {
         setLoading(true);
-        const { data: buffetData } = await show("buffet-items", id as string);
+        const { data: buffetData } = (await show(
+          "buffet-items",
+          id as string
+        )) as any;
         setBuffet(buffetData);
 
         if (buffetData.buffet_category_id) {
           const { data: categoryData } = await show(
             "buffet-categories",
-            buffetData.buffet_category_id
+            buffetData?.buffet_category_id
           );
           setCategory(categoryData);
         }
       } catch (err) {
-        console.error("Failed to load buffet:", err);
         setSnackbar({
           message: "فشل تحميل بيانات البوفيه 😢",
           severity: "error",
@@ -103,10 +112,14 @@ export default function BuffetOrderForm({
       buffet_item_total: buffet.price,
       total: buffet.price,
       notes: formData.notes,
+      user_id: formData.user_id ?? null,
     };
 
     try {
-      const res = await store("buffet-orders", payload);
+      const res = (await store(
+        "buffet-orders",
+        payload
+      )) as BuffetOrderResponse;
       setSnackbar({
         message: res?.message || "تم إنشاء الطلب بنجاح ✅",
         severity: "success",
@@ -155,7 +168,7 @@ export default function BuffetOrderForm({
       {/* Header */}
       <div className="flex flex-col md:flex-row gap-8 items-center">
         <Image
-          src={buffet.image_url || "/images/buffet/food-delivery.webp"}
+          src={buffet.image_url || "/images/buffet/restaurant.png"}
           width={250}
           height={250}
           alt={buffet.name[lang] || "default"}
@@ -200,7 +213,7 @@ export default function BuffetOrderForm({
               className={`px-4 py-1 rounded-md text-sm font-semibold ${
                 buffet.type?.toLowerCase() === "vip"
                   ? "bg-black text-yellow-400 border border-yellow-500"
-                  : "bg-gray-200 text-gray-800"
+                  : "text-empty bg-gray-200"
               }`}
             >
               {buffet.type?.toUpperCase() || "—"}
