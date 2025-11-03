@@ -1,18 +1,35 @@
 "use client";
 
-import { show } from "@/lib/api/apiService";
-import { CircularProgress, Typography } from "@mui/material";
+import { destroy, show, useIndex } from "@/lib/api/apiService";
+import {
+  Button,
+  Card,
+  CardContent,
+  CircularProgress,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  IconButton,
+  Link,
+  Menu,
+  MenuItem,
+  Typography,
+} from "@mui/material";
 import Image from "next/image";
 import { useRouter, useParams } from "next/navigation";
 import React, { useEffect, useState } from "react";
+import RemoveRedEyeIcon from "@mui/icons-material/RemoveRedEye";
+import MoreVertIcon from "@mui/icons-material/MoreVert";
 
 const BuffetDetails = ({ dict, lang }: { dict: any; lang: string }) => {
-  const router = useRouter();
   const { id } = useParams();
   const [buffet, setBuffet] = useState<any>(null);
   const [branch, setBranch] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const { data: categories, mutate } = useIndex("buffet-categories", {
+    buffet_id: buffet?.id,
+  } as any);
 
   useEffect(() => {
     const fetchBuffetAndBranch = async () => {
@@ -20,45 +37,34 @@ const BuffetDetails = ({ dict, lang }: { dict: any; lang: string }) => {
         setLoading(true);
         setError(null);
 
-        console.log("🔍 Fetching buffet with ID:", id);
-
         // Fetch buffet data
-        const buffetResponse = await show("buffet", id as string);
+        const buffetResponse: any = await show("buffet", id as string);
 
         // Use res if data is undefined, otherwise use data
         const buffetData = buffetResponse.data || buffetResponse.res;
 
-        setBuffet(buffetData);
+        const cat = buffetResponse.data || buffetResponse.res;
 
+        setBuffet(buffetData);
         // Check if buffet has branch_id
         if (buffetData?.branch_id) {
-          console.log("🏢 Fetching branch with ID:", buffetData.branch_id);
-
           try {
             const branchResponse = await show(
               "branches",
               buffetData.branch_id.toString()
             );
-            console.log("🏢 Branch response:", branchResponse);
 
             const branchData = branchResponse.data || branchResponse.res;
-            console.log("📍 Branch data received:", branchData);
 
             if (branchData) {
               setBranch(branchData);
             } else {
-              console.warn("⚠️ Both branch data and res are undefined");
               setBranch(null);
             }
-          } catch (branchErr: any) {
-            console.error("❌ Failed to load branch:", branchErr);
-            setError("Failed to load branch information");
-          }
+          } catch (branchErr: any) {}
         } else {
-          console.log("ℹ️ No branch_id found in buffet data");
         }
       } catch (err: any) {
-        console.error("❌ Failed to load buffet:", err);
         setError("Failed to load buffet details");
       } finally {
         setLoading(false);
@@ -67,6 +73,67 @@ const BuffetDetails = ({ dict, lang }: { dict: any; lang: string }) => {
 
     if (id) fetchBuffetAndBranch();
   }, [id]);
+  const router = useRouter();
+  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const [selectedBuffet, setSelectedBuffet] = useState<number | null>(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const open = Boolean(anchorEl);
+
+  const [snackbar, setSnackbar] = useState<{
+    message: string;
+    severity: "success" | "error" | "info" | "warning";
+  } | null>(null);
+
+  const handleOpenMenu = (
+    event: React.MouseEvent<HTMLButtonElement>,
+    buffetId: number
+  ) => {
+    setAnchorEl(event.currentTarget);
+    setSelectedBuffet(buffetId);
+  };
+  const handleCloseMenu = () => {
+    setAnchorEl(null);
+    // DO NOT clear selectedBuffet here so dialog has the id
+  };
+
+  const handleDeleteClick = (id: any) => {
+    // keep selectedBuffet intact, close the menu UI and open dialog
+    handleCloseMenu();
+    setConfirmOpen(true);
+  };
+  const handleCancelDelete = () => {
+    setConfirmOpen(false);
+    setSelectedBuffet(null);
+  };
+  const handleEdit = (id: any) => {
+    if (!selectedBuffet) return;
+    handleCloseMenu();
+    router.push(`/${lang}/dashboard/buffet/categories/edit/${selectedBuffet}`);
+  };
+  const handleConfirmDelete = async () => {
+    if (!selectedBuffet) {
+      setConfirmOpen(false);
+      return;
+    }
+
+    try {
+      console.log("Deleting buffet with id:", selectedBuffet);
+      await destroy("buffet-categories", [selectedBuffet]);
+
+      if (typeof mutate === "function") await mutate();
+
+      setSnackbar({ message: "تم حذف البوفيه بنجاح ✅", severity: "success" });
+    } catch (err: any) {
+      console.error("Delete error:", err);
+      setSnackbar({
+        message: err?.response?.data?.message || "حدث خطأ أثناء الحذف ❌",
+        severity: "error",
+      });
+    } finally {
+      setConfirmOpen(false);
+      setSelectedBuffet(null);
+    }
+  };
 
   if (loading)
     return (
@@ -94,7 +161,7 @@ const BuffetDetails = ({ dict, lang }: { dict: any; lang: string }) => {
     <div className="flex flex-col justify-between gap-3 mt-8 rounded-3xl border border-gray-200 p-6">
       <div className="flex flex-col md:flex-row gap-8 items-center">
         <Image
-          src={buffet.image_url || "/images/buffet/food-delivery.webp"}
+          src={buffet.image_url || "/images/buffet/banquet.png"}
           width={250}
           height={250}
           alt={buffet.name?.[lang] || "buffet"}
@@ -104,8 +171,8 @@ const BuffetDetails = ({ dict, lang }: { dict: any; lang: string }) => {
         {/* Buffet Details */}
         <div className="flex flex-col space-y-4 flex-1">
           {/* Buffet name */}
-          <h1 className="font-bold text-2xl">
-            {dict.buffet.buffet || "Buffet"}: {buffet.name?.[lang]}
+          <h1 className="font-bold text-2xl text-primary">
+            {dict.buffet.buffet} : {buffet.name[lang]}
           </h1>
 
           {/* Branch information */}
@@ -176,6 +243,159 @@ const BuffetDetails = ({ dict, lang }: { dict: any; lang: string }) => {
             </div>
           )}
         </div>
+      </div>
+      {/* Buffet Categories */}
+      <div className="">
+        <div className="flex items-center justify-center mt-4">
+          <h1 className="font-bold text-2xl text-primary">
+            {dict.buffet.category || "Buffet Categories"}
+          </h1>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
+          {Array.isArray(categories?.data) && categories.data.length > 0 ? (
+            categories.data
+              .filter((cat: any) => cat.buffet_id === buffet?.id)
+              .map((cat: any) => (
+                <Card
+                  key={cat.id}
+                  elevation={2}
+                  sx={{
+                    borderRadius: 3,
+                    "&:hover": { boxShadow: 6 },
+                    transition: "all 0.2s ease",
+                    cursor: "pointer",
+                    width: "100%",
+                    height: "100%",
+                  }}
+                >
+                  {/* Header Actions */}
+                  <div className="flex items-center justify-end mt-2 mx-2">
+                    <IconButton
+                      onClick={(e) => handleOpenMenu(e, cat.id)}
+                      sx={{
+                        backgroundColor: "gray.300",
+                        width: 28,
+                        height: 28,
+                        "&:hover": { backgroundColor: "gray.400" },
+                      }}
+                      aria-controls={open ? "category-menu" : undefined}
+                      aria-haspopup="true"
+                      aria-expanded={open ? "true" : undefined}
+                    >
+                      <MoreVertIcon className="text-primary" />
+                    </IconButton>
+
+                    <Menu
+                      id="category-menu"
+                      anchorEl={anchorEl}
+                      open={open}
+                      onClose={handleCloseMenu}
+                      anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+                      transformOrigin={{ vertical: "top", horizontal: "right" }}
+                      PaperProps={{
+                        sx: {
+                          borderRadius: 2,
+                          boxShadow: "0px 2px 6px rgba(0, 0, 0, 0.1)",
+                          mt: 1,
+                          minWidth: 150,
+                          "& .MuiMenuItem-root": {
+                            fontSize: 14,
+                            borderRadius: 1,
+                            "&:hover": { backgroundColor: "rgba(0,0,0,0.05)" },
+                          },
+                        },
+                      }}
+                    >
+                      <MenuItem
+                        onClick={() => handleDeleteClick(cat.id)}
+                        sx={{ color: "red" }}
+                      >
+                        {dict.buffet.Delete_}
+                      </MenuItem>
+                      <MenuItem onClick={() => handleEdit(cat.id)}>
+                        {dict.buffet.Edit}
+                      </MenuItem>
+                    </Menu>
+                  </div>
+
+                  {/* Card Content */}
+                  <CardContent>
+                    <div className="flex flex-col space-y-2 justify-center items-center">
+                      <Image
+                        src="/images/buffet/banquet.png"
+                        alt={cat.title?.[lang] || "Category"}
+                        width={60}
+                        height={60}
+                      />
+                      <h1 className="text-lg font-semibold text-center">
+                        {cat.title?.[lang] || "بدون عنوان"}
+                      </h1>
+                    </div>
+                  </CardContent>
+
+                  <CardContent>
+                    <div className="flex justify-center mb-2">
+                      <Link
+                        href={`/${lang}/dashboard/buffet/categories/${cat.id}`}
+                      >
+                        <RemoveRedEyeIcon
+                          sx={{
+                            color: "black",
+                            backgroundColor: "#E5E7EB",
+                            borderRadius: "50%",
+                            padding: "6px",
+                            fontSize: 28,
+                            "&:hover": {
+                              backgroundColor: "#E5E9EE",
+                              color: "black",
+                              transform: "scale(1.1)",
+                              transition: "0.2s ease",
+                            },
+                          }}
+                        />
+                      </Link>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))
+          ) : (
+            <div className="mt-6 flex items-center justify-center col-span-5 flex-col">
+              <Image
+                src="/images/empty.svg"
+                width={350}
+                height={350}
+                alt="category"
+                className="text-primary"
+              />
+              <p className="text-primary text-3xl font-bold">
+                {dict.buffet.no_buffet}
+              </p>
+            </div>
+          )}
+        </div>
+        <Dialog
+          open={confirmOpen}
+          onClose={handleCancelDelete}
+          PaperProps={{ sx: { borderRadius: 3, p: 1, minWidth: 360 } }}
+        >
+          <h1 className=" text-bold text-2xl mt-2 text-start">
+            {dict.buffet.ensure_delete}
+          </h1>
+
+          <DialogContent>
+            <Typography>{dict.buffet.buffet_delete}</Typography>
+          </DialogContent>
+          <DialogActions sx={{ justifyContent: "flex-end", p: 2 }}>
+            <Button onClick={handleCancelDelete}>{dict.buffet.cancel}</Button>
+            <Button
+              variant="contained"
+              color="error"
+              onClick={handleConfirmDelete}
+            >
+              {dict.buffet.Delete_}
+            </Button>
+          </DialogActions>
+        </Dialog>
       </div>
     </div>
   );

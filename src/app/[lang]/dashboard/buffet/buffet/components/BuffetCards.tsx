@@ -1,9 +1,8 @@
 "use client";
 
 import CardsLoading from "@/components/CardsLoading";
-import { destroy, show, useIndex } from "@/lib/api/apiService";
+import { destroy, useIndex } from "@/lib/api/apiService";
 
-import { Search } from "@mui/icons-material";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 import {
   Card,
@@ -11,27 +10,35 @@ import {
   Dialog,
   DialogActions,
   DialogContent,
-  DialogTitle,
   IconButton,
-  InputAdornment,
   Menu,
   MenuItem,
-  TextField,
   Typography,
   Button,
-  Snackbar,
-  Alert,
+  Pagination,
 } from "@mui/material";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 import RemoveRedEyeIcon from "@mui/icons-material/RemoveRedEye";
 import Link from "next/link";
+interface BuffetCardsProps {
+  data: any;
+  pagination: string;
+}
 const BuffetCards = ({ dict, lang }: { dict: any; lang: string }) => {
-  const [perpage, setPage] = useState(1);
-  const { data: buffets, isLoading, mutate } = useIndex("buffet", { perpage });
+  const [currentPage, setCurrentPage] = useState(1);
+  const {
+    res: buffets,
+    isLoading,
+    mutate,
+  } = useIndex("buffet", {
+    page: currentPage,
+    per_page: 10,
+  });
 
-  const { data: Branches } = useIndex("branches");
+  const buffetList = buffets?.data?.data || [];
+  const pagination = buffets?.data?.pagination;
 
   const router = useRouter();
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
@@ -83,7 +90,6 @@ const BuffetCards = ({ dict, lang }: { dict: any; lang: string }) => {
   // Confirmed deletion
   const handleConfirmDelete = async () => {
     if (!selectedBuffet) {
-      console.warn("No selectedBuffet when confirming delete");
       setConfirmOpen(false);
       return;
     }
@@ -111,34 +117,11 @@ const BuffetCards = ({ dict, lang }: { dict: any; lang: string }) => {
 
   return (
     <div className="mx-auto container mt-10">
-      {/* search */}
-      <TextField
-        id="search"
-        placeholder="Search"
-        variant="outlined"
-        size="small"
-        InputProps={{
-          startAdornment: (
-            <InputAdornment position="start">
-              <Search style={{ color: "#6B7280" }} />
-            </InputAdornment>
-          ),
-        }}
-        sx={{
-          "& .MuiOutlinedInput-root": {
-            borderRadius: 3,
-            bgcolor: "background.paper",
-          },
-          "& input": { pl: 0.5 },
-          width: 300,
-          m: 3,
-        }}
-      />
-
       {/* list */}
-      <div className="grid grid-cols-4 sm:grid-cols-5 gap-5">
-        {Array.isArray(buffets?.data) && buffets.data.length > 0 ? (
-          buffets.data.map((buffet: any) => (
+      <div className="grid grid-cols-1 sm:grid-cols-4 gap-5 md:grid-cols-5">
+        {/* {Array.isArray(buffets?.data) && buffets.data.length > 0 ? ( */}
+        {buffetList.length > 0 ? (
+          buffetList.map((buffet: any) => (
             <Card
               key={buffet.id}
               elevation={2}
@@ -164,7 +147,7 @@ const BuffetCards = ({ dict, lang }: { dict: any; lang: string }) => {
                   aria-haspopup="true"
                   aria-expanded={open ? "true" : undefined}
                 >
-                  <MoreVertIcon sx={{ color: "black" }} />
+                  <MoreVertIcon className="text-primary" />
                 </IconButton>
 
                 <Menu
@@ -205,33 +188,17 @@ const BuffetCards = ({ dict, lang }: { dict: any; lang: string }) => {
               <CardContent>
                 <div className="flex flex-col space-y-2 justify-center items-center">
                   <Image
-                    src="/images/buffet/food-delivery.webp"
+                    src="/images/buffet/banquet.png"
                     alt=""
                     width={50}
                     height={50}
                   />
                   <h1 className="text-start">{buffet.name[lang]}</h1>
-
                 </div>
               </CardContent>
 
               <CardContent>
                 <div className="flex gap-3 justify-between items-center mb-2">
-                  {/* {Branches?.data &&
-                    (() => {
-                      const branch = Branches.data.find(
-                        (br: any) => br.id === buffet.branch_id
-                      );
-                      return (
-                        <div>
-                          {branch
-                            ? branch.name[lang]
-                            : dict.buffet.there_is_no_brunch}
-                        </div>
-                      );
-                    })()} */}
-
-
                   <div>
                     <Link
                       href={`/${lang}/dashboard/buffet/buffet/${buffet.id}`}
@@ -258,8 +225,21 @@ const BuffetCards = ({ dict, lang }: { dict: any; lang: string }) => {
             </Card>
           ))
         ) : (
-          <Typography color="text.secondary" className="mt-4">
-            لا توجد بوفيهات حالياً
+          <Typography
+            color="text.secondary"
+            className="mt-6 flex items-center justify-center col-span-5 flex-col"
+          >
+            <Image
+              src="/images/empty.svg"
+              width={350}
+              height={350}
+              alt="category"
+              className="text-primary"
+            />
+            <h1 className="text-primary text-3xl font-bold">
+              {" "}
+              {dict.buffet.no_buffet}
+            </h1>
           </Typography>
         )}
       </div>
@@ -288,6 +268,14 @@ const BuffetCards = ({ dict, lang }: { dict: any; lang: string }) => {
           </Button>
         </DialogActions>
       </Dialog>
+      <div className="flex items-center justify-center">
+        <Pagination
+          count={pagination?.last_page}
+          page={currentPage}
+          onChange={(_, page) => setCurrentPage(page)}
+          color="primary"
+        />
+      </div>
 
       {/* snackbar */}
     </div>

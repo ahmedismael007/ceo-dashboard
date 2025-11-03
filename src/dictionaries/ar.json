@@ -236,8 +236,9 @@
     "add_buffet_category": "إضافة فئة بوفيه",
     "edit_buffet_category": "تعديل فئة البوفيه",
     "delete_buffet_category": "حذف فئة البوفيه",
-    "no_buffet_category": "لا توجد فئات بوفيه",
+    "no_buffet_category": "لا يوجد اقسام بوفيه",
     "Category_name": "اسم الفئة",
+    "category": "أقسام",
     "buffet_employee": "الموظف",
     "buffet_active": "متاح",
     "buffet_inActive": "غير متاح",
@@ -259,7 +260,7 @@
     "cancel": "الغاء",
     "there_is_no_brunch": "لا يوجد فرع",
     "buffet_product": "منتجات البوفيه",
-
+    "buffet_no_items": "لا توجد منتجات بوفيه",
     "show_categories": "اظهار الفئة البوفية",
     "buffet_item_add": "اضافة منتج",
     "buffet_item_edit": "تعديل المنتج",
@@ -279,7 +280,11 @@
     "buffet_order_edit": "تعديل طلب",
     "buffet_order_note": "ملاحظات",
     "order_number": "رقم الطلب",
-    "total": "الحساب الكلي"
+    "total": "الحساب الكلي",
+    "buffet_orders": "طلبات البوفيه",
+    "no_branch_info": "لا توجد بيانات فرع متاحة",
+    "buffet_no_info": "معلومات البوفيه غير متاحة حالياً",
+    "no_results": "لا يوجد فى البحث"
   },
   "branch": {
     "branch_info": "بيانات الفرع",

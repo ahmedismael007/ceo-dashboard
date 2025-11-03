@@ -2,7 +2,6 @@
 
 import CardsLoading from "@/components/CardsLoading";
 import { destroy, show, useIndex } from "@/lib/api/apiService";
-import { Search } from "@mui/icons-material";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 import {
   Card,
@@ -11,22 +10,41 @@ import {
   DialogActions,
   DialogContent,
   IconButton,
-  InputAdornment,
   Menu,
   MenuItem,
-  TextField,
   Typography,
   Button,
+  Pagination,
 } from "@mui/material";
 import Image from "next/image";
-import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import React, { useState } from "react";
 import RemoveRedEyeIcon from "@mui/icons-material/RemoveRedEye";
 import Link from "next/link";
+
+interface buffetItems {
+  data: {
+    data: any[];
+    pagination: {
+      last_page: number;
+    };
+  };
+}
 const Cards = ({ dict, lang }: { dict: any; lang: string }) => {
   const { id } = useParams();
-  const { data: buffetItems, isLoading, mutate } = useIndex("buffet-items");
+  const [currentPage, setCurrentPage] = useState(1);
+  const {
+    res: buffetItem,
+    isLoading,
+    mutate,
+  } = useIndex<buffetItems>("buffet-items", {
+    per_page: 10,
+    page: currentPage,
+  });
   const router = useRouter();
+  const buffetItems = buffetItem?.data?.data || [];
+  const pagination = buffetItem?.data?.pagination;
+
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [selectedItems, setselectedItems] = useState<number | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -74,7 +92,6 @@ const Cards = ({ dict, lang }: { dict: any; lang: string }) => {
   // Confirmed deletion
   const handleConfirmDelete = async () => {
     if (!selectedItems) {
-      console.warn("No selectedCategory when confirming delete");
       setConfirmOpen(false);
       return;
     }
@@ -102,32 +119,11 @@ const Cards = ({ dict, lang }: { dict: any; lang: string }) => {
   return (
     <div className="mx-auto container mt-10">
       {/* search */}
-      <TextField
-        id="search"
-        placeholder="Search"
-        variant="outlined"
-        size="small"
-        InputProps={{
-          startAdornment: (
-            <InputAdornment position="start">
-              <Search style={{ color: "#6B7280" }} />
-            </InputAdornment>
-          ),
-        }}
-        sx={{
-          "& .MuiOutlinedInput-root": {
-            borderRadius: 3,
-            bgcolor: "background.paper",
-          },
-          "& input": { pl: 0.5 },
-          width: 300,
-          m: 3,
-        }}
-      />
 
-      <div className="grid grid-cols-1 sm:grid-cols-5 md:grid-cols-5 gap-5">
-        {Array.isArray(buffetItems?.data) && buffetItems.data.length > 0 ? (
-          buffetItems.data.map((buffetItems: any) => (
+      <div className="grid grid-cols-1 sm:grid-cols-4 md:grid-cols-5 gap-5">
+        {/* {Array.isArray(buffetItems?.data) && buffetItems.data.length > 0 ? ( */}
+        {buffetItems.length > 0 ? (
+          buffetItems.map((buffetItems: any) => (
             <Card
               key={buffetItems.id}
               elevation={2}
@@ -142,18 +138,15 @@ const Cards = ({ dict, lang }: { dict: any; lang: string }) => {
             >
               <div className="flex items-center justify-between mt-2 mx-2">
                 <div className="flex items-center justify-between mt-2 mx-2">
-                  <div
-                    className={`relative px-6 py-1.5 text-sm font-bold tracking-widest overflow-hidden rounded-md
-                    ${
-                      buffetItems.type?.toLowerCase() === "vip"
-                        ? "bg-gradient-to-r from-gray-900 via-black to-gray-800 text-yellow-400 shadow-[0_0_15px_rgba(255,215,0,0.5)] border border-yellow-500"
-                        : "bg-gray-300 text-gray-800 shadow-inner border border-gray-200"
-                    }`}
-                  >
-                    <span className="relative z-10">
-                      {buffetItems.type ? buffetItems.type.toUpperCase() : "—"}
-                    </span>
-                  </div>
+                  {buffetItems.type?.toLowerCase() === "vip" && (
+                    <div
+                      className="relative px-6 py-1.5 text-sm font-bold tracking-widest overflow-hidden rounded-md 
+                              bg-gradient-to-r from-gray-900 via-black to-gray-800 text-yellow-400 
+                              shadow-[0_0_15px_rgba(255,215,0,0.5)] border border-yellow-500"
+                    >
+                      <span>{buffetItems.type.toUpperCase()}</span>
+                    </div>
+                  )}
                 </div>
 
                 <IconButton
@@ -168,7 +161,7 @@ const Cards = ({ dict, lang }: { dict: any; lang: string }) => {
                   aria-haspopup="true"
                   aria-expanded={open ? "true" : undefined}
                 >
-                  <MoreVertIcon sx={{ color: "black" }} />
+                  <MoreVertIcon className="text-primary" />
                 </IconButton>
 
                 <Menu
@@ -204,15 +197,6 @@ const Cards = ({ dict, lang }: { dict: any; lang: string }) => {
                     {dict.buffet.Edit}
                   </MenuItem>
                 </Menu>
-                {/* <div className="flex items-center mb-3 gap-2">
-                  <div
-                    className={`w-3 h-3 rounded-full ${
-                      buffetItems.is_active === true
-                        ? "bg-green-500"
-                        : "bg-red-500"
-                    }`}
-                  ></div>
-                </div> */}
               </div>
 
               <CardContent>
@@ -235,7 +219,7 @@ const Cards = ({ dict, lang }: { dict: any; lang: string }) => {
                     <Image
                       width={100}
                       height={100}
-                      src="/images/buffet/food-delivery.webp"
+                      src="/images/buffet/restaurant.png"
                       alt={"category"}
                       className="w-16 h-16 object-cover rounded-full mb-3"
                     />
@@ -312,8 +296,21 @@ const Cards = ({ dict, lang }: { dict: any; lang: string }) => {
             </Card>
           ))
         ) : (
-          <Typography color="text.secondary" className="mt-4">
-            لا توجد بوفيهات حالياً
+          <Typography
+            color="text.secondary"
+            className="mt-6 flex items-center justify-center col-span-5 flex-col"
+          >
+            <Image
+              src="/images/empty.svg"
+              width={350}
+              height={350}
+              alt="category"
+              className="text-primary"
+            />
+            <h1 className="text-primary text-3xl font-bold">
+              {" "}
+              {dict.buffet.buffet_no_items}
+            </h1>
           </Typography>
         )}
       </div>
@@ -342,6 +339,14 @@ const Cards = ({ dict, lang }: { dict: any; lang: string }) => {
           </Button>
         </DialogActions>
       </Dialog>
+      <div className="flex items-center justify-center">
+        <Pagination
+          count={pagination?.last_page}
+          page={currentPage}
+          onChange={(_, page) => setCurrentPage(page)}
+          color="primary"
+        />
+      </div>
 
       {/* snackbar */}
     </div>
