@@ -25,7 +25,7 @@ const CardDetails = ({ dict, lang }: { dict: any; lang: string }) => {
   const [error, setError] = useState<string | null>(null);
   const { data: items } = useIndex("buffet-items", {
     buffet_category_id: id,
-  });
+  } as any);
   useEffect(() => {
     const fetchCategoryData = async () => {
       try {
@@ -34,7 +34,7 @@ const CardDetails = ({ dict, lang }: { dict: any; lang: string }) => {
 
         // Fetch category data
         const categoryResponse = await show("buffet-categories", id as string);
-        const categoryData = categoryResponse.data || categoryResponse.res;
+        const categoryData: any = categoryResponse.data || categoryResponse.res;
 
         if (!categoryData) {
           throw new Error("Category not found");
@@ -155,11 +155,11 @@ const CardDetails = ({ dict, lang }: { dict: any; lang: string }) => {
             }}
           >
             <Image
-              src={category?.icon_url || "/images/buffet/food-delivery.webp"}
+              src={category?.icon_url || "/images/buffet/menu.png"}
               alt={category?.title?.[lang] || "Category"}
               width={160}
               height={160}
-              className={`rounded-full border-4 border-gray-200 shadow-lg ${
+              className={` rounded-2xl  ${
                 lang === "ar" ? "ml-auto" : "mr-auto"
               }`}
             />
@@ -199,9 +199,43 @@ const CardDetails = ({ dict, lang }: { dict: any; lang: string }) => {
         </Card>
       ) : category.buffet_id ? (
         <Alert severity="info" className="mb-4">
-          معلومات البوفيه غير متاحة حالياً
+          {dict.buffet.no_buffet_info}
         </Alert>
       ) : null}
+
+      <div>
+        {Array.isArray(items?.data) && items.data.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            {items.data
+              .filter((cat: any) => cat.buffet_category_id === category.id)
+              .map((item: any) => (
+                <Card
+                  key={item.id}
+                  sx={{ borderRadius: 4, p: 2, height: "100%" }}
+                >
+                  <CardContent className="flex flex-col items-center">
+                    <Image
+                      src={item.image_url || "/images/buffet/item.png"}
+                      alt={item.name[lang] || "Item"}
+                      width={120}
+                      height={120}
+                      className="rounded-xl mb-4"
+                    />
+                    <Typography
+                      variant="h6"
+                      component="h2"
+                      className="text-center font-bold"
+                    >
+                      {item.name[lang]}
+                    </Typography>
+                  </CardContent>
+                </Card>
+              ))}
+          </div>
+        ) : (
+          <Alert severity="info">{dict.buffet.no_items}</Alert>
+        )}
+      </div>
     </Box>
   );
 };
