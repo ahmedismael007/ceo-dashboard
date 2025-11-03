@@ -171,7 +171,12 @@ export default function AccountForm({
           control={control}
           name="activity"
           render={({ field }) => (
-            <Select {...field} value={field.value ?? ""} displayEmpty>
+            <Select
+              {...field}
+              value={field.value ?? ""}
+              displayEmpty
+              label="نوع التدفق النقدي"
+            >
               <MenuItem value="" disabled>
                 اختر نوع التدفق النقدي
               </MenuItem>
