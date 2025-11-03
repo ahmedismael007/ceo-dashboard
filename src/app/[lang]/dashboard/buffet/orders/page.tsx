@@ -1,6 +1,6 @@
 import { getDictionary } from "@/lib/utils/dictionaries";
 import { SupportedLocales } from "@/types/globals";
-import { Column } from "@/types/table";
+import { Column } from "@/types/spreadsheet";
 import React from "react";
 import { Box } from "@mui/system";
 import Table from "@/components/Table";

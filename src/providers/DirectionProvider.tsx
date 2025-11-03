@@ -68,7 +68,7 @@ export const rtlTheme = createTheme({
     mode: "light",
     primary: {
       main: "#c69960",
-      light: "#f4ecdf",
+      light: "#f0e8db",
       contrastText: "#ffffff",
     },
   },
@@ -77,32 +77,18 @@ export const rtlTheme = createTheme({
       styleOverrides: {
         root: {
           backgroundColor: "transparent",
-          borderRadius: 10,
           fontFamily: "Tajawal",
         },
         input: {
           color: "#000",
-          borderRadius: "10px",
-          "& .MuiOutlinedInput-notchedOutline": {
-            borderRadius: 10,
-          },
+          "& .MuiOutlinedInput-notchedOutline": {},
         },
       },
     },
-    MuiInput: {
-      styleOverrides: {
-        root: {
-          borderRadius: 4,
-        },
-      },
-    },
+
     MuiButton: {
       styleOverrides: {
-        root: {
-          padding: "10px 20px",
-          borderRadius: 10,
-          fontFamily: "Tajawal",
-        },
+        root: {},
       },
     },
     MuiSelect: {
@@ -112,20 +98,7 @@ export const rtlTheme = createTheme({
         },
       },
     },
-    MuiDialog: {
-      styleOverrides: {
-        paper: {
-          borderRadius: "5%",
-        },
-      },
-    },
-    MuiMenu: {
-      styleOverrides: {
-        root: {
-          borderRadius: 10,
-        },
-      },
-    },
+
     MuiTypography: {
       styleOverrides: {
         root: {
