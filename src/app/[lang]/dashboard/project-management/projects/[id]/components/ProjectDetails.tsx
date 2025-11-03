@@ -19,6 +19,7 @@ import {
   PlayArrow,
   CheckCircle,
   Pause,
+  AccessTime,
 } from '@mui/icons-material';
 import { useRouter } from 'next/navigation';
 import { projectManagementApi, Project, Sprint } from '@/services/projectManagementApi';
@@ -38,6 +39,7 @@ const ProjectDetails: React.FC<ProjectDetailsProps> = ({ dict, lang, projectId }
   const [sprints, setSprints] = useState<Sprint[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [backendAvailable, setBackendAvailable] = useState<boolean>(true);
+  const [currentTime, setCurrentTime] = useState<number>(Date.now());
 
   useEffect(() => {
     const fetchProjectData = async () => {
@@ -69,6 +71,15 @@ const ProjectDetails: React.FC<ProjectDetailsProps> = ({ dict, lang, projectId }
 
     fetchProjectData();
   }, [projectId]);
+
+  // Live countdown timer - updates every second
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentTime(Date.now());
+    }, 1000);
+    
+    return () => clearInterval(interval);
+  }, []);
 
   const getSprintStatusColor = (status: string) => {
     switch (status?.toLowerCase()) {
@@ -111,6 +122,59 @@ const ProjectDetails: React.FC<ProjectDetailsProps> = ({ dict, lang, projectId }
       month: 'long',
       day: 'numeric'
     });
+  };
+
+  // Calculate live countdown timer with format: 4days 01:59:48
+  const getTimeRemaining = (endDate: string) => {
+    if (!endDate) return null;
+    
+    const end = new Date(endDate).getTime();
+    const diff = end - currentTime;
+    
+    // Calculate time units
+    const absDiff = Math.abs(diff);
+    const days = Math.floor(absDiff / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((absDiff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    const minutes = Math.floor((absDiff % (1000 * 60 * 60)) / (1000 * 60));
+    const seconds = Math.floor((absDiff % (1000 * 60)) / 1000);
+    
+    // Format time as 01:59:48
+    const timeString = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+    
+    // Determine color based on time remaining
+    let color = '';
+    let bgColor = '';
+    let text = '';
+    
+    if (diff < 0) {
+      // Expired - Red
+      color = 'text-red-700';
+      bgColor = 'bg-red-100';
+      text = lang === 'ar' 
+        ? `متأخر ${days > 0 ? `${days} يوم` : ''} ${timeString}`
+        : `Overdue ${days > 0 ? `${days}days` : ''} ${timeString}`;
+    } else if (diff < 24 * 60 * 60 * 1000) {
+      // Less than 24 hours - Red
+      color = 'text-red-700';
+      bgColor = 'bg-red-100';
+      text = timeString;
+    } else if (diff < 2 * 24 * 60 * 60 * 1000) {
+      // Less than 2 days (24-48 hours) - Orange
+      color = 'text-orange-700';
+      bgColor = 'bg-orange-100';
+      text = lang === 'ar' 
+        ? `${days} يوم ${timeString}`
+        : `${days}day ${timeString}`;
+    } else {
+      // More than 2 days - Green
+      color = 'text-green-700';
+      bgColor = 'bg-green-100';
+      text = lang === 'ar' 
+        ? `${days} يوم ${timeString}`
+        : `${days}days ${timeString}`;
+    }
+    
+    return { text, color, bgColor };
   };
 
   if (loading) {
@@ -198,6 +262,30 @@ const ProjectDetails: React.FC<ProjectDetailsProps> = ({ dict, lang, projectId }
         {project && (
           <Card sx={{ mb: 4, borderRadius: 3 }}>
             <CardContent sx={{ p: 3 }}>
+              {/* Timer at top - aligned based on language */}
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+                {project.end_datetime && getTimeRemaining(project.end_datetime) && (
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 1,
+                      px: 3,
+                      py: 1,
+                      borderRadius: 2,
+                      fontSize: '1rem',
+                      fontWeight: 700,
+                      boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
+                      fontFamily: 'monospace',
+                    }}
+                    className={`${getTimeRemaining(project.end_datetime)?.bgColor} ${getTimeRemaining(project.end_datetime)?.color}`}
+                  >
+                    <AccessTime sx={{ fontSize: 20 }} />
+                    <span>{getTimeRemaining(project.end_datetime)?.text}</span>
+                  </Box>
+                )}
+              </Box>
+
               <Typography variant="h6" fontWeight="bold" gutterBottom>
                 {lang === 'ar' ? 'معلومات المشروع' : 'Project Information'}
               </Typography>
