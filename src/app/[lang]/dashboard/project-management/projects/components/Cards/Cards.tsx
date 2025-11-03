@@ -16,6 +16,7 @@ import {
   DialogActions,
   Button,
   Typography,
+  Box,
 } from "@mui/material";
 import {
   MoreVert,
@@ -23,6 +24,7 @@ import {
   Folder,
   Add,
   AttachFile,
+  AccessTime,
 } from "@mui/icons-material";
 import { Project, User } from "@/types/projectManagement";
 import { projectManagementApi } from "@/services/projectManagementApi";
@@ -46,6 +48,7 @@ const Cards = ({ dict, projects, loading, lang = 'en', onEditProject, onAddProje
   const [selectedProjectForUsers, setSelectedProjectForUsers] = useState<Project | null>(null);
   const [showUsersDropdown, setShowUsersDropdown] = useState<null | HTMLElement>(null);
   const [selectedProjectForShowUsers, setSelectedProjectForShowUsers] = useState<Project | null>(null);
+  const [currentTime, setCurrentTime] = useState<number>(Date.now());
   const [confirmDialog, setConfirmDialog] = useState<{
     open: boolean;
     user: User | null;
@@ -72,6 +75,15 @@ const Cards = ({ dict, projects, loading, lang = 'en', onEditProject, onAddProje
       fetchUsers();
     }
   }, [loading]);
+
+  // Live countdown timer - updates every second
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentTime(Date.now());
+    }, 1000);
+    
+    return () => clearInterval(interval);
+  }, []);
 
   const handleMenuClick = (event: React.MouseEvent<HTMLElement>, project: Project) => {
     event.preventDefault();
@@ -116,6 +128,59 @@ const Cards = ({ dict, projects, loading, lang = 'en', onEditProject, onAddProje
       day: 'numeric',
       year: 'numeric'
     });
+  };
+
+  // Calculate live countdown timer with format: 4days 01:59:48
+  const getTimeRemaining = (endDate: string) => {
+    if (!endDate) return null;
+    
+    const end = new Date(endDate).getTime();
+    const diff = end - currentTime;
+    
+    // Calculate time units
+    const absDiff = Math.abs(diff);
+    const days = Math.floor(absDiff / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((absDiff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    const minutes = Math.floor((absDiff % (1000 * 60 * 60)) / (1000 * 60));
+    const seconds = Math.floor((absDiff % (1000 * 60)) / 1000);
+    
+    // Format time as 01:59:48
+    const timeString = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+    
+    // Determine color based on time remaining
+    let color = '';
+    let bgColor = '';
+    let text = '';
+    
+    if (diff < 0) {
+      // Expired - Red
+      color = 'text-red-700';
+      bgColor = 'bg-red-100';
+      text = lang === 'ar' 
+        ? `متأخر ${days > 0 ? `${days} يوم` : ''} ${timeString}`
+        : `Overdue ${days > 0 ? `${days}days` : ''} ${timeString}`;
+    } else if (diff < 24 * 60 * 60 * 1000) {
+      // Less than 24 hours - Red
+      color = 'text-red-700';
+      bgColor = 'bg-red-100';
+      text = timeString;
+    } else if (diff < 2 * 24 * 60 * 60 * 1000) {
+      // Less than 2 days (24-48 hours) - Orange
+      color = 'text-orange-700';
+      bgColor = 'bg-orange-100';
+      text = lang === 'ar' 
+        ? `${days} يوم ${timeString}`
+        : `${days}day ${timeString}`;
+    } else {
+      // More than 2 days - Green
+      color = 'text-green-700';
+      bgColor = 'bg-green-100';
+      text = lang === 'ar' 
+        ? `${days} يوم ${timeString}`
+        : `${days}days ${timeString}`;
+    }
+    
+    return { text, color, bgColor };
   };
 
   const getProjectUsers = (project: Project, users: User[]) => {
@@ -290,25 +355,52 @@ const Cards = ({ dict, projects, loading, lang = 'en', onEditProject, onAddProje
                 }}
                 className="cursor-pointer relative"
               >
-                {/* Header */}
-                <CardContent className="flex justify-between mt-1">
+                {/* Header - Timer and Menu in same row */}
+                <CardContent className="flex justify-between items-center" sx={{ pb: 0 }}>
+                  {/* Countdown Timer - Left/Right based on language */}
+                  {project.end_datetime && getTimeRemaining(project.end_datetime) ? (
+                    <Box
+                      sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 0.5,
+                        px: 2,
+                        py: 0.75,
+                        borderRadius: 2,
+                        fontSize: '0.875rem',
+                        fontWeight: 700,
+                        boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
+                        fontFamily: 'monospace',
+                      }}
+                      className={`${getTimeRemaining(project.end_datetime)?.bgColor} ${getTimeRemaining(project.end_datetime)?.color}`}
+                    >
+                      <AccessTime sx={{ fontSize: 16 }} />
+                      <span>{getTimeRemaining(project.end_datetime)?.text}</span>
+                    </Box>
+                  ) : (
+                    <div></div>
+                  )}
+
+                  {/* Menu Button */}
+                  <IconButton
+                    size="small"
+                    onClick={(e) => handleMenuClick(e, project)}
+                    sx={{
+                      bgcolor: 'rgba(0,0,0,0.1)', 
+                      '&:hover': { bgcolor: 'rgba(0,0,0,0.2)' },
+                      width: 28,
+                      height: 28
+                    }}
+                  >
+                    <MoreVert fontSize="small" />
+                  </IconButton>
+                </CardContent>
+
+                {/* Title Below Timer and Menu */}
+                <CardContent sx={{ pt: 1 }}>
                   <h1 className="text-lg font-semibold text-gray-900">
                     {lang === 'ar' ? project.name.ar : project.name.en}
                   </h1>
-                  <div className="flex justify-center items-center gap-1">
-                    <IconButton
-                      size="small"
-                      onClick={(e) => handleMenuClick(e, project)}
-                      sx={{
-                        bgcolor: 'rgba(0,0,0,0.1)', 
-                        '&:hover': { bgcolor: 'rgba(0,0,0,0.2)' },
-                        width: 28,
-                        height: 28
-                      }}
-                    >
-                      <MoreVert fontSize="small" />
-                    </IconButton>
-                  </div>
                 </CardContent>
 
                 {/* Status */}
