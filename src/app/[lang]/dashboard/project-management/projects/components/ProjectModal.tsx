@@ -20,6 +20,7 @@ import {
 } from '@mui/material';
 import { Project, User } from '@/types/projectManagement';
 import { projectManagementApi } from '@/services/projectManagementApi';
+import FileUpload from '@/components/FileUpload';
 
 interface ProjectModalProps {
   open: boolean;
@@ -40,8 +41,10 @@ const ProjectModal: React.FC<ProjectModalProps> = ({
 }) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [users, setUsers] = useState<User[]>([]);
+  const [users, setUsers] = useState<any[]>([]);
   const [departments, setDepartments] = useState<any[]>([]);
+  const [files, setFiles] = useState<File[]>([]);
+  const [existingFiles, setExistingFiles] = useState<any[]>([]);
   const [formData, setFormData] = useState({
     name: {
       ar: '',
@@ -104,6 +107,11 @@ const ProjectModal: React.FC<ProjectModalProps> = ({
         status: project.status || 'pending',
         notes: project.notes || ''
       });
+      
+      // Load existing files
+      if ((project as any).files) {
+        setExistingFiles((project as any).files);
+      }
     } else if (!project && open) {
       // Reset form for new project
       setFormData({
@@ -118,6 +126,8 @@ const ProjectModal: React.FC<ProjectModalProps> = ({
         status: 'pending',
         notes: ''
       });
+      setFiles([]);
+      setExistingFiles([]);
     }
   }, [project, open]);
 
@@ -189,9 +199,9 @@ const ProjectModal: React.FC<ProjectModalProps> = ({
 
       let savedProject;
       if (isEditMode && project) {
-        savedProject = await projectManagementApi.updateProject(project.id, projectData);
+        savedProject = await projectManagementApi.updateProject(project.id, projectData, files);
       } else {
-        savedProject = await projectManagementApi.createProject(projectData);
+        savedProject = await projectManagementApi.createProject(projectData, files);
         console.log('Created project:', savedProject); // Debug log
       }
 
@@ -394,6 +404,31 @@ const ProjectModal: React.FC<ProjectModalProps> = ({
             value={formData.notes}
             onChange={(e) => handleInputChange('notes', e.target.value)}
           />
+
+          {/* File Upload Section */}
+          <Box sx={{ mt: 3 }}>
+            <Typography variant="subtitle1" fontWeight="bold" gutterBottom>
+              {lang === 'ar' ? 'المرفقات' : 'Attachments'}
+            </Typography>
+            <FileUpload
+              files={files}
+              onFilesChange={setFiles}
+              existingFiles={existingFiles}
+              onDeleteExisting={async (fileId) => {
+                if (project) {
+                  try {
+                    await projectManagementApi.deleteProjectFile(project.id, fileId);
+                    setExistingFiles(existingFiles.filter(f => f.id !== fileId));
+                  } catch (error) {
+                    console.error('Error deleting file:', error);
+                  }
+                }
+              }}
+              lang={lang}
+              multiple={true}
+              maxSize={10}
+            />
+          </Box>
 
         </Box>
       </DialogContent>
