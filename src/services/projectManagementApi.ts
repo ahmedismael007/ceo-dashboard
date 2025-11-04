@@ -113,14 +113,39 @@ class ProjectManagementApi {
     return response.data;
   }
 
-  async createProject(projectData: any): Promise<Project> {
+  async createProject(projectData: any, files?: File[]): Promise<Project> {
     console.log('Sending project data:', projectData); // Debug log
     
     try {
+      const formData = new FormData();
+      
+      // Add project data
+      Object.keys(projectData).forEach(key => {
+        const value = projectData[key];
+        if (typeof value === 'object' && value !== null) {
+          // Handle nested objects (like name, description)
+          Object.keys(value).forEach(subKey => {
+            formData.append(`${key}[${subKey}]`, value[subKey]);
+          });
+        } else if (value !== null && value !== undefined) {
+          formData.append(key, value);
+        }
+      });
+      
+      // Add files
+      if (files && files.length > 0) {
+        files.forEach(file => {
+          formData.append('files[]', file);
+        });
+      }
+
       const response = await fetch(`${API_BASE_URL}/projects`, {
         method: 'POST',
-        headers: getApiHeaders(),
-        body: JSON.stringify(projectData),
+        headers: {
+          'Accept': 'application/json',
+          // Don't set Content-Type for FormData
+        },
+        body: formData,
       });
 
       if (!response.ok) {
@@ -138,12 +163,36 @@ class ProjectManagementApi {
     }
   }
 
-  async updateProject(projectId: number, projectData: any): Promise<Project> {
+  async updateProject(projectId: number, projectData: any, files?: File[]): Promise<Project> {
     try {
+      const formData = new FormData();
+      formData.append('_method', 'PUT'); // Laravel method spoofing
+      
+      // Add project data
+      Object.keys(projectData).forEach(key => {
+        const value = projectData[key];
+        if (typeof value === 'object' && value !== null) {
+          Object.keys(value).forEach(subKey => {
+            formData.append(`${key}[${subKey}]`, value[subKey]);
+          });
+        } else if (value !== null && value !== undefined) {
+          formData.append(key, value);
+        }
+      });
+      
+      // Add files
+      if (files && files.length > 0) {
+        files.forEach(file => {
+          formData.append('files[]', file);
+        });
+      }
+
       const response = await fetch(`${API_BASE_URL}/projects/${projectId}`, {
-        method: 'PUT',
-        headers: getApiHeaders(),
-        body: JSON.stringify(projectData),
+        method: 'POST', // Use POST with _method=PUT for file uploads
+        headers: {
+          'Accept': 'application/json',
+        },
+        body: formData,
       });
 
       if (!response.ok) {
@@ -170,6 +219,22 @@ class ProjectManagementApi {
       }
     } catch (error) {
       console.error('Error deleting project:', error);
+      throw handleApiError(error);
+    }
+  }
+
+  async deleteProjectFile(projectId: number, mediaId: number): Promise<void> {
+    try {
+      const response = await fetch(`${API_BASE_URL}/projects/${projectId}/files/${mediaId}`, {
+        method: 'DELETE',
+        headers: getApiHeaders(),
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+    } catch (error) {
+      console.error('Error deleting project file:', error);
       throw handleApiError(error);
     }
   }
@@ -430,12 +495,35 @@ class ProjectManagementApi {
   }
 
   // Task Management
-  async createTask(taskData: any): Promise<any> {
+  async createTask(taskData: any, files?: File[]): Promise<any> {
     try {
+      const formData = new FormData();
+      
+      // Add task data
+      Object.keys(taskData).forEach(key => {
+        const value = taskData[key];
+        if (typeof value === 'object' && value !== null) {
+          Object.keys(value).forEach(subKey => {
+            formData.append(`${key}[${subKey}]`, value[subKey]);
+          });
+        } else if (value !== null && value !== undefined) {
+          formData.append(key, value);
+        }
+      });
+      
+      // Add files
+      if (files && files.length > 0) {
+        files.forEach(file => {
+          formData.append('files[]', file);
+        });
+      }
+
       const response = await fetch(`${API_BASE_URL}/tasks`, {
         method: 'POST',
-        headers: getApiHeaders(),
-        body: JSON.stringify(taskData),
+        headers: {
+          'Accept': 'application/json',
+        },
+        body: formData,
       });
 
       if (!response.ok) {
@@ -450,12 +538,36 @@ class ProjectManagementApi {
     }
   }
 
-  async updateTask(taskId: number, taskData: any): Promise<any> {
+  async updateTask(taskId: number, taskData: any, files?: File[]): Promise<any> {
     try {
+      const formData = new FormData();
+      formData.append('_method', 'PUT');
+      
+      // Add task data
+      Object.keys(taskData).forEach(key => {
+        const value = taskData[key];
+        if (typeof value === 'object' && value !== null) {
+          Object.keys(value).forEach(subKey => {
+            formData.append(`${key}[${subKey}]`, value[subKey]);
+          });
+        } else if (value !== null && value !== undefined) {
+          formData.append(key, value);
+        }
+      });
+      
+      // Add files
+      if (files && files.length > 0) {
+        files.forEach(file => {
+          formData.append('files[]', file);
+        });
+      }
+
       const response = await fetch(`${API_BASE_URL}/tasks/${taskId}`, {
-        method: 'PUT',
-        headers: getApiHeaders(),
-        body: JSON.stringify(taskData),
+        method: 'POST',
+        headers: {
+          'Accept': 'application/json',
+        },
+        body: formData,
       });
 
       if (!response.ok) {
@@ -466,6 +578,22 @@ class ProjectManagementApi {
       return data.data;
     } catch (error) {
       console.error('Error updating task:', error);
+      throw handleApiError(error);
+    }
+  }
+
+  async deleteTaskFile(taskId: number, mediaId: number): Promise<void> {
+    try {
+      const response = await fetch(`${API_BASE_URL}/tasks/${taskId}/files/${mediaId}`, {
+        method: 'DELETE',
+        headers: getApiHeaders(),
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+    } catch (error) {
+      console.error('Error deleting task file:', error);
       throw handleApiError(error);
     }
   }

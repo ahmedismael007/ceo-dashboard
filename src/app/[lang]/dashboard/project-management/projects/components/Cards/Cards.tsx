@@ -478,12 +478,12 @@ const Cards = ({ dict, projects, loading, lang = 'en', onEditProject, onAddProje
                     </div>
                     
                     {/* User count and Add button */}
-                    <div className="flex items-center ml-6 gap-4">
+                    <div className="flex items-center ml-6 mr-3 gap-2">
                       <span className="text-sm text-gray-600">
                         {project.users?.length || 0} {lang === 'ar' ? 'مستخدم' : 'users'}
                       </span>
                       <Add
-                        sx={{ height: 24, width: 24, cursor: 'pointer' }}
+                        sx={{ height: 24, width: 24, cursor: 'pointer', ml: 1 }}
                         className="text-white bg-green-500 rounded-full p-1 hover:bg-green-600 transition-colors"
                         onClick={(e) => handleAddUserClick(e, project)}
                       />
@@ -493,7 +493,7 @@ const Cards = ({ dict, projects, loading, lang = 'en', onEditProject, onAddProje
                   <div className="flex gap-2 items-center">
                     <AttachFile className="text-gray-400 hover:text-gray-600 transition-colors" />
                     <div className="text-black">
-                      {project.media?.length || 0}
+                      {(project as any).files?.length || 0}
                     </div>
                   </div>
                 </CardContent>
