@@ -11,8 +11,18 @@ export function GetProductSchema(dict: any, lang: string) {
       [lang]: z.string().min(1, dict?.validation?.required),
     }),
     price: z.string().min(0),
-    from: z.string().regex(/^([01]\d|2[0-3]):([0-5]\d)$/, "Invalid from time"),
-    to: z.string().regex(/^([01]\d|2[0-3]):([0-5]\d)$/, "Invalid to time"),
+    from: z
+      .string()
+      .regex(
+        /^([01]\d|2[0-3]):([0-5]\d)$/,
+        dict?.validation?.Invalid_from_time_start
+      ),
+    to: z
+      .string()
+      .regex(
+        /^([01]\d|2[0-3]):([0-5]\d)$/,
+        dict?.validation?.Invalid_to_time_end
+      ),
     // is_active: z.union([z.boolean(), z.enum(["0", "1"])]),
     is_active: z.enum(["0", "1"]).default("1"),
     type: z.enum(["employee", "vip"]).default("employee"),

@@ -48,7 +48,8 @@ const formatters: {
 
 function flattenTreeWithLevel(nodes: any[], level = 0): any[] {
   let result: any[] = [];
-  nodes.forEach((node) => {
+
+  nodes?.forEach((node) => {
     const { children, ...rest } = node;
     result.push({ ...rest, level });
     if (children && children.length > 0) {
