@@ -163,7 +163,7 @@ export default function BuffetOrderForm({
       component="form"
       onSubmit={handleSubmit(onSubmit)}
       noValidate
-      className="flex flex-col gap-6 mt-8 rounded-3xl border border-gray-200 p-8"
+      className="flex flex-col gap-6 mt-8 sm:space-y-6 lg:space-x-2.5 md  rounded-3xl border border-gray-200 p-8"
     >
       {/* Header */}
       <div className="flex flex-col md:flex-row gap-8 items-center">
@@ -175,14 +175,16 @@ export default function BuffetOrderForm({
           className="rounded-3xl"
         />
 
-        <div className="flex flex-col gap-4">
-          <Typography variant="h5" className="font-bold">
+        <div className="flex flex-col gap-4 md:items-start items-center">
+          <h1 className="font-bold sm:text-1xl lg:text-1xl md:text-2xl ">
             {dict.buffet.buffet_item_name} : {buffet.name[lang]}
-          </Typography>
+          </h1>
 
-          <Typography color="text.secondary">
-            {dict.buffet.buffet_item_desc} : {buffet.description[lang]}
-          </Typography>
+          <div className="flex md:items-center sm:gap-5 lg:gap-1 md:gap-2 md:justify-center">
+            <h1 className="">
+              {dict.buffet.buffet_item_desc} : {buffet.description[lang]}
+            </h1>
+          </div>
 
           <Typography color="text.secondary">
             {dict.buffet.buffet_item_price} : {buffet.price}
@@ -250,13 +252,20 @@ export default function BuffetOrderForm({
         <Button
           type="submit"
           variant="contained"
-          color="primary"
-          disabled={isSubmitting}
-          sx={{ width: "30%", py: 1.5 }}
+          color={buffet.is_active ? "primary" : "success"}
+          disabled={isSubmitting || !buffet.is_active}
+          sx={{
+            width: "25%",
+            py: 1.5,
+            opacity: buffet.is_active ? 1 : 0.6,
+            cursor: buffet.is_active ? "pointer" : "not-allowed",
+          }}
         >
-          {isSubmitting
+          {!buffet.is_active
+            ? dict.buffet.buffet_inActive || "المنتج غير متاح"
+            : isSubmitting
             ? dict.buffet.submitting || "جاري الإرسال..."
-            : dict.buffet.order || "إرسال الطلب"}
+            : dict.buttons.send || "إرسال الطلب"}
         </Button>
       </Box>
 

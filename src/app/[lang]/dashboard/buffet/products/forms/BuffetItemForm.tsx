@@ -122,7 +122,10 @@ export default function ProductForm({
       if (goal?.id) formData.append("_method", "PUT"); // Laravel style update
 
       const res = await axios.post(url, formData, {
-        headers: { "Content-Type": "multipart/form-data" },
+        headers: {
+          "Content-Type": "multipart/form-data",
+          "Accept-Language": `${lang}`,
+        },
       });
 
       const saved = res.data?.data;
@@ -203,7 +206,9 @@ export default function ProductForm({
               {Array.isArray(buffetCats?.data) &&
                 buffetCats.data.map((cat: any) => (
                   <MenuItem key={cat.id} value={cat.id}>
-                    {cat.title?.[lang] ?? cat.title?.en ?? "—"}
+                    <h1 className="text-primary">
+                      {cat.title?.[lang] ?? cat.title?.en ?? "—"}
+                    </h1>
                   </MenuItem>
                 ))}
             </Select>
@@ -314,7 +319,7 @@ export default function ProductForm({
                     color="error"
                     onClick={() => handleRemoveImage(onChange)}
                   >
-                    {dict.actions?.remove ?? "إزالة"}
+                    {dict.buttons?.delete ?? "إزالة"}
                   </Button>
                 </Box>
               )}
@@ -331,7 +336,7 @@ export default function ProductForm({
           startIcon={<SaveAsIcon />}
           disabled={isSubmitting}
         >
-          حفظ البيانات
+          {dict.buttons?.save}
         </Button>
       </Box>
 

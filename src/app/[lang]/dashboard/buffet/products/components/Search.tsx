@@ -122,6 +122,11 @@ const BuffetList = ({ dict, lang }: { dict: any; lang: string }) => {
                   </InputAdornment>
                 ),
               }}
+              sx={{
+                "& .MuiOutlinedInput-root": {
+                  borderRadius: "99px",
+                },
+              }}
             />
 
             {/* Dropdown Menu */}

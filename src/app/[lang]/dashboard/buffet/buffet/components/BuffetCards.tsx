@@ -18,7 +18,7 @@ import {
   Pagination,
 } from "@mui/material";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import React, { useState } from "react";
 import RemoveRedEyeIcon from "@mui/icons-material/RemoveRedEye";
 import Link from "next/link";
@@ -27,18 +27,20 @@ interface BuffetCardsProps {
   pagination: string;
 }
 const BuffetCards = ({ dict, lang }: { dict: any; lang: string }) => {
-  const [currentPage, setCurrentPage] = useState(1);
+  const searchParams = useSearchParams();
+  const initialPage = Number(searchParams.get("page")) || 1;
+  const [currentPage, setCurrentPage] = useState(initialPage);
   const {
     res: buffets,
     isLoading,
     mutate,
   } = useIndex("buffet", {
     page: currentPage,
-    per_page: 10,
+    per_page: 20,
   });
 
-  const buffetList = buffets?.data?.data || [];
-  const pagination = buffets?.data?.pagination;
+  const buffetList = (buffets as any)?.data?.data || [];
+  const pagination = (buffets as any)?.data?.pagination;
 
   const router = useRouter();
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
@@ -126,7 +128,7 @@ const BuffetCards = ({ dict, lang }: { dict: any; lang: string }) => {
               key={buffet.id}
               elevation={2}
               sx={{
-                borderRadius: 3,
+                boxShadow: 1,
                 "&:hover": { boxShadow: 6 },
                 transition: "all 0.2s ease",
                 cursor: "pointer",
@@ -193,7 +195,7 @@ const BuffetCards = ({ dict, lang }: { dict: any; lang: string }) => {
                     width={50}
                     height={50}
                   />
-                  <h1 className="text-start">{buffet.name[lang]}</h1>
+                  <h1 className="text-start text-lg">{buffet.name[lang]}</h1>
                 </div>
               </CardContent>
 
@@ -203,21 +205,9 @@ const BuffetCards = ({ dict, lang }: { dict: any; lang: string }) => {
                     <Link
                       href={`/${lang}/dashboard/buffet/buffet/${buffet.id}`}
                     >
-                      <RemoveRedEyeIcon
-                        sx={{
-                          color: "black",
-                          backgroundColor: "#E5E7EB",
-                          borderRadius: "50%",
-                          padding: "6px",
-                          fontSize: 28,
-                          "&:hover": {
-                            backgroundColor: "#E5E9EE",
-                            color: "black",
-                            transform: "scale(1.1)",
-                            transition: "0.2s ease",
-                          },
-                        }}
-                      />
+                      <IconButton color="primary">
+                        <RemoveRedEyeIcon />
+                      </IconButton>
                     </Link>
                   </div>
                 </div>
@@ -272,8 +262,12 @@ const BuffetCards = ({ dict, lang }: { dict: any; lang: string }) => {
         <Pagination
           count={pagination?.last_page}
           page={currentPage}
-          onChange={(_, page) => setCurrentPage(page)}
+          onChange={(_, page) => {
+            setCurrentPage(page);
+            router.push(`?page=${page}`, { scroll: false });
+          }}
           color="primary"
+          className="my-6"
         />
       </div>
 
