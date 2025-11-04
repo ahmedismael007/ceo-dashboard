@@ -170,7 +170,10 @@ export default function CatForms({
         formData.append("_method", "PUT");
         const url = `${process.env.NEXT_PUBLIC_API_URL}/buffet-categories/${targetId}`;
         const response = await axios.post(url, formData, {
-          headers: { "Content-Type": "multipart/form-data" },
+          headers: {
+            "Content-Type": "multipart/form-data",
+            "Accept-Language": `${lang}`,
+          },
         });
         const saved = extract(response);
         // reset to saved values (if backend returns them)
@@ -195,7 +198,10 @@ export default function CatForms({
         const url = `${process.env.NEXT_PUBLIC_API_URL}/buffet-categories`;
         console.log("Sending create to", url);
         const response = await axios.post(url, formData, {
-          headers: { "Content-Type": "multipart/form-data" },
+          headers: {
+            "Content-Type": "multipart/form-data",
+            "Accept-Language": `${lang}`,
+          },
         });
         console.log("Create response:", response);
         const saved = extract(response);
@@ -322,8 +328,14 @@ export default function CatForms({
             >
               {Array.isArray(buffetList) &&
                 buffetList.map((b: any) => (
-                  <MenuItem key={b.id} value={b.id}>
-                    {b?.name?.[lang] ?? b?.name?.en ?? "—"}
+                  <MenuItem
+                    sx={{ borderRadius: "99px" }}
+                    key={b.id}
+                    value={b.id}
+                  >
+                    <h1 className="">
+                      {b?.name?.[lang] ?? b?.name?.en ?? "—"}
+                    </h1>
                   </MenuItem>
                 ))}
             </Select>
@@ -342,8 +354,9 @@ export default function CatForms({
                 variant="outlined"
                 component="label"
                 startIcon={<CloudUploadIcon />}
+                sx={{ height: "100%" }}
               >
-                {dict.actions?.upload_icon ?? "رفع الصورة"}
+                {dict.buffet?.upload_image}
                 <input
                   hidden
                   type="file"
@@ -382,7 +395,7 @@ export default function CatForms({
                     color="error"
                     onClick={() => handleRemoveImage(onChange)}
                   >
-                    {dict.actions?.remove ?? "إزالة"}
+                    {dict.buttons?.cancel ?? "إزالة"}
                   </Button>
                 </Box>
               )}
@@ -407,7 +420,7 @@ export default function CatForms({
           disabled={isSubmitting}
           startIcon={<SaveAsIcon />}
         >
-          {dict.actions?.save ?? "حفظ البيانات"}
+          {dict.buttons?.save ?? "حفظ البيانات"}
         </Button>
       </Box>
 

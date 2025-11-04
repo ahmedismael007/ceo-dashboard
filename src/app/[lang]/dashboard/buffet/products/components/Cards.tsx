@@ -17,7 +17,7 @@ import {
   Pagination,
 } from "@mui/material";
 import Image from "next/image";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import React, { useState } from "react";
 import RemoveRedEyeIcon from "@mui/icons-material/RemoveRedEye";
 import Link from "next/link";
@@ -32,18 +32,18 @@ interface buffetItems {
 }
 const Cards = ({ dict, lang }: { dict: any; lang: string }) => {
   const { id } = useParams();
-  const [currentPage, setCurrentPage] = useState(1);
+  const searchParams = useSearchParams();
+  const initialPage = Number(searchParams.get("page")) || 1;
+  const [currentPage, setCurrentPage] = useState(initialPage);
   const {
     res: buffetItem,
     isLoading,
     mutate,
   } = useIndex<buffetItems>("buffet-items", {
-    per_page: 10,
+    per_page: 20,
     page: currentPage,
   });
   const router = useRouter();
-  const buffetItems = buffetItem?.data?.data || [];
-  const pagination = buffetItem?.data?.pagination;
 
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [selectedItems, setselectedItems] = useState<number | null>(null);
@@ -54,7 +54,8 @@ const Cards = ({ dict, lang }: { dict: any; lang: string }) => {
   } | null>(null);
 
   const open = Boolean(anchorEl);
-
+  const buffetItems = (buffetItem as any)?.data?.data || [];
+  const pagination = (buffetItem as any)?.data?.pagination;
   // Open menu and set the id we are acting on
   const handleOpenMenu = (
     event: React.MouseEvent<HTMLButtonElement>,
@@ -128,7 +129,7 @@ const Cards = ({ dict, lang }: { dict: any; lang: string }) => {
               key={buffetItems.id}
               elevation={2}
               sx={{
-                borderRadius: 3,
+                boxShadow: 2,
                 "&:hover": { boxShadow: 6 },
                 transition: "all 0.2s ease",
                 cursor: "pointer",
@@ -233,21 +234,9 @@ const Cards = ({ dict, lang }: { dict: any; lang: string }) => {
                     <Link
                       href={`/${lang}/dashboard/buffet/products/${buffetItems.id}`}
                     >
-                      <RemoveRedEyeIcon
-                        sx={{
-                          color: "black",
-                          backgroundColor: "#E5E7EB",
-                          borderRadius: "50%",
-                          padding: "6px",
-                          fontSize: 28,
-                          "&:hover": {
-                            backgroundColor: "#E5E9EE",
-                            color: "black",
-                            transform: "scale(1.1)",
-                            transition: "0.2s ease",
-                          },
-                        }}
-                      />
+                      <IconButton color="primary">
+                        <RemoveRedEyeIcon />
+                      </IconButton>
                     </Link>
                   </div>
                   <div
@@ -278,19 +267,6 @@ const Cards = ({ dict, lang }: { dict: any; lang: string }) => {
                         : "--"}
                     </span>
                   </div>
-                  {/* {buffetsCat?.data &&
-                    (() => {
-                      const category = buffetsCat.data.find(
-                        (cat: any) => cat.id === buffetItems.buffet_category_id
-                      );
-                      return (
-                        <Typography variant="body2" color="text.secondary">
-                          {category
-                            ? category.title[lang]
-                            : dict.buffet.no_category}
-                        </Typography>
-                      );
-                    })()} */}
                 </div>
               </CardContent>
             </Card>
@@ -343,8 +319,12 @@ const Cards = ({ dict, lang }: { dict: any; lang: string }) => {
         <Pagination
           count={pagination?.last_page}
           page={currentPage}
-          onChange={(_, page) => setCurrentPage(page)}
+          onChange={(_, page) => {
+            setCurrentPage(page);
+            router.push(`?page=${page}`, { scroll: false });
+          }}
           color="primary"
+          className="my-6"
         />
       </div>
 

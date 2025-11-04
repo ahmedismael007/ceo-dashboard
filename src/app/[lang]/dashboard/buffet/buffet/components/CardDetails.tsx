@@ -117,7 +117,6 @@ const BuffetDetails = ({ dict, lang }: { dict: any; lang: string }) => {
     }
 
     try {
-      console.log("Deleting buffet with id:", selectedBuffet);
       await destroy("buffet-categories", [selectedBuffet]);
 
       if (typeof mutate === "function") await mutate();
@@ -321,15 +320,24 @@ const BuffetDetails = ({ dict, lang }: { dict: any; lang: string }) => {
                   {/* Card Content */}
                   <CardContent>
                     <div className="flex flex-col space-y-2 justify-center items-center">
-                      <Image
-                        src="/images/buffet/banquet.png"
-                        alt={cat.title?.[lang] || "Category"}
-                        width={60}
-                        height={60}
-                      />
-                      <h1 className="text-lg font-semibold text-center">
-                        {cat.title?.[lang] || "بدون عنوان"}
-                      </h1>
+                      {cat.icon_url ? (
+                        <Image
+                          width={100}
+                          height={100}
+                          src={cat.icon_url}
+                          alt={cat.title?.en || "Category"}
+                          className="w-16 h-16 object-cover rounded-full mb-3 border"
+                        />
+                      ) : (
+                        <Image
+                          width={100}
+                          height={100}
+                          src="/images/buffet/menu.png"
+                          alt={"category"}
+                          className="w-18 h-18 object-cover text-primary  mb-3"
+                        />
+                      )}
+                      <h1 className="text-start">{cat.title[lang]}</h1>
                     </div>
                   </CardContent>
 
@@ -338,21 +346,9 @@ const BuffetDetails = ({ dict, lang }: { dict: any; lang: string }) => {
                       <Link
                         href={`/${lang}/dashboard/buffet/categories/${cat.id}`}
                       >
-                        <RemoveRedEyeIcon
-                          sx={{
-                            color: "black",
-                            backgroundColor: "#E5E7EB",
-                            borderRadius: "50%",
-                            padding: "6px",
-                            fontSize: 28,
-                            "&:hover": {
-                              backgroundColor: "#E5E9EE",
-                              color: "black",
-                              transform: "scale(1.1)",
-                              transition: "0.2s ease",
-                            },
-                          }}
-                        />
+                        <IconButton color="primary">
+                          <RemoveRedEyeIcon />
+                        </IconButton>
                       </Link>
                     </div>
                   </CardContent>
