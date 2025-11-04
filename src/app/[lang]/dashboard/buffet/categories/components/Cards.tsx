@@ -17,24 +17,27 @@ import {
   Pagination,
 } from "@mui/material";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import React, { useState } from "react";
 import RemoveRedEyeIcon from "@mui/icons-material/RemoveRedEye";
 import Link from "next/link";
 const Cards = ({ dict, lang }: { dict: any; lang: string }) => {
   // include mutate so we can refresh the list after delete
+  const searchParams = useSearchParams();
+
   const [currentPage, setCurrentPage] = useState(1);
+  const initialPage = Number(searchParams.get("page")) || 1;
   const {
     res: Categories,
     isLoading,
     mutate,
   } = useIndex("buffet-categories", {
-    per_page: 10,
+    per_page: 20,
     page: currentPage,
   });
 
-  const Category = Categories?.data?.data || [];
-  const pagination = Categories?.data?.pagination;
+  const Category = (Categories as any)?.data?.data || [];
+  const pagination = (Categories as any)?.data?.pagination;
 
   const router = useRouter();
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
@@ -121,7 +124,7 @@ const Cards = ({ dict, lang }: { dict: any; lang: string }) => {
               key={Categories.id}
               elevation={2}
               sx={{
-                borderRadius: 3,
+                borderRadius: 1,
                 "&:hover": { boxShadow: 6 },
                 transition: "all 0.2s ease",
                 cursor: "pointer",
@@ -133,7 +136,7 @@ const Cards = ({ dict, lang }: { dict: any; lang: string }) => {
                 <IconButton
                   onClick={(e) => handleOpenMenu(e, Categories.id)}
                   sx={{
-                    backgroundColor: "gray.300",
+                    backgroundColor: "gray.200",
                     width: 28,
                     height: 28,
                     "&:hover": { backgroundColor: "gray.400" },
@@ -209,21 +212,9 @@ const Cards = ({ dict, lang }: { dict: any; lang: string }) => {
                     <Link
                       href={`/${lang}/dashboard/buffet/categories/${Categories.id}`}
                     >
-                      <RemoveRedEyeIcon
-                        sx={{
-                          color: "black",
-                          backgroundColor: "#E5E7EB",
-                          borderRadius: "50%",
-                          padding: "6px",
-                          fontSize: 28,
-                          "&:hover": {
-                            backgroundColor: "#E5E9EE",
-                            color: "black",
-                            transform: "scale(1.1)",
-                            transition: "0.2s ease",
-                          },
-                        }}
-                      />
+                      <IconButton color="primary">
+                        <RemoveRedEyeIcon />
+                      </IconButton>
                     </Link>
                   </div>
                   <div></div>
@@ -279,8 +270,12 @@ const Cards = ({ dict, lang }: { dict: any; lang: string }) => {
         <Pagination
           count={pagination?.last_page}
           page={currentPage}
-          onChange={(_, page) => setCurrentPage(page)}
+          onChange={(_, page) => {
+            setCurrentPage(page);
+            router.push(`?page=${page}`, { scroll: false });
+          }}
           color="primary"
+          className="my-6"
         />
       </div>
 
