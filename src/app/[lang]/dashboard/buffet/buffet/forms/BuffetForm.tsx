@@ -156,7 +156,7 @@ export default function BuffetForm({
               {Array.isArray(branchesData) &&
                 branchesData.map((branch: any) => (
                   <MenuItem key={branch.id} value={branch.id}>
-                    <h1 className="text-primary">{branch.name[lang]}</h1>
+                    <h1 className="">{branch.name[lang]}</h1>
                   </MenuItem>
                 ))}
             </Select>
@@ -176,7 +176,7 @@ export default function BuffetForm({
           disabled={isSubmitting || loading}
           startIcon={<SaveAsIcon />}
         >
-          {dict.actions?.save ?? "حفظ البيانات"}
+          {dict.buttons?.save}
         </Button>
       </Box>
 
