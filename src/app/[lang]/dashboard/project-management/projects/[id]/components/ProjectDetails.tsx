@@ -20,6 +20,9 @@ import {
   CheckCircle,
   Pause,
   AccessTime,
+  AttachFile,
+  InsertDriveFile,
+  GetApp,
 } from '@mui/icons-material';
 import { useRouter } from 'next/navigation';
 import { projectManagementApi, Project, Sprint } from '@/services/projectManagementApi';
@@ -57,6 +60,9 @@ const ProjectDetails: React.FC<ProjectDetailsProps> = ({ dict, lang, projectId }
 
         // Fetch project with sprints and tasks
         const projectData = await projectManagementApi.getProjectWithSprintsAndTasks(projectId);
+        console.log('📋 Project Data:', projectData);
+        console.log('📎 Files:', (projectData as any).files);
+        console.log('📎 Media:', (projectData as any).media);
         setProject(projectData);
         setSprints(projectData.sprints || []);
 
@@ -350,6 +356,185 @@ const ProjectDetails: React.FC<ProjectDetailsProps> = ({ dict, lang, projectId }
                 </Grid>
               </Grid>
             </CardContent>
+          </Card>
+        )}
+
+        {/* Files Section - Separate Card */}
+        {project && (project as any).files && (project as any).files.length > 0 && (
+          <Card sx={{ mb: 4 }}>
+            <Box sx={{ p: '15px 16px 16px 16px' }}>
+              {/* Header with Gradient */}
+              <Box 
+                display="flex" 
+                alignItems="center" 
+                gap={1.5}
+                sx={{
+                  p: 1.5,
+                  borderRadius: 2,
+                  background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                  boxShadow: '0 4px 12px rgba(102, 126, 234, 0.3)',
+                  mb: 0
+                }}
+              >
+                <Box
+                  sx={{
+                    width: 40,
+                    height: 40,
+                    borderRadius: 2,
+                    bgcolor: 'rgba(255,255,255,0.2)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: '1.5rem'
+                  }}
+                >
+                  📁
+                </Box>
+                <Typography variant="h6" fontWeight="700" sx={{ color: 'white', flex: 1 }}>
+                  {lang === 'ar' ? 'المرفقات' : 'Attachments'}
+                </Typography>
+                <Chip 
+                  label={(project as any).files.length} 
+                  size="small"
+                  sx={{ 
+                    bgcolor: 'rgba(255,255,255,0.9)', 
+                    color: '#667eea', 
+                    fontWeight: 'bold',
+                    fontSize: '0.875rem',
+                    height: '28px',
+                    minWidth: '32px'
+                  }}
+                />
+              </Box>
+
+              {/* Files Horizontal Scroll */}
+              <Box sx={{ 
+                display: 'flex', 
+                gap: 2, 
+                overflowX: 'auto', 
+                pb: 2, 
+                pt: 3,
+                px: 1,
+                mx: -1,
+                '&::-webkit-scrollbar': { height: 8 }, 
+                '&::-webkit-scrollbar-thumb': { bgcolor: '#667eea', borderRadius: 4 } 
+              }}>
+                {(project as any).files.map((file: any, index: number) => {
+                          const fileExt = file.name.split('.').pop()?.toLowerCase() || '';
+                          
+                          // Fun colors for different file types
+                          const getFileColor = (ext: string) => {
+                            if (['pdf'].includes(ext)) return { bg: '#ff6b6b', icon: '📕' };
+                            if (['doc', 'docx'].includes(ext)) return { bg: '#4ecdc4', icon: '📘' };
+                            if (['xls', 'xlsx'].includes(ext)) return { bg: '#45b7d1', icon: '📗' };
+                            if (['txt'].includes(ext)) return { bg: '#ffa502', icon: '📄' };
+                            if (['jpg', 'jpeg', 'png', 'gif'].includes(ext)) return { bg: '#a29bfe', icon: '🖼️' };
+                            if (['zip', 'rar'].includes(ext)) return { bg: '#fd79a8', icon: '📦' };
+                            return { bg: '#95afc0', icon: '📋' };
+                          };
+
+                          const fileColor = getFileColor(fileExt);
+
+                          return (
+                            <Box
+                              key={file.id}
+                              onClick={() => window.open(file.url, '_blank')}
+                              sx={{
+                                position: 'relative',
+                                p: 2,
+                                borderRadius: 2,
+                                bgcolor: 'white',
+                                border: '2px solid #f0f0f0',
+                                cursor: 'pointer',
+                                minWidth: '180px',
+                                flexShrink: 0,
+                                transition: 'all 0.3s ease',
+                                '&:hover': {
+                                  transform: 'translateY(-8px) scale(1.02)',
+                                  boxShadow: '0 12px 24px rgba(0,0,0,0.15)',
+                                  borderColor: fileColor.bg
+                                }
+                              }}
+                            >
+                              {/* File Icon */}
+                              <Box
+                                sx={{
+                                  width: '100%',
+                                  height: 80,
+                                  borderRadius: 1.5,
+                                  background: `linear-gradient(135deg, ${fileColor.bg} 0%, ${fileColor.bg}dd 100%)`,
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  mb: 1.5,
+                                  fontSize: '2.5rem',
+                                  boxShadow: `0 4px 12px ${fileColor.bg}40`
+                                }}
+                              >
+                                {fileColor.icon}
+                              </Box>
+
+                              {/* File Name */}
+                              <Typography 
+                                variant="body2" 
+                                fontWeight="600"
+                                sx={{ 
+                                  overflow: 'hidden',
+                                  textOverflow: 'ellipsis',
+                                  whiteSpace: 'nowrap',
+                                  mb: 0.5,
+                                  color: '#2d3436'
+                                }}
+                                title={file.name}
+                              >
+                                {file.name}
+                              </Typography>
+
+                              {/* File Extension Badge */}
+                              <Chip
+                                label={fileExt.toUpperCase()}
+                                size="small"
+                                sx={{
+                                  bgcolor: `${fileColor.bg}20`,
+                                  color: fileColor.bg,
+                                  fontWeight: 'bold',
+                                  fontSize: '0.7rem',
+                                  height: '20px',
+                                  borderRadius: 1
+                                }}
+                              />
+
+                              {/* Download Button */}
+                              <Box
+                                sx={{
+                                  position: 'absolute',
+                                  top: 8,
+                                  right: 8,
+                                  width: 32,
+                                  height: 32,
+                                  borderRadius: '50%',
+                                  bgcolor: 'white',
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
+                                  transition: 'all 0.2s ease',
+                                  '&:hover': {
+                                    bgcolor: fileColor.bg,
+                                    transform: 'scale(1.1)',
+                                    '& svg': {
+                                      color: 'white'
+                                    }
+                                  }
+                                }}
+                              >
+                                <GetApp sx={{ fontSize: '1rem', color: fileColor.bg }} />
+                              </Box>
+                            </Box>
+                          );
+                        })}
+              </Box>
+            </Box>
           </Card>
         )}
 

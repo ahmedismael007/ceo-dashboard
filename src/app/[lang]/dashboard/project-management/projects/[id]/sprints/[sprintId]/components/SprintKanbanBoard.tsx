@@ -55,11 +55,14 @@ import {
   Send,
   CheckCircle,
   Error,
+  GetApp,
+  Visibility,
 } from '@mui/icons-material';
 import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
 import { projectManagementApi, User } from '@/services/projectManagementApi';
 import { isBackendAvailable } from '@/lib/utils/api';
 import { useRouter } from 'next/navigation';
+import FileUpload from '@/components/FileUpload';
 
 // Enhanced Task Interface
 interface Task {
@@ -119,6 +122,7 @@ interface TaskDetailsModalProps {
   users: User[];
   lang: string;
   onCommentAdded?: (taskId: number, newCount: number) => void;
+  showNotification: (type: 'success' | 'error', title: string, message: string) => void;
 }
 
 // Task Details Modal Component
@@ -131,18 +135,20 @@ const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({
   users,
   lang,
   onCommentAdded,
+  showNotification,
 }) => {
   const [comments, setComments] = useState<Comment[]>([]);
   const [newComment, setNewComment] = useState('');
   const [editingTask, setEditingTask] = useState<Task | null>(null);
   const [uploadedFiles, setUploadedFiles] = useState<File[]>([]);
-  const [existingMedia, setExistingMedia] = useState<string[]>([]);
+  const [existingMedia, setExistingMedia] = useState<any[]>([]);
 
   useEffect(() => {
     if (task) {
       setEditingTask({ ...task });
       loadComments(task.id);
-      setExistingMedia(task.media || []);
+      // Use files array instead of media
+      setExistingMedia((task as any).files || (task as any).media || []);
       setUploadedFiles([]);
     }
   }, [task]);
@@ -180,29 +186,29 @@ const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({
 
   const handleRemoveFile = async (index: number, isExisting: boolean = false) => {
     if (isExisting) {
-      const fileUrl = existingMedia[index];
+      const file = existingMedia[index];
+      const fileId = typeof file === 'object' ? file.id : null;
+      
+      if (!fileId || !task?.id) {
+        console.error('Missing file ID or task ID');
+        return;
+      }
       
       try {
-        // Delete from server
-        const response = await fetch(`http://localhost:8000/api/tasks/${task?.id}/files`, {
-          method: 'DELETE',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({ file_url: fileUrl }),
-        });
+        // Delete from server using projectManagementApi
+        await projectManagementApi.deleteTaskFile(task.id, fileId);
         
-        if (response.ok) {
-          setExistingMedia(prev => prev.filter((_, i) => i !== index));
-        } else {
-          console.error('Failed to delete file from server');
-          // Still remove from UI
-          setExistingMedia(prev => prev.filter((_, i) => i !== index));
-        }
+        // Remove from UI
+        setExistingMedia(prev => prev.filter((_, i) => i !== index));
+        
+        console.log('File deleted successfully');
       } catch (error) {
         console.error('Error deleting file:', error);
-        // Still remove from UI
-        setExistingMedia(prev => prev.filter((_, i) => i !== index));
+        showNotification(
+          'error',
+          lang === 'ar' ? 'خطأ' : 'Error',
+          lang === 'ar' ? 'فشل حذف الملف' : 'Failed to delete file'
+        );
       }
     } else {
       setUploadedFiles(prev => prev.filter((_, i) => i !== index));
@@ -298,26 +304,40 @@ const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({
     if (!editingTask) return;
 
     try {
-      // Upload new files first
-      let newFileUrls: string[] = [];
-      if (uploadedFiles.length > 0) {
-        newFileUrls = await uploadFilesToServer(uploadedFiles);
-      }
-
-      // Combine existing media with new uploads
-      const allMediaUrls = [...existingMedia, ...newFileUrls];
-
-      const updatedTask = await projectManagementApi.updateTask(editingTask.id, {
-        title: editingTask.title,
-        description: editingTask.description,
-        assignee_id: editingTask.assignee_id,
-        priority: editingTask.priority,
-        type: editingTask.type,
-        media: allMediaUrls, // Include media URLs
-      });
+      console.log('Saving task with files:', uploadedFiles.length);
+      
+      // Update task with new files using the correct API method
+      const updatedTask = await projectManagementApi.updateTask(
+        editingTask.id,
+        {
+          title: editingTask.title,
+          description: editingTask.description,
+          assignee_id: editingTask.assignee_id,
+          priority: editingTask.priority,
+          type: editingTask.type,
+          status_id: editingTask.status_id,
+          project_id: editingTask.project_id,
+        },
+        uploadedFiles // Pass files array directly
+      );
+      
+      console.log('Task updated successfully:', updatedTask);
+      
+      // Update parent component
       onUpdate(updatedTask);
+      
+      // Reset files
+      setUploadedFiles([]);
+      
+      // Reload existing files from updated task
+      setExistingMedia((updatedTask as any).files || (updatedTask as any).media || []);
     } catch (error) {
       console.error('Error updating task:', error);
+      showNotification(
+        'error',
+        lang === 'ar' ? 'خطأ' : 'Error',
+        lang === 'ar' ? 'فشل تحديث المهمة' : 'Failed to update task'
+      );
     }
   };
 
@@ -560,12 +580,19 @@ const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({
                   <Typography variant="subtitle2" gutterBottom>
                     {lang === 'ar' ? 'الملفات الموجودة:' : 'Existing Files:'}
                   </Typography>
-                  {existingMedia.map((url, index) => (
+                  {existingMedia.map((file, index) => (
                     <Box key={index} sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1, p: 1, bgcolor: '#f0f0f0', borderRadius: 1 }}>
                       <AttachFile fontSize="small" />
                       <Typography variant="body2" sx={{ flex: 1 }}>
-                        {url.split('/').pop() || 'File'}
+                        {typeof file === 'string' ? file.split('/').pop() : (file.name || 'File')}
                       </Typography>
+                      <IconButton 
+                        size="small" 
+                        onClick={() => window.open(typeof file === 'string' ? file : file.url, '_blank')}
+                        title={lang === 'ar' ? 'تحميل' : 'Download'}
+                      >
+                        <GetApp fontSize="small" />
+                      </IconButton>
                       <IconButton size="small" onClick={() => handleRemoveFile(index, true)}>
                         <Delete fontSize="small" />
                       </IconButton>
@@ -1025,77 +1052,160 @@ const TaskCard: React.FC<TaskCardProps> = ({ task, onClick, users, lang, comment
 
   return (
     <Card 
-      sx={{ 
-        mb: 1, 
-        cursor: 'pointer',
-        '&:hover': { boxShadow: 3 },
-        borderLeft: `4px solid ${getPriorityColor(task.priority)}`
-      }}
       onClick={onClick}
+      sx={{ 
+        mb: 1.5,
+        borderRadius: 3,
+        boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
+        border: '1px solid rgba(0,0,0,0.06)',
+        transition: 'all 0.3s ease',
+        cursor: 'pointer',
+        '&:hover': { 
+          boxShadow: '0 4px 16px rgba(0,0,0,0.12)',
+          transform: 'translateY(-2px)'
+        }
+      }}
     >
-      <CardContent sx={{ p: 2, '&:last-child': { pb: 2 } }}>
-        <Box display="flex" alignItems="flex-start" justifyContent="space-between" mb={1}>
-          <Box display="flex" alignItems="center" gap={1}>
-            {getTaskTypeIcon(task.type)}
-            <Typography variant="caption" color="text.secondary">
-              #{task.id}
-            </Typography>
-          </Box>
+      <CardContent sx={{ p: 2.5, '&:last-child': { pb: 2.5 }, textAlign: 'center' }}>
+        {/* Task ID, Priority & Type - Top Row */}
+        <Box display="flex" justifyContent="space-between" alignItems="center" mb={1.5}>
           <Chip 
-            label={task.priority} 
+            label={`#${task.id}`} 
             size="small" 
             sx={{ 
-              bgcolor: getPriorityColor(task.priority), 
-              color: 'white',
               fontSize: '0.7rem',
-              height: 20
+              height: 22,
+              fontWeight: 'bold',
+              bgcolor: 'rgba(0,0,0,0.05)'
             }} 
           />
+          <Box display="flex" gap={0.5}>
+            <Tooltip title={task.type}>
+              {getTaskTypeIcon(task.type)}
+            </Tooltip>
+            <Chip 
+              label={task.priority} 
+              size="small" 
+              sx={{ 
+                bgcolor: getPriorityColor(task.priority), 
+                color: 'white',
+                fontSize: '0.65rem',
+                height: 22,
+                fontWeight: 'bold'
+              }} 
+            />
+          </Box>
         </Box>
 
-        <Typography variant="body2" fontWeight="medium" mb={1}>
-          {task.title?.[lang as keyof typeof task.title] || task.title?.en || 'Untitled Task'}
+        {/* User Avatar with Image */}
+        <Box display="flex" justifyContent="center" mb={1.5}>
+          {assignedUser ? (
+            <Avatar 
+              src={
+                (assignedUser as any).profile_picture || 
+                (assignedUser as any).avatar || 
+                (assignedUser as any).avatar_url ||
+                (assignedUser as any).profile?.avatar_url ||
+                `https://randomuser.me/api/portraits/${assignedUser.id % 2 === 0 ? 'men' : 'women'}/${(assignedUser.id % 50) + 1}.jpg`
+              }
+              sx={{ 
+                width: 64, 
+                height: 64,
+                fontSize: '1.5rem',
+                bgcolor: getPriorityColor(task.priority),
+                boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
+                border: '3px solid white'
+              }}
+            >
+              {assignedUser.first_name[0]}{assignedUser.last_name?.[0] || ''}
+            </Avatar>
+          ) : (
+            <Avatar 
+              sx={{ 
+                width: 64, 
+                height: 64, 
+                bgcolor: 'grey.300',
+                boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
+                border: '3px solid white'
+              }}
+            >
+              <Person />
+            </Avatar>
+          )}
+        </Box>
+
+        {/* User Name - English */}
+        <Typography 
+          variant="body1" 
+          fontWeight="600" 
+          color="text.primary"
+          mb={0.5}
+        >
+          {assignedUser 
+            ? `${assignedUser.first_name} ${assignedUser.last_name}` 
+            : (lang === 'ar' ? 'غير معين' : 'Unassigned')}
         </Typography>
 
-        {task.description && (
-          <Typography variant="caption" color="text.secondary" mb={2} display="block">
-            {(task.description[lang as keyof typeof task.description] || task.description.en || '').substring(0, 100)}
-            {(task.description[lang as keyof typeof task.description] || task.description.en || '').length > 100 && '...'}
-          </Typography>
-        )}
+        {/* Task Title - Arabic/English */}
+        <Typography 
+          variant="body2" 
+          color="text.secondary"
+          mb={1.5}
+          sx={{ 
+            minHeight: '40px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            px: 1
+          }}
+        >
+          {task.title?.[lang as keyof typeof task.title] || task.title?.en || (lang === 'ar' ? 'مهمة بدون عنوان' : 'Untitled Task')}
+        </Typography>
 
-        <Box display="flex" alignItems="center" justifyContent="space-between">
-          <Box display="flex" alignItems="center" gap={1}>
-            {assignedUser && (
-              <Tooltip title={`${assignedUser.first_name} ${assignedUser.last_name}`}>
-                <Avatar sx={{ width: 24, height: 24, fontSize: '0.8rem' }}>
-                  {assignedUser.first_name[0]}
-                </Avatar>
-              </Tooltip>
-            )}
-            {!assignedUser && (
-              <Avatar sx={{ width: 24, height: 24, bgcolor: 'grey.300' }}>
-                <Person fontSize="small" />
-              </Avatar>
-            )}
+        {/* Files & Comments Count */}
+        <Box 
+          display="flex" 
+          justifyContent="center" 
+          gap={2.5}
+          pt={1}
+        >
+          {/* Files Count */}
+          <Box display="flex" alignItems="center" gap={0.5}>
+            <AttachFile 
+              fontSize="small" 
+              sx={{ 
+                color: ((task as any).files && (task as any).files.length > 0) ? '#4CAF50' : '#9E9E9E',
+                fontSize: '1.1rem'
+              }} 
+            />
+            <Typography 
+              variant="body2" 
+              fontWeight="600"
+              sx={{ 
+                color: ((task as any).files && (task as any).files.length > 0) ? '#4CAF50' : '#9E9E9E'
+              }}
+            >
+              {(task as any).files?.length || 0}
+            </Typography>
           </Box>
 
+          {/* Comments Count */}
           <Box display="flex" alignItems="center" gap={0.5}>
-            <Comment fontSize="small" color={commentsCount > 0 ? "primary" : "disabled"} />
+            <Comment 
+              fontSize="small" 
+              sx={{ 
+                color: commentsCount > 0 ? '#2196F3' : '#9E9E9E',
+                fontSize: '1.1rem'
+              }} 
+            />
             <Typography 
-              variant="caption" 
-              color={commentsCount > 0 ? "primary" : "text.secondary"}
-              fontWeight={commentsCount > 0 ? "medium" : "normal"}
+              variant="body2" 
+              fontWeight="600"
+              sx={{ 
+                color: commentsCount > 0 ? '#2196F3' : '#9E9E9E'
+              }}
             >
               {commentsCount}
-            </Typography>
-            <AttachFile fontSize="small" color={(task.media && task.media.length > 0) ? "success" : "disabled"} />
-            <Typography 
-              variant="caption" 
-              color={(task.media && task.media.length > 0) ? "success.main" : "text.secondary"}
-              fontWeight={(task.media && task.media.length > 0) ? "medium" : "normal"}
-            >
-              {task.media?.length || 0}
             </Typography>
           </Box>
         </Box>
@@ -1134,6 +1244,10 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
     task: null as Partial<Task> | null,
     columnId: null as number | null,
   });
+
+  // Task Files State
+  const [taskFiles, setTaskFiles] = useState<File[]>([]);
+  const [existingTaskFiles, setExistingTaskFiles] = useState<any[]>([]);
 
   // Status Dialog State
   const [statusDialog, setStatusDialog] = useState({
@@ -1214,6 +1328,20 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
       loadAllCommentsCounts();
     }
   }, [columns]);
+
+  // Load existing files when task dialog opens for editing
+  useEffect(() => {
+    if (taskDialog.open && taskDialog.mode === 'edit' && taskDialog.task) {
+      // Load existing files from task
+      const files = (taskDialog.task as any).files || [];
+      setExistingTaskFiles(files);
+      setTaskFiles([]); // Reset new files
+    } else if (taskDialog.open && taskDialog.mode === 'add') {
+      // Reset for new task
+      setExistingTaskFiles([]);
+      setTaskFiles([]);
+    }
+  }, [taskDialog.open, taskDialog.mode, taskDialog.task]);
 
   // Helper function to show notifications
   const showNotification = (type: 'success' | 'error', title: string, message: string) => {
@@ -1508,6 +1636,9 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
       },
       columnId,
     });
+    // Reset files for new task
+    setTaskFiles([]);
+    setExistingTaskFiles([]);
   };
 
   const handleTaskDialogSave = async () => {
@@ -1539,12 +1670,17 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
         }
 
         console.log('Creating task with data:', taskData);
+        console.log('Creating task with files:', taskFiles.length);
         
-        const newTask = await projectManagementApi.createTask(taskData);
+        const newTask = await projectManagementApi.createTask(taskData, taskFiles);
         console.log('Task created successfully:', newTask);
         
         // Close the dialog first
         setTaskDialog({ open: false, mode: 'add', task: null, columnId: null });
+        
+        // Reset files
+        setTaskFiles([]);
+        setExistingTaskFiles([]);
         
         // Show success message
         showNotification(
@@ -1556,6 +1692,40 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
         // Refresh the entire sprint data to get the updated tasks from database
         await refreshSprintData();
         console.log('Sprint data refreshed after task creation');
+      } else if (taskDialog.mode === 'edit' && taskDialog.task?.id) {
+        // Edit mode
+        const taskData = {
+          title: taskDialog.task.title || { ar: '', en: '' },
+          description: taskDialog.task.description || { ar: '', en: '' },
+          project_id: taskDialog.task.project_id || projectId,
+          status_id: taskDialog.task.status_id || taskDialog.columnId,
+          sprint_id: taskDialog.task.sprint_id || sprintId,
+          priority: taskDialog.task.priority || 'medium',
+          type: taskDialog.task.type || 'task',
+          assignee_id: taskDialog.task.assignee_id || null,
+        };
+
+        console.log('Updating task with data:', taskData);
+        console.log('Updating task with files:', taskFiles.length);
+        
+        await projectManagementApi.updateTask(taskDialog.task.id, taskData, taskFiles);
+        
+        // Close the dialog
+        setTaskDialog({ open: false, mode: 'add', task: null, columnId: null });
+        
+        // Reset files
+        setTaskFiles([]);
+        setExistingTaskFiles([]);
+        
+        // Show success message
+        showNotification(
+          'success',
+          lang === 'ar' ? 'تم بنجاح!' : 'Success!',
+          lang === 'ar' ? 'تم تحديث المهمة بنجاح!' : 'Task updated successfully!'
+        );
+        
+        // Refresh data
+        await refreshSprintData();
       }
       
     } catch (error) {
@@ -1754,8 +1924,8 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
         </div>
 
         <Box display="flex" alignItems="center" gap={2}>
-          {/* Close Sprint Button - Only show if sprint is not closed */}
-          {sprint && !sprint.is_closed && (
+          {/* Close Sprint Button - Only show if sprint is active and not closed */}
+          {sprint && sprint.status === 'active' && !sprint.is_closed && (
             <Button
               variant="outlined"
               color="warning"
@@ -1775,34 +1945,46 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
             />
           )}
           
-          <Button
-            variant="outlined"
-            startIcon={<DragIndicator />}
-            onClick={() => setReorderDialog({ 
-              open: true, 
-              statuses: columns.map(col => ({ ...col }))
-            })}
-            sx={{ mr: 2 }}
-            disabled={sprint?.is_closed}
-          >
-            {lang === 'ar' ? 'ترتيب الحالات' : 'Reorder Statuses'}
-          </Button>
-          <Button
-            variant="contained"
-            startIcon={<Add />}
-            onClick={() => setStatusDialog({ 
-              open: true, 
-              mode: 'add', 
-              status: { 
-                name: { ar: '', en: '' }, 
-                color: '#1976d2' 
-              } 
-            })}
-            sx={{ bgcolor: '#1976d2' }}
-            disabled={sprint?.is_closed}
-          >
-            {lang === 'ar' ? 'إضافة حالة' : 'Add Status'}
-          </Button>
+          {/* Sprint Inactive Badge */}
+          {sprint && sprint.status !== 'active' && !sprint.is_closed && (
+            <Chip 
+              label={lang === 'ar' ? 'سباق غير نشط' : 'Sprint Inactive'} 
+              color="warning" 
+              size="medium"
+            />
+          )}
+          
+          {/* Only show action buttons if sprint is ACTIVE and NOT closed */}
+          {sprint && sprint.status === 'active' && !sprint.is_closed && (
+            <>
+              <Button
+                variant="outlined"
+                startIcon={<DragIndicator />}
+                onClick={() => setReorderDialog({ 
+                  open: true, 
+                  statuses: columns.map(col => ({ ...col }))
+                })}
+                sx={{ mr: 2 }}
+              >
+                {lang === 'ar' ? 'ترتيب الحالات' : 'Reorder Statuses'}
+              </Button>
+              <Button
+                variant="contained"
+                startIcon={<Add />}
+                onClick={() => setStatusDialog({ 
+                  open: true, 
+                  mode: 'add', 
+                  status: { 
+                    name: { ar: '', en: '' }, 
+                    color: '#1976d2' 
+                  } 
+                })}
+                sx={{ bgcolor: '#1976d2' }}
+              >
+                {lang === 'ar' ? 'إضافة حالة' : 'Add Status'}
+              </Button>
+            </>
+          )}
         </Box>
       </div>
 
@@ -2023,6 +2205,7 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
         users={users}
         lang={lang}
         onCommentAdded={handleCommentAdded}
+        showNotification={showNotification}
       />
 
       {/* Task Dialog */}
@@ -2161,6 +2344,38 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
               <SelectMenuItem value="epic">Epic</SelectMenuItem>
             </Select>
           </FormControl>
+
+          {/* File Upload Section */}
+          <Box sx={{ mt: 2 }}>
+            <FileUpload
+              files={taskFiles}
+              onFilesChange={setTaskFiles}
+              existingFiles={existingTaskFiles}
+              onDeleteExisting={async (fileId) => {
+                if (taskDialog.task?.id) {
+                  try {
+                    await projectManagementApi.deleteTaskFile(taskDialog.task.id, fileId);
+                    setExistingTaskFiles(existingTaskFiles.filter(f => f.id !== fileId));
+                    showNotification(
+                      'success',
+                      lang === 'ar' ? 'تم الحذف' : 'Deleted',
+                      lang === 'ar' ? 'تم حذف الملف بنجاح' : 'File deleted successfully'
+                    );
+                  } catch (error) {
+                    console.error('Error deleting file:', error);
+                    showNotification(
+                      'error',
+                      lang === 'ar' ? 'خطأ' : 'Error',
+                      lang === 'ar' ? 'فشل حذف الملف' : 'Failed to delete file'
+                    );
+                  }
+                }
+              }}
+              lang={lang}
+              multiple={true}
+              maxSize={10}
+            />
+          </Box>
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setTaskDialog({ open: false, mode: 'add', task: null, columnId: null })}>
