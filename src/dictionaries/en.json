@@ -28,7 +28,9 @@
     "required": "This field is required.",
     "password_match": "Password doesn't match.",
     "opt_length": "Must be 6 digits.",
-    "digits_only": "Digits only allowed."
+    "digits_only": "Digits only allowed.",
+    "Invalid_from_time_start": "start time is Invalid from time",
+    "Invalid_to_time_end": "end time is Invalid to time"
   },
   "messages": {
     "email_verification": "We’ve sent a 6-digit verification code to your email address. Please enter the code below to verify your account. If you don’t see the email in your inbox, check your spam or junk folder. The code will expire soon, but you can request a new one after the countdown ends."
@@ -187,7 +189,7 @@
     "buffet_pervilage": "pervilage product",
     "buffet_type_user": "Employee",
     "upload_image": "upload image",
-    "buffet_item_name ": "Item Name",
+    "buffet_item_name": "Item Name",
     "buffet_item_desc": "Item Description",
     "created_at": "created at",
     "buffet_info_b": "Buffet Information",
@@ -200,7 +202,9 @@
     "buffet_order": "Buffet Orders",
     "no_branch_info": "No branch information available",
     "no_buffet_info": "Buffet information is not available currently",
-    "no_results": "No resalt"
+    "no_results": "No resalt",
+    "icon_mimes": "png,jpg,jpeg",
+    "icon_max_size": "the maximum size of the image is 10MB"
   },
   "branch": {
     "branch_info": "Branch Information",

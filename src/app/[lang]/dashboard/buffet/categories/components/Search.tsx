@@ -92,11 +92,11 @@ const BuffetList = ({ dict, lang }: { dict: any; lang: string }) => {
   };
 
   return (
-    <div className="space-y-6" dir={lang === "ar" ? "rtl" : "ltr"}>
+    <div className="space-y-6 " dir={lang === "ar" ? "rtl" : "ltr"}>
       {/* 🔍 Search Input with Dropdown */}
       <div ref={searchRef} className="relative">
-        <div className="flex gap-3 items-center">
-          <div className="flex-1 relative">
+        <div className="flex gap-3  items-center">
+          <div className="flex-1  relative">
             <TextField
               fullWidth
               variant="outlined"
@@ -121,6 +121,11 @@ const BuffetList = ({ dict, lang }: { dict: any; lang: string }) => {
                     </Button>
                   </InputAdornment>
                 ),
+              }}
+              sx={{
+                "& .MuiOutlinedInput-root": {
+                  borderRadius: "99px",
+                },
               }}
             />
 
