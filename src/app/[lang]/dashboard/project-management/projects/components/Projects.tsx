@@ -185,9 +185,14 @@ const Projects = ({ dict, lang }: { dict: any; lang: string }) => {
         
         // Fetch project stats
         const stats = await projectManagementApi.getProjectStats();
+        console.log('📊 Project Stats:', stats);
         setProjectStats(stats);
+        
         // Fetch projects
+        console.log('🔄 Fetching projects...');
         const projectsData = await projectManagementApi.getAllProjects();
+        console.log('✅ Projects fetched:', projectsData.length, 'projects');
+        console.log('📋 First project:', projectsData[0]);
         setProjects(projectsData);
         
         // Extract all unique statuses from projects
