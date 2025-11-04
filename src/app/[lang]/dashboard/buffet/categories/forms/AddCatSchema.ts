@@ -9,9 +9,8 @@ export function getCatSchema(dict: any, lang: string) {
       en: z.string().min(1, dict?.validation?.required),
       ar: z.string().min(1, dict?.validation?.required),
     }),
-    buffet_id: z.coerce.number(),
+    buffet_id: z.coerce.number(dict?.validation?.required),
     icon: z.any().optional(),
-
   });
 }
 
