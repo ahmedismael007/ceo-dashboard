@@ -6,9 +6,10 @@ import useSubmit from "@/hooks/useSubmit";
 import { AxiosError } from "axios";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { show } from "@/lib/api/apiService";
+import { show, useIndex } from "@/lib/api/apiService";
 import { normalizeFormData } from "@/lib/utils/normalizeFormData";
 import {
+  Autocomplete,
   Box,
   Button,
   FormControl,
@@ -74,6 +75,8 @@ const QuoteForm = ({ dict, lang }: { dict: any; lang: string }) => {
     },
   });
 
+  const { data: customers } = useIndex("accounting/customers", { per_page: 2 });
+
   const {
     handleSubmit,
     reset,
@@ -135,21 +138,14 @@ const QuoteForm = ({ dict, lang }: { dict: any; lang: string }) => {
             control={control}
             name="customer_id"
             render={({ field }) => (
-              <Select
+              <Autocomplete
                 {...field}
-                value={field.value ?? 0}
-                displayEmpty
-                label="الحساب الرئيسي / الأب"
-              >
-                <MenuItem value="" disabled>
-                  اختر الحساب الرئيسي{" "}
-                </MenuItem>
-                {flatAccounts.map((acc: any) => (
-                  <MenuItem key={acc.id} value={acc.id}>
-                    {acc.name}
-                  </MenuItem>
-                ))}
-              </Select>
+                disablePortal
+                options={customers}
+                renderInput={(params) => (
+                  <TextField {...params} label="Movie" />
+                )}
+              />
             )}
           />{" "}
           <FormHelperText>{errors.customer_id?.message}</FormHelperText>
