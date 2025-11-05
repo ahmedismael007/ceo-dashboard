@@ -123,6 +123,7 @@ interface TaskDetailsModalProps {
   lang: string;
   onCommentAdded?: (taskId: number, newCount: number) => void;
   showNotification: (type: 'success' | 'error', title: string, message: string) => void;
+  isReadOnly?: boolean; // Add read-only mode for closed projects
 }
 
 // Task Details Modal Component
@@ -136,6 +137,7 @@ const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({
   lang,
   onCommentAdded,
   showNotification,
+  isReadOnly = false,
 }) => {
   const [comments, setComments] = useState<Comment[]>([]);
   const [newComment, setNewComment] = useState('');
@@ -482,6 +484,23 @@ const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({
         </Box>
       </DialogTitle>
 
+      {/* Read-Only Warning */}
+      {isReadOnly && (
+        <Alert 
+          severity="warning" 
+          sx={{ 
+            mx: 3,
+            mt: 2,
+            borderRadius: 0,
+            fontWeight: 'bold'
+          }}
+        >
+          {lang === 'ar' 
+            ? '🔒 هذا المشروع مغلق - جميع البيانات للعرض فقط. لا يمكن التعديل أو الحذف.'
+            : '🔒 This project is closed - All data is read-only. No editing or deletion allowed.'}
+        </Alert>
+      )}
+
       <DialogContent sx={{ 
         minHeight: '80vh', 
         p: 4,
@@ -553,26 +572,28 @@ const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({
               </Typography>
               
               {/* File Upload */}
-              <Box sx={{ mb: 3 }}>
-                <input
-                  type="file"
-                  multiple
-                  onChange={handleFileUpload}
-                  style={{ display: 'none' }}
-                  id="file-upload"
-                  accept="*/*"
-                />
-                <label htmlFor="file-upload">
-                  <Button
-                    variant="outlined"
-                    component="span"
-                    startIcon={<AttachFile />}
-                    sx={{ borderRadius: 0 }}
-                  >
-                    {lang === 'ar' ? 'إرفاق ملفات' : 'Attach Files'}
-                  </Button>
-                </label>
-              </Box>
+              {!isReadOnly && (
+                <Box sx={{ mb: 3 }}>
+                  <input
+                    type="file"
+                    multiple
+                    onChange={handleFileUpload}
+                    style={{ display: 'none' }}
+                    id="file-upload"
+                    accept="*/*"
+                  />
+                  <label htmlFor="file-upload">
+                    <Button
+                      variant="outlined"
+                      component="span"
+                      startIcon={<AttachFile />}
+                      sx={{ borderRadius: 0 }}
+                    >
+                      {lang === 'ar' ? 'إرفاق ملفات' : 'Attach Files'}
+                    </Button>
+                  </label>
+                </Box>
+              )}
 
               {/* Existing Files */}
               {existingMedia.length > 0 && (
@@ -593,9 +614,11 @@ const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({
                       >
                         <GetApp fontSize="small" />
                       </IconButton>
-                      <IconButton size="small" onClick={() => handleRemoveFile(index, true)}>
-                        <Delete fontSize="small" />
-                      </IconButton>
+                      {!isReadOnly && (
+                        <IconButton size="small" onClick={() => handleRemoveFile(index, true)}>
+                          <Delete fontSize="small" />
+                        </IconButton>
+                      )}
                     </Box>
                   ))}
                 </Box>
@@ -616,9 +639,11 @@ const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({
                       <Typography variant="caption" color="text.secondary">
                         ({(file.size / 1024).toFixed(1)} KB)
                       </Typography>
-                      <IconButton size="small" onClick={() => handleRemoveFile(index, false)}>
-                        <Delete fontSize="small" />
-                      </IconButton>
+                      {!isReadOnly && (
+                        <IconButton size="small" onClick={() => handleRemoveFile(index, false)}>
+                          <Delete fontSize="small" />
+                        </IconButton>
+                      )}
                     </Box>
                   ))}
                 </Box>
@@ -672,20 +697,21 @@ const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({
               </Box>
 
               {/* Add Comment */}
-              <Box display="flex" gap={2}>
-                <TextField
-                  fullWidth
-                  multiline
-                  rows={2}
-                  placeholder="Add a comment..."
-                  value={newComment}
-                  onChange={(e) => setNewComment(e.target.value)}
-                  variant="outlined"
-                />
-                <IconButton
-                  onClick={handleAddComment}
-                  disabled={!newComment.trim()}
-                  sx={{ 
+              {!isReadOnly && (
+                <Box display="flex" gap={2}>
+                  <TextField
+                    fullWidth
+                    multiline
+                    rows={2}
+                    placeholder="Add a comment..."
+                    value={newComment}
+                    onChange={(e) => setNewComment(e.target.value)}
+                    variant="outlined"
+                  />
+                  <IconButton
+                    onClick={handleAddComment}
+                    disabled={!newComment.trim()}
+                    sx={{ 
                     backgroundColor: 'transparent',
                     color: newComment.trim() ? '#4caf50' : '#9e9e9e', // Green when typing, gray when empty
                     width: '40px',
@@ -705,6 +731,7 @@ const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({
                   <Send />
                 </IconButton>
               </Box>
+              )}
             </Box>
           </Box>
 
@@ -728,6 +755,7 @@ const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({
                       ...editingTask,
                       assignee_id: e.target.value as number
                     })}
+                    disabled={isReadOnly}
                   >
                     <SelectMenuItem value="">Unassigned</SelectMenuItem>
                     {users.map((user) => (
@@ -751,6 +779,7 @@ const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({
                       ...editingTask,
                       priority: e.target.value as Task['priority']
                     })}
+                    disabled={isReadOnly}
                     sx={{
                       '& .mui-rtl-wdrrs7:focus': {
                         outline: '0px solid rgb(219, 215, 180)',
@@ -937,6 +966,7 @@ const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({
                       ...editingTask,
                       type: e.target.value as Task['type']
                     })}
+                    disabled={isReadOnly}
                   >
                     <SelectMenuItem value="task">
                       <Box display="flex" alignItems="center" gap={1}>
@@ -975,21 +1005,25 @@ const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({
                   {lang === 'ar' ? 'تم التحديث: ' : 'Updated: '}{new Date(task.updated_at).toLocaleDateString()}
                 </Typography>
                 
-                <Divider sx={{ my: 2 }} />
-                
-                <Button
-                  variant="contained"
-                  color="error"
-                  fullWidth
-                  startIcon={<Delete />}
-                  onClick={() => handleDeleteTask(task.id)}
-                  sx={{ 
-                    borderRadius: 0, // Make button rectangular
-                    mt: 2 
-                  }}
-                >
-                  {lang === 'ar' ? 'حذف المهمة' : 'Delete Task'}
-                </Button>
+                {!isReadOnly && (
+                  <>
+                    <Divider sx={{ my: 2 }} />
+                    
+                    <Button
+                      variant="contained"
+                      color="error"
+                      fullWidth
+                      startIcon={<Delete />}
+                      onClick={() => handleDeleteTask(task.id)}
+                      sx={{ 
+                        borderRadius: 0, // Make button rectangular
+                        mt: 2 
+                      }}
+                    >
+                      {lang === 'ar' ? 'حذف المهمة' : 'Delete Task'}
+                    </Button>
+                  </>
+                )}
               </Paper>
             </Box>
           </Box>
@@ -1003,16 +1037,18 @@ const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({
           size="large"
           sx={{ borderRadius: 0 }}
         >
-          Cancel
+          {isReadOnly ? (lang === 'ar' ? 'إغلاق' : 'Close') : 'Cancel'}
         </Button>
-        <Button 
-          onClick={handleSaveTask} 
-          variant="contained" 
-          size="large"
-          sx={{ borderRadius: 0 }}
-        >
-          Save Changes
-        </Button>
+        {!isReadOnly && (
+          <Button 
+            onClick={handleSaveTask} 
+            variant="contained" 
+            size="large"
+            sx={{ borderRadius: 0 }}
+          >
+            Save Changes
+          </Button>
+        )}
       </DialogActions>
     </Dialog>
   );
@@ -1225,6 +1261,7 @@ interface SprintKanbanBoardProps {
 const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, projectId, sprintId }) => {
   const router = useRouter();
   const [sprint, setSprint] = useState<any>(null);
+  const [project, setProject] = useState<any>(null);
   const [columns, setColumns] = useState<KanbanColumn[]>([]);
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
@@ -1320,7 +1357,23 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
   useEffect(() => {
     fetchSprintData();
     fetchUsers();
+    fetchProjectData();
   }, []);
+  
+  // Fetch project data to check if it's closed
+  const fetchProjectData = async () => {
+    try {
+      const projectData = await projectManagementApi.getProjectWithSprintsAndTasks(projectId);
+      setProject(projectData);
+    } catch (error) {
+      console.error('Error fetching project data:', error);
+    }
+  };
+  
+  // Check if project is closed (approved or canceled)
+  const isProjectClosed = () => {
+    return project?.status === 'approved' || project?.status === 'canceled' || project?.status === 'cancelled';
+  };
 
   // Load comment counts after columns are loaded
   useEffect(() => {
@@ -1512,6 +1565,16 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
   };
 
   const onDragEnd = async (result: any) => {
+    // Prevent drag & drop if project is closed
+    if (isProjectClosed()) {
+      showNotification(
+        'error',
+        lang === 'ar' ? 'مشروع مغلق' : 'Project Closed',
+        lang === 'ar' ? 'لا يمكن تحريك المهام في مشروع مغلق' : 'Cannot move tasks in a closed project'
+      );
+      return;
+    }
+    
     // Prevent drag & drop if sprint is closed
     if (sprint?.is_closed) {
       showNotification(
@@ -1621,6 +1684,16 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
   };
 
   const handleAddTask = (columnId: number) => {
+    // Prevent adding tasks if project is closed
+    if (isProjectClosed()) {
+      showNotification(
+        'error',
+        lang === 'ar' ? 'مشروع مغلق' : 'Project Closed',
+        lang === 'ar' ? 'لا يمكن إضافة مهام في مشروع مغلق' : 'Cannot add tasks in a closed project'
+      );
+      return;
+    }
+    
     setTaskDialog({
       open: true,
       mode: 'add',
@@ -1979,7 +2052,13 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
                     color: '#1976d2' 
                   } 
                 })}
-                sx={{ bgcolor: '#1976d2' }}
+                sx={{ 
+                  borderRadius: 1,
+                  px: 3,
+                  py: 1,
+                  minWidth: 'auto',
+                  whiteSpace: 'nowrap'
+                }}
               >
                 {lang === 'ar' ? 'إضافة حالة' : 'Add Status'}
               </Button>
@@ -2003,6 +2082,23 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
           {lang === 'ar' 
             ? '⚠️ هذا السباق مغلق - لا يمكن تحريك أو تعديل المهام. جميع المهام للعرض فقط.'
             : '⚠️ This sprint is closed - Tasks cannot be moved or edited. All tasks are read-only.'}
+        </Alert>
+      )}
+
+      {/* Project Closed Warning */}
+      {isProjectClosed() && (
+        <Alert 
+          severity="error" 
+          sx={{ 
+            mb: 3,
+            fontSize: '1rem',
+            fontWeight: 'bold',
+            '& .MuiAlert-icon': { fontSize: '1.5rem' }
+          }}
+        >
+          {lang === 'ar' 
+            ? '🔒 هذا المشروع مغلق - لا يمكن إضافة أو تحريك أو تعديل المهام. جميع المهام للعرض فقط.'
+            : '🔒 This project is closed - Tasks cannot be added, moved or edited. All tasks are read-only.'}
         </Alert>
       )}
 
@@ -2124,7 +2220,7 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
                       <IconButton
                         size="small"
                         onClick={() => handleAddTask(column.id)}
-                        disabled={sprint?.is_closed}
+                        disabled={sprint?.is_closed || isProjectClosed()}
                       >
                         <Add fontSize="small" />
                       </IconButton>
@@ -2206,6 +2302,7 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
         lang={lang}
         onCommentAdded={handleCommentAdded}
         showNotification={showNotification}
+        isReadOnly={isProjectClosed()}
       />
 
       {/* Task Dialog */}
