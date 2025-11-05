@@ -295,12 +295,12 @@ const Sidebar = ({ dict, lang }: { dict: any; lang: string }) => {
           id: 5.5,
           icon: <SupportAgentIcon />,
           title: dict.sidebar.customers_and_suppliers,
-          path: "contacts",
+          path: "customers",
           children: [
             {
               id: 1,
               title: dict.sidebar.contacts,
-              path: "accounting/contacts",
+              path: "accounting/customers",
             },
           ],
         },
