@@ -76,7 +76,12 @@ const Cards = ({ dict, projects, loading, lang = 'en', onEditProject, onAddProje
     }
   }, [loading]);
 
-  // Live countdown timer - updates every second
+  // Check if project is closed
+  const isProjectClosed = (status: string) => {
+    return status === 'approved' || status === 'canceled' || status === 'cancelled';
+  };
+
+  // Live countdown timer - updates every second (only for non-closed projects)
   useEffect(() => {
     const interval = setInterval(() => {
       setCurrentTime(Date.now());
@@ -128,6 +133,28 @@ const Cards = ({ dict, projects, loading, lang = 'en', onEditProject, onAddProje
       day: 'numeric',
       year: 'numeric'
     });
+  };
+
+  // Calculate project duration from start to end (for closed projects)
+  const getProjectDuration = (startDate: string, endDate: string) => {
+    if (!startDate || !endDate) return null;
+    
+    const start = new Date(startDate).getTime();
+    const end = new Date(endDate).getTime();
+    const diff = end - start;
+    
+    if (diff < 0) return null;
+    
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+    
+    // Format same as ProjectDetails: "0 يوم، 0 ساعة، 59 دقيقة"
+    if (lang === 'ar') {
+      return `${days} يوم، ${hours} ساعة، ${minutes} دقيقة`;
+    } else {
+      return `${days} days, ${hours} hours, ${minutes} minutes`;
+    }
   };
 
   // Calculate live countdown timer with format: 4days 01:59:48
@@ -355,10 +382,33 @@ const Cards = ({ dict, projects, loading, lang = 'en', onEditProject, onAddProje
                 }}
                 className="cursor-pointer relative"
               >
-                {/* Header - Timer and Menu in same row */}
+                {/* Header - Timer/Status and Menu in same row */}
                 <CardContent className="flex justify-between items-center" sx={{ pb: 0 }}>
-                  {/* Countdown Timer - Left/Right based on language */}
-                  {project.end_datetime && getTimeRemaining(project.end_datetime) ? (
+                  {/* Show Timer for active projects, Duration for closed projects */}
+                  {isProjectClosed(project.status) && project.start_datetime && project.end_datetime ? (
+                    <Box
+                      sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 0.5,
+                        px: 2,
+                        py: 0.75,
+                        borderRadius: 2,
+                        fontSize: '0.875rem',
+                        fontWeight: 700,
+                        boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
+                        bgcolor: project.status === 'approved' ? '#4caf50' : '#f44336',
+                        color: 'white',
+                        fontFamily: 'monospace',
+                      }}
+                    >
+                      <AccessTime sx={{ fontSize: 16 }} />
+                      <span>
+                        {lang === 'ar' ? 'إجمالي: ' : 'Total: '}
+                        {getProjectDuration(project.start_datetime, project.end_datetime)}
+                      </span>
+                    </Box>
+                  ) : project.end_datetime && getTimeRemaining(project.end_datetime) ? (
                     <Box
                       sx={{
                         display: 'flex',

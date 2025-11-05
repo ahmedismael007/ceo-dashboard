@@ -81,20 +81,7 @@ const Sidebar = ({ dict, lang }: { dict: any; lang: string }) => {
       title: dict.sidebar.project_management,
       icon: <ManageHistoryIcon />,
       path: "project-management",
-      categories: [
-        {
-          id: 3.1,
-          icon: <BadgeIcon />,
-          title: dict.sidebar.projects,
-          path: "project-management/projects",
-        },
-        {
-          id: 3.2,
-          title: "سجل العمليات",
-          icon: <AccountTreeIcon />,
-          path: "organizational-structure/organization-structure",
-        },
-      ],
+      
     },
     {
       id: 4,
@@ -496,7 +483,7 @@ const Sidebar = ({ dict, lang }: { dict: any; lang: string }) => {
         {/* Company */}
         <Avatar></Avatar>
       </div>
-      {openItem == 1 ? (
+      {openItem == 1 || openItem == 3 ? (
         <div
           className={`bg-slate-100 min-h-screen h-full overflow-y-auto text-nowrap overflow-x-hidden scrollbar-none py-3 transition-all duration-200 shrink-0 ms-[60px] w-[0px]`}
         ></div>
