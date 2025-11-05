@@ -234,11 +234,11 @@ const ProjectModal: React.FC<ProjectModalProps> = ({
   };
 
   const statusOptions = [
-    { value: 'pending', label: lang === 'ar' ? 'في الانتظار' : 'Pending' },
-    { value: 'in_progress', label: lang === 'ar' ? 'قيد التنفيذ' : 'In Progress' },
-    { value: 'active', label: lang === 'ar' ? 'نشط' : 'Active' },
+    { value: 'pending', label: lang === 'ar' ? 'معلق' : 'Pending' },
+    { value: 'in_progress', label: lang === 'ar' ? 'جاري العمل' : 'In Progress' },
     { value: 'completed', label: lang === 'ar' ? 'مكتمل' : 'Completed' },
-    { value: 'approved', label: lang === 'ar' ? 'معتمد' : 'Approved' },
+    { value: 'approved', label: lang === 'ar' ? 'مقبول' : 'Approved' },
+    { value: 'canceled', label: lang === 'ar' ? 'ملغي' : 'Canceled' },
   ];
 
   return (

@@ -312,9 +312,9 @@ class ProjectManagementApi {
         pending: projects.filter(p => p.status === 'pending').length,
         approved: projects.filter(p => p.status === 'approved').length,
         in_progress: projects.filter(p => p.status === 'in_progress').length,
-        cancelled: projects.filter(p => p.status === 'cancelled').length,
+        canceled: projects.filter(p => p.status === 'canceled' || p.status === 'cancelled').length,
+        cancelled: projects.filter(p => p.status === 'canceled' || p.status === 'cancelled').length, // Keep for backward compatibility
         completed: projects.filter(p => p.status === 'completed').length,
-        accepted: projects.filter(p => p.status === 'accepted').length,
       };
       
       return stats;
@@ -737,6 +737,51 @@ class ProjectManagementApi {
       }
     } catch (error) {
       console.error('Error deleting task comment:', error);
+      throw handleApiError(error);
+    }
+  }
+
+  // Project Review APIs
+  async closeProject(projectData: {
+    project_id: number;
+    final_status: 'approved' | 'canceled';
+    rating?: number;
+    review_notes?: string;
+  }): Promise<any> {
+    try {
+      const response = await fetch(`${API_BASE_URL}/projects/close`, {
+        method: 'POST',
+        headers: getApiHeaders(),
+        body: JSON.stringify(projectData),
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const data = await response.json();
+      return data.data;
+    } catch (error) {
+      console.error('Error closing project:', error);
+      throw handleApiError(error);
+    }
+  }
+
+  async getProjectReview(projectId: number): Promise<any> {
+    try {
+      const response = await fetch(`${API_BASE_URL}/projects/${projectId}/review`, {
+        method: 'GET',
+        headers: getApiHeaders(),
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const data = await response.json();
+      return data.data;
+    } catch (error) {
+      console.error('Error getting project review:', error);
       throw handleApiError(error);
     }
   }
