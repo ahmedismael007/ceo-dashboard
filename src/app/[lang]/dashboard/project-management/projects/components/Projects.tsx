@@ -96,12 +96,11 @@ const Projects = ({ dict, lang }: { dict: any; lang: string }) => {
             return status === 'approved';
           case 'in_progress':
             return status === 'in_progress';
+          case 'canceled':
           case 'cancelled':
-            return status === 'cancelled';
+            return status === 'canceled' || status === 'cancelled';
           case 'completed':
             return status === 'completed';
-          case 'accepted':
-            return status === 'accepted';
           // Legacy support
           case 'active':
             return status === 'active' || status === 'in_progress' || status === 'in-progress' || status === 'ongoing';
@@ -125,11 +124,11 @@ const Projects = ({ dict, lang }: { dict: any; lang: string }) => {
       textColor: "text-blue-700"
     },
     {
-      label: lang === 'ar' ? "مكتملة" : "Completed",
-      value: projectStats.completed || 0,
-      icon: <CheckCircle className="w-4 h-4 text-green-600" />,
-      color: "bg-green-50 border-green-200", 
-      textColor: "text-green-700"
+      label: lang === 'ar' ? "معلق" : "Pending",
+      value: projectStats.pending || 0,
+      icon: <AccessTime className="w-4 h-4 text-amber-600" />,
+      color: "bg-amber-50 border-amber-200",
+      textColor: "text-amber-700"
     },
     {
       label: lang === 'ar' ? "جاري العمل" : "In Progress",
@@ -139,22 +138,22 @@ const Projects = ({ dict, lang }: { dict: any; lang: string }) => {
       textColor: "text-indigo-700"
     },
     {
-      label: lang === 'ar' ? "معتمد" : "Approved",
+      label: lang === 'ar' ? "مكتمل" : "Completed",
+      value: projectStats.completed || 0,
+      icon: <CheckCircle className="w-4 h-4 text-sky-600" />,
+      color: "bg-sky-50 border-sky-200", 
+      textColor: "text-sky-700"
+    },
+    {
+      label: lang === 'ar' ? "مقبول" : "Approved",
       value: (projectStats as any).approved || 0,
-      icon: <CheckCircle className="w-4 h-4 text-teal-600" />,
-      color: "bg-teal-50 border-teal-200", 
-      textColor: "text-teal-700"
+      icon: <CheckCircle className="w-4 h-4 text-green-600" />,
+      color: "bg-green-50 border-green-200", 
+      textColor: "text-green-700"
     },
     {
-      label: lang === 'ar' ? "معلقة" : "Pending",
-      value: projectStats.pending || 0,
-      icon: <AccessTime className="w-4 h-4 text-amber-600" />,
-      color: "bg-amber-50 border-amber-200",
-      textColor: "text-amber-700"
-    },
-    {
-      label: lang === 'ar' ? "ملغي" : "Cancelled",
-      value: (projectStats as any).cancelled || 0,
+      label: lang === 'ar' ? "ملغي" : "Canceled",
+      value: (projectStats as any).canceled || (projectStats as any).cancelled || 0,
       icon: <BarChart className="w-4 h-4 text-red-600" />,
       color: "bg-red-50 border-red-200",
       textColor: "text-red-700"
@@ -344,15 +343,14 @@ const Projects = ({ dict, lang }: { dict: any; lang: string }) => {
             <div className="flex items-center gap-2 flex-wrap">
               {[
                 { value: 'all', label: lang === 'ar' ? 'الكل' : 'All', count: projectStats.total },
-                { value: 'pending', label: lang === 'ar' ? 'معلقة' : 'Pending', count: projectStats.pending },
-                { value: 'approved', label: lang === 'ar' ? 'معتمد' : 'Approved', count: projectStats.approved },
+                { value: 'pending', label: lang === 'ar' ? 'معلق' : 'Pending', count: projectStats.pending },
                 { value: 'in_progress', label: lang === 'ar' ? 'جاري العمل' : 'In Progress', count: projectStats.in_progress },
-                { value: 'cancelled', label: lang === 'ar' ? 'ملغي' : 'Cancelled', count: projectStats.cancelled },
-                { value: 'completed', label: lang === 'ar' ? 'مكتملة' : 'Completed', count: projectStats.completed },
-                { value: 'accepted', label: lang === 'ar' ? 'مقبول' : 'Accepted', count: projectStats.accepted },
+                { value: 'completed', label: lang === 'ar' ? 'مكتمل' : 'Completed', count: projectStats.completed },
+                { value: 'approved', label: lang === 'ar' ? 'مقبول' : 'Approved', count: (projectStats as any).approved || 0 },
+                { value: 'canceled', label: lang === 'ar' ? 'ملغي' : 'Canceled', count: (projectStats as any).canceled || projectStats.cancelled || 0 },
                 // Add all other statuses dynamically
                 ...allStatuses
-                  .filter(status => !['pending', 'approved', 'in_progress', 'cancelled', 'completed', 'accepted'].includes(status))
+                  .filter(status => !['pending', 'approved', 'in_progress', 'canceled', 'cancelled', 'completed', 'accepted'].includes(status))
                   .map(status => ({
                     value: status,
                     label: status.charAt(0).toUpperCase() + status.slice(1).replace('_', ' '),
