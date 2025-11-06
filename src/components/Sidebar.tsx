@@ -32,6 +32,7 @@ import { Avatar, IconButton, Tooltip, Typography } from "@mui/material";
 import { usePathname, useRouter } from "next/navigation";
 import Image from "next/image";
 import { rtlTheme } from "@/providers/DirectionProvider";
+import path from "path";
 
 const Sidebar = ({ dict, lang }: { dict: any; lang: string }) => {
   const router = useRouter();
@@ -106,6 +107,7 @@ const Sidebar = ({ dict, lang }: { dict: any; lang: string }) => {
             {
               id: 3,
               title: "طلبات التوظيف",
+              path : "hr/employment/job-applications"
             },
             {
               id: 4,
