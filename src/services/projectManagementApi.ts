@@ -1,7 +1,7 @@
 // API service for project management backend
 import { getApiHeaders, handleApiError } from '@/lib/utils/api';
 
-const API_BASE_URL = 'http://127.0.0.1:8000/api';
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export interface Project {
   id: number;
@@ -72,8 +72,10 @@ export interface User {
   last_name: string;
   username: string;
   email: string;
-  created_at: string;
-  updated_at: string;
+  name?: string; // Computed field for backward compatibility
+  avatar?: string;
+  created_at?: string;
+  updated_at?: string;
 }
 
 interface ApiResponse<T> {
@@ -259,6 +261,47 @@ class ProjectManagementApi {
   async getAllUsers(): Promise<User[]> {
     const response = await this.fetchApi<User[]>('/users');
     return response.data;
+  }
+
+  async getLimitedUsers(limit: number = 10): Promise<User[]> {
+    const response = await this.fetchApi<User[]>(`/users?limit=${limit}`);
+    return response.data;
+  }
+
+  async getUsersPaginated(page: number = 1, perPage: number = 20, search: string = ''): Promise<{
+    data: User[];
+    current_page: number;
+    last_page: number;
+    per_page: number;
+    total: number;
+    from: number;
+    to: number;
+  }> {
+    try {
+      const params = new URLSearchParams({
+        page: page.toString(),
+        per_page: perPage.toString(),
+      });
+      
+      if (search) {
+        params.append('search', search);
+      }
+
+      const response = await fetch(`${API_BASE_URL}/users?${params.toString()}`, {
+        headers: getApiHeaders(),
+        mode: 'cors',
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const result = await response.json();
+      return result.data;
+    } catch (error) {
+      console.error('Error fetching paginated users:', error);
+      throw handleApiError(error);
+    }
   }
 
   async getLatestUsers(): Promise<User[]> {

@@ -63,6 +63,7 @@ import { projectManagementApi, User } from '@/services/projectManagementApi';
 import { isBackendAvailable } from '@/lib/utils/api';
 import { useRouter } from 'next/navigation';
 import FileUpload from '@/components/FileUpload';
+import { UserAutocomplete } from '@/components/UserAutocomplete';
 
 // Enhanced Task Interface
 interface Task {
@@ -306,8 +307,6 @@ const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({
     if (!editingTask) return;
 
     try {
-      console.log('Saving task with files:', uploadedFiles.length);
-      
       // Update task with new files using the correct API method
       const updatedTask = await projectManagementApi.updateTask(
         editingTask.id,
@@ -323,9 +322,7 @@ const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({
         uploadedFiles // Pass files array directly
       );
       
-      console.log('Task updated successfully:', updatedTask);
-      
-      // Update parent component
+      // Update parent component (this will refresh the data in background)
       onUpdate(updatedTask);
       
       // Reset files
@@ -747,29 +744,24 @@ const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({
               }}>
                 <Typography variant="subtitle2" gutterBottom>Task Details</Typography>
                 
-                <FormControl fullWidth sx={{ mt: 3, mb: 2 }} size="small">
-                  <InputLabel sx={{ mb: 1 }}>Assignee</InputLabel>
-                  <Select
-                    value={editingTask.assignee_id || ''}
-                    onChange={(e) => setEditingTask({
+                <Box sx={{ mt: 3, mb: 2 }}>
+                  <Typography variant="subtitle2" sx={{ mb: 1 }}>
+                    {lang === 'ar' ? 'المسؤول' : 'Assignee'}
+                  </Typography>
+                  <UserAutocomplete
+                    value={editingTask.assignee || null}
+                    onChange={(user) => setEditingTask({
                       ...editingTask,
-                      assignee_id: e.target.value as number
+                      assignee_id: user?.id || undefined,
+                      assignee: user || undefined
                     })}
+                    label=""
+                    placeholder={lang === 'ar' ? 'ابحث عن مستخدم...' : 'Search for a user...'}
+                    lang={lang}
+                    size="small"
                     disabled={isReadOnly}
-                  >
-                    <SelectMenuItem value="">Unassigned</SelectMenuItem>
-                    {users.map((user) => (
-                      <SelectMenuItem key={user.id} value={user.id}>
-                        <Box display="flex" alignItems="center" gap={1}>
-                          <Avatar sx={{ width: 24, height: 24 }}>
-                            {user.first_name[0]}
-                          </Avatar>
-                          {user.first_name} {user.last_name}
-                        </Box>
-                      </SelectMenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
+                  />
+                </Box>
 
                 <FormControl fullWidth sx={{ mt: 3, mb: 2 }} size="small">
                   <InputLabel sx={{ mb: 1 }}>Priority</InputLabel>
@@ -1084,7 +1076,8 @@ const TaskCard: React.FC<TaskCardProps> = ({ task, onClick, users, lang, comment
     }
   };
 
-  const assignedUser = users.find(u => u.id === task.assignee_id);
+  // Get assigned user from task's assignee data or users array
+  const assignedUser = task.assignee || users.find(u => u.id === task.assignee_id);
 
   return (
     <Card 
@@ -1282,6 +1275,9 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
     columnId: null as number | null,
   });
 
+  // Selected assignee for task dialog
+  const [selectedAssignee, setSelectedAssignee] = useState<User | null>(null);
+
   // Task Files State
   const [taskFiles, setTaskFiles] = useState<File[]>([]);
   const [existingTaskFiles, setExistingTaskFiles] = useState<any[]>([]);
@@ -1356,7 +1352,6 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
 
   useEffect(() => {
     fetchSprintData();
-    fetchUsers();
     fetchProjectData();
   }, []);
   
@@ -1452,6 +1447,11 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
       
       // Fetch sprint with tasks
       const sprintData = await projectManagementApi.getSprintWithTasks(sprintId);
+      console.log('📊 Sprint data received:', sprintData);
+      console.log('📋 Tasks:', sprintData.tasks);
+      if (sprintData.tasks && sprintData.tasks.length > 0) {
+        console.log('👤 First task assignee:', sprintData.tasks[0].assignee);
+      }
       setSprint(sprintData);
 
       // Fetch project statuses
@@ -1481,14 +1481,8 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
     }
   };
 
-  const fetchUsers = async () => {
-    try {
-      const usersData = await projectManagementApi.getAllUsers();
-      setUsers(usersData);
-    } catch (error) {
-      console.error('Error fetching users:', error);
-    }
-  };
+  // Users will be loaded via UserAutocomplete component with infinite scroll
+  // No need to fetch all users upfront
 
   // Handle close sprint and start new
   const handleCloseSprintAndStartNew = async () => {
@@ -1670,15 +1664,15 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
     }
   };
 
-  const handleTaskUpdate = (updatedTask: Task) => {
-    const newColumns = columns.map(column => ({
-      ...column,
-      tasks: column.tasks.map(task => 
-        task.id === updatedTask.id ? updatedTask : task
-      ),
-    }));
-    setColumns(newColumns);
+  const handleTaskUpdate = async (updatedTask: Task) => {
+    console.log('Task updated, refreshing data...', updatedTask);
+    console.log('Updated task assignee:', updatedTask.assignee);
+    
+    // Close modal first
     setTaskDetailsModal({ open: false, task: null });
+    
+    // Refresh sprint data to get latest data from server
+    await refreshSprintData();
   };
 
   const handleTaskDelete = async () => {
@@ -1750,7 +1744,6 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
         console.log('Creating task with files:', taskFiles.length);
         
         const newTask = await projectManagementApi.createTask(taskData, taskFiles);
-        console.log('Task created successfully:', newTask);
         
         // Close the dialog first
         setTaskDialog({ open: false, mode: 'add', task: null, columnId: null });
@@ -1759,16 +1752,8 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
         setTaskFiles([]);
         setExistingTaskFiles([]);
         
-        // Show success message
-        showNotification(
-          'success',
-          lang === 'ar' ? 'تم بنجاح!' : 'Success!',
-          lang === 'ar' ? 'تم إنشاء المهمة بنجاح!' : 'Task created successfully!'
-        );
-        
-        // Refresh the entire sprint data to get the updated tasks from database
+        // Refresh the entire sprint data in background (real-time feel)
         await refreshSprintData();
-        console.log('Sprint data refreshed after task creation');
       } else if (taskDialog.mode === 'edit' && taskDialog.task?.id) {
         // Edit mode
         const taskData = {
@@ -1794,14 +1779,7 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
         setTaskFiles([]);
         setExistingTaskFiles([]);
         
-        // Show success message
-        showNotification(
-          'success',
-          lang === 'ar' ? 'تم بنجاح!' : 'Success!',
-          lang === 'ar' ? 'تم تحديث المهمة بنجاح!' : 'Task updated successfully!'
-        );
-        
-        // Refresh data
+        // Refresh data in background (real-time feel)
         await refreshSprintData();
       }
       
@@ -2388,33 +2366,29 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
                 description: { 
                   ...prev.task!.description!, 
                   en: e.target.value 
-                } 
+                }
               }
             }))}
             margin="dense"
           />
-          <FormControl fullWidth margin="dense">
-            <InputLabel>Assign to User</InputLabel>
-            <Select
-              value={taskDialog.task?.assignee_id || ''}
-              onChange={(e) => setTaskDialog(prev => ({
-                ...prev,
-                task: { ...prev.task!, assignee_id: e.target.value as number }
-              }))}
-            >
-              <SelectMenuItem value="">Unassigned</SelectMenuItem>
-              {users.map((user) => (
-                <SelectMenuItem key={user.id} value={user.id}>
-                  <Box display="flex" alignItems="center" gap={1}>
-                    <Avatar sx={{ width: 24, height: 24 }}>
-                      {user.first_name[0]}
-                    </Avatar>
-                    {user.first_name} {user.last_name} ({user.username})
-                  </Box>
-                </SelectMenuItem>
-              ))}
-            </Select>
-          </FormControl>
+          
+          <Box sx={{ mt: 1, mb: 1 }}>
+            <UserAutocomplete
+              value={selectedAssignee}
+              onChange={(user) => {
+                setSelectedAssignee(user);
+                setTaskDialog(prev => ({
+                  ...prev,
+                  task: { ...prev.task!, assignee_id: user?.id || undefined }
+                }));
+              }}
+              label={lang === 'ar' ? 'المسؤول' : 'Assignee'}
+              placeholder={lang === 'ar' ? 'ابحث عن مستخدم...' : 'Search for a user...'}
+              lang={lang}
+              size="small"
+            />
+          </Box>
+          
           <FormControl fullWidth margin="dense">
             <InputLabel>Priority</InputLabel>
             <Select
