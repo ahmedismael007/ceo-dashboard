@@ -391,7 +391,7 @@ const Cards = ({ dict, projects, loading, lang = 'en', onEditProject, onAddProje
                     >
                       <AccessTime sx={{ fontSize: 16 }} />
                       <span>
-                        {lang === 'ar' ? 'إجمالي: ' : 'Total: '}
+                        {dict.project_management.total}
                         {getProjectDuration(project.start_datetime, project.end_datetime)}
                       </span>
                     </Box>
@@ -517,7 +517,7 @@ const Cards = ({ dict, projects, loading, lang = 'en', onEditProject, onAddProje
                     {/* User count and Add button */}
                     <div className="flex items-center ml-6 mr-3 gap-2">
                       <span className="text-sm text-gray-600">
-                        {project.users?.length || 0} {lang === 'ar' ? 'مستخدم' : 'users'}
+                        {project.users?.length || 0} {dict.project_management.users}
                       </span>
                       <Add
                         sx={{ height: 24, width: 24, cursor: 'pointer', ml: 1 }}
@@ -556,7 +556,7 @@ const Cards = ({ dict, projects, loading, lang = 'en', onEditProject, onAddProje
           <ListItemIcon>
             <Edit fontSize="small" />
           </ListItemIcon>
-          <ListItemText primary={lang === 'ar' ? 'تعديل' : 'Edit'} />
+          <ListItemText primary={dict.project_management.edit} />
         </MenuItem>
       </Menu>
       
@@ -585,8 +585,8 @@ const Cards = ({ dict, projects, loading, lang = 'en', onEditProject, onAddProje
                 handleAddUserToProject(user.id);
               }
             }}
-            label={lang === 'ar' ? 'اختر مستخدم' : 'Select User'}
-            placeholder={lang === 'ar' ? 'ابحث عن مستخدم...' : 'Search for a user...'}
+            label={dict.project_management.select_user}
+            placeholder={dict.project_management.search_for_user}
             excludeUserIds={selectedProjectForUsers?.users?.map(u => u.id) || []}
             lang={lang}
             size="small"
@@ -626,13 +626,13 @@ const Cards = ({ dict, projects, loading, lang = 'en', onEditProject, onAddProje
             </ListItemIcon>
             <ListItemText 
               primary={`${user.first_name} ${user.last_name}`}
-              secondary={lang === 'ar' ? 'اضغط للإزالة' : 'Click to remove'}
+              secondary={dict.project_management.click_to_remove}
             />
           </MenuItem>
         ))}
         {(!selectedProjectForShowUsers?.users || selectedProjectForShowUsers.users.length === 0) && (
           <MenuItem disabled>
-            <ListItemText primary={lang === 'ar' ? 'لا يوجد مستخدمين' : 'No users found'} />
+            <ListItemText primary={dict.project_management.no_users_found} />
           </MenuItem>
         )}
       </Menu>
@@ -649,7 +649,7 @@ const Cards = ({ dict, projects, loading, lang = 'en', onEditProject, onAddProje
         }}
       >
         <DialogTitle sx={{ pb: 1, fontWeight: 600 }}>
-          {lang === 'ar' ? 'تأكيد الإزالة' : 'Confirm Removal'}
+          {dict.project_management.confirm_removal}
         </DialogTitle>
         <DialogContent sx={{ pb: 2 }}>
           <div className="flex items-center gap-3 mb-3">
@@ -680,7 +680,7 @@ const Cards = ({ dict, projects, loading, lang = 'en', onEditProject, onAddProje
             variant="outlined"
             sx={{ borderRadius: 2 }}
           >
-            {lang === 'ar' ? 'إلغاء' : 'Cancel'}
+            {dict.common.cancel}
           </Button>
           <Button 
             onClick={handleConfirmRemove}
@@ -688,7 +688,7 @@ const Cards = ({ dict, projects, loading, lang = 'en', onEditProject, onAddProje
             color="error"
             sx={{ borderRadius: 2 }}
           >
-            {lang === 'ar' ? 'إزالة' : 'Remove'}
+            {dict.project_management.remove}
           </Button>
         </DialogActions>
       </Dialog>

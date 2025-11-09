@@ -24,9 +24,10 @@ interface SprintCardsProps {
   sprints: Sprint[];
   loading: boolean;
   lang?: string;
+  dict: any;
 }
 
-const SprintCards = ({ sprints, loading, lang = 'en' }: SprintCardsProps) => {
+const SprintCards = ({ sprints, loading, lang = 'en', dict }: SprintCardsProps) => {
   const params = useParams();
   
   const getStatusColor = (status: string) => {
@@ -168,7 +169,7 @@ const SprintCards = ({ sprints, loading, lang = 'en' }: SprintCardsProps) => {
               <CardContent className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
                   <Chip
-                    label={`${sprint.tasks?.length || 0} ${lang === 'ar' ? 'مهام' : 'Tasks'}`}
+                    label={`${sprint.tasks?.length || 0} ${dict.project_management.tasks}`}
                     size="small"
                     sx={{
                       bgcolor: 'rgba(59, 130, 246, 0.1)',
@@ -178,7 +179,7 @@ const SprintCards = ({ sprints, loading, lang = 'en' }: SprintCardsProps) => {
                   />
                   {sprint.tasks && sprint.tasks.length > 0 && (
                     <Chip
-                      label={`${sprint.tasks.filter((task: any) => task.status === 'completed').length} ${lang === 'ar' ? 'مكتملة' : 'Done'}`}
+                      label={`${sprint.tasks.filter((task: any) => task.status === 'completed').length} ${dict.project_management.done}`}
                       size="small"
                       sx={{
                         bgcolor: 'rgba(34, 197, 94, 0.1)',

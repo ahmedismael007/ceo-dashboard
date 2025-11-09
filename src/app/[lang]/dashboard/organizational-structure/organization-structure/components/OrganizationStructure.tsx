@@ -159,7 +159,7 @@ export default function OrganizationStructure({
         setJobsDialogVisible(false);
 
         // Show user-friendly error message
-        alert(`خطأ في تحميل وظائف القسم: ${data.message || "خطأ غير معروف"}`);
+        alert(`${dict?.errors?.loading_jobs_error}: ${data.message || dict?.errors?.unknown_error}`);
       }
     } catch (error) {
       console.error("Error fetching department jobs:", error);
@@ -169,7 +169,7 @@ export default function OrganizationStructure({
       setJobsDialogVisible(false);
 
       // Show network error message
-      alert("خطأ في الاتصال بالخادم. يرجى المحاولة مرة أخرى.");
+      alert(`${dict?.errors?.network_error}. ${dict?.errors?.try_again}`);
     } finally {
       setIsLoadingJobs(false);
     }
@@ -552,10 +552,10 @@ export default function OrganizationStructure({
         console.log("🔍 Creating fallback admin user option");
         const fallbackUsers = [
           {
-            label: "مدير النظام (افتراضي)",
+            label: dict?.org_structure?.default_admin || "System Admin (Default)",
             value: 1,
             email: "admin@company.com",
-            name: "مدير النظام",
+            name: dict?.org_structure?.default_admin || "System Admin",
           },
         ];
         setUsers(fallbackUsers);
@@ -628,9 +628,7 @@ export default function OrganizationStructure({
       const finalManagerId = currentManagerId || fallbackManagerId;
 
       if (!finalManagerId) {
-        alert(
-          "لا يمكن نقل القسم: لا يوجد مستخدمين في النظام. يرجى إضافة مستخدمين أولاً."
-        );
+        alert(dict?.errors?.cannot_move_no_users);
         return;
       }
 
@@ -1273,21 +1271,16 @@ export default function OrganizationStructure({
               options={users}
               placeholder={
                 isLoadingUsers
-                  ? "جاري تحميل المستخدمين..."
-                  : dict?.org_structure?.select_manager || "اختر المدير"
+                  ? dict?.org_structure?.loading_users
+                  : usersError
+                  ? dict?.errors?.loading_users_error
+                  : dict?.org_structure?.no_users_found
               }
               className="w-full"
               showClear
               filter
               filterBy="label"
               disabled={isLoadingUsers || users.length === 0}
-              emptyMessage={
-                isLoadingUsers
-                  ? "جاري تحميل المستخدمين..."
-                  : usersError
-                  ? "خطأ في تحميل المستخدمين"
-                  : dict?.org_structure?.no_users_found || "لا توجد مستخدمين"
-              }
             />
           </div>
         </div>

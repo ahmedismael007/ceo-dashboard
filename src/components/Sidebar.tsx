@@ -71,7 +71,7 @@ const Sidebar = ({ dict, lang }: { dict: any; lang: string }) => {
         },
         {
           id: 2.4,
-          title: "الفروع",
+          title: dict.sidebar.branches,
           icon: <ApartmentIcon />,
           path: "branches",
         },
