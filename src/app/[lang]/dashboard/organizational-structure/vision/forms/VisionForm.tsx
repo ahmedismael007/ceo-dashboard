@@ -77,7 +77,7 @@ const VisionForm: React.FC<VisionFormProps> = ({
       // Validate file type
       if (!file.type.startsWith("image/")) {
         setSnackbar({
-          message: "يرجى اختيار ملف صورة صحيح",
+          message: dict.validation.invalid_image_file,
           severity: "error",
         });
         return;
@@ -86,7 +86,7 @@ const VisionForm: React.FC<VisionFormProps> = ({
       // Validate file size (max 5MB)
       if (file.size > 5 * 1024 * 1024) {
         setSnackbar({
-          message: "حجم الصورة يجب أن يكون أقل من 5 ميجابايت",
+          message: dict.validation.image_size_limit,
           severity: "error",
         });
         return;
@@ -164,7 +164,7 @@ const VisionForm: React.FC<VisionFormProps> = ({
     id: vision?.id,
     onSuccess: (res: any) => {
       setSnackbar({
-        message: res.messages?.[lang] || "تم الحفظ بنجاح ✅",
+        message: res.messages?.[lang] || dict.messages.saved_successfully,
         severity: "success",
       });
 
@@ -175,7 +175,7 @@ const VisionForm: React.FC<VisionFormProps> = ({
     },
     onError: (error: AxiosError<any>) => {
       setSnackbar({
-        message: error.response?.data?.message || "Something went wrong 😢",
+        message: error.response?.data?.message || dict.messages.something_went_wrong,
         severity: "error",
       });
     },
@@ -190,7 +190,7 @@ const VisionForm: React.FC<VisionFormProps> = ({
     id: undefined,
     onSuccess: (res: any) => {
       setSnackbar({
-        message: res.messages?.[lang] || "تم الحفظ بنجاح ✅",
+        message: res.messages?.[lang] || dict.messages.saved_successfully,
         severity: "success",
       });
 
@@ -201,7 +201,7 @@ const VisionForm: React.FC<VisionFormProps> = ({
     },
     onError: (error: AxiosError<any>) => {
       setSnackbar({
-        message: error.response?.data?.message || "Something went wrong 😢",
+        message: error.response?.data?.message || dict.messages.something_went_wrong,
         severity: "error",
       });
     },
@@ -247,7 +247,7 @@ const VisionForm: React.FC<VisionFormProps> = ({
           sx={{ mb: 1.5, display: "flex", alignItems: "center", gap: 1 }}
         >
           <ImageIcon />
-          {dict?.attributes?.image || "صورة الرؤية"}
+          {dict?.attributes?.vision_image || dict?.attributes?.image}
         </Typography>
 
         {/* Image Preview - Only show if there's an actual image */}
@@ -270,7 +270,7 @@ const VisionForm: React.FC<VisionFormProps> = ({
               onClick={handleRemoveImage}
               sx={{ mt: 0.5 }}
             >
-              {dict?.buttons?.remove || "إزالة الصورة"}
+              {dict?.buttons?.remove_image || dict?.buttons?.remove}
             </Button>
           </Box>
         )}
@@ -300,8 +300,8 @@ const VisionForm: React.FC<VisionFormProps> = ({
           }}
         >
           {imagePreview
-            ? dict?.buttons?.change_image || "تغيير الصورة"
-            : dict?.buttons?.upload_image || "اختر صورة للرؤية"}
+            ? dict?.buttons?.change_image
+            : dict?.buttons?.upload_image}
         </Button>
 
         <Typography
@@ -309,8 +309,7 @@ const VisionForm: React.FC<VisionFormProps> = ({
           color="textSecondary"
           sx={{ mt: 0.5, display: "block" }}
         >
-          {dict?.validation?.image_requirements ||
-            "الحد الأقصى: 5 ميجابايت. الصيغ المدعومة: JPG, PNG, GIF"}
+          {dict?.validation?.image_requirements}
         </Typography>
       </Box>
 

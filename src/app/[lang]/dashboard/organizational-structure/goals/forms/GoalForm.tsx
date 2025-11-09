@@ -71,7 +71,7 @@ const GoalForm: React.FC<VisionFormProps> = ({ dict, lang, goal, onSaved }) => {
       // Validate file type
       if (!file.type.startsWith("image/")) {
         setSnackbar({
-          message: "يرجى اختيار ملف صورة صحيح",
+          message: dict.validation.invalid_image_file,
           severity: "error",
         });
         return;
@@ -80,7 +80,7 @@ const GoalForm: React.FC<VisionFormProps> = ({ dict, lang, goal, onSaved }) => {
       // Validate file size (max 5MB)
       if (file.size > 5 * 1024 * 1024) {
         setSnackbar({
-          message: "حجم الصورة يجب أن يكون أقل من 5 ميجابايت",
+          message: dict.validation.image_size_limit,
           severity: "error",
         });
         return;
@@ -160,7 +160,7 @@ const GoalForm: React.FC<VisionFormProps> = ({ dict, lang, goal, onSaved }) => {
     id: undefined,
     onSuccess: (res: any) => {
       setSnackbar({
-        message: res.messages?.[lang] || "تم الحفظ بنجاح ✅",
+        message: res.messages?.[lang] || dict.messages.saved_successfully,
         severity: "success",
       });
 
@@ -171,7 +171,7 @@ const GoalForm: React.FC<VisionFormProps> = ({ dict, lang, goal, onSaved }) => {
     },
     onError: (error: AxiosError<any>) => {
       setSnackbar({
-        message: error.response?.data?.message || "Something went wrong 😢",
+        message: error.response?.data?.message || dict.messages.something_went_wrong,
         severity: "error",
       });
     },
@@ -239,7 +239,7 @@ const GoalForm: React.FC<VisionFormProps> = ({ dict, lang, goal, onSaved }) => {
           sx={{ mb: 1.5, display: "flex", alignItems: "center", gap: 1 }}
         >
           <ImageIcon />
-          {dict?.attributes?.image || "صورة الهدف"}
+          {dict?.attributes?.goal_image || dict?.attributes?.image}
         </Typography>
 
         {/* Image Preview - Only show if there's an actual image */}
@@ -262,14 +262,13 @@ const GoalForm: React.FC<VisionFormProps> = ({ dict, lang, goal, onSaved }) => {
               onClick={handleRemoveImage}
               sx={{ mt: 0.5 }}
             >
-              {dict?.buttons?.remove || "إزالة الصورة"}
+              {dict?.buttons?.remove_image || dict?.buttons?.remove}
             </Button>
           </Box>
         )}
 
         {/* Upload Button */}
         <input
-          type="file"
           accept="image/*"
           onChange={handleImageSelect}
           style={{ display: "none" }}
@@ -292,8 +291,8 @@ const GoalForm: React.FC<VisionFormProps> = ({ dict, lang, goal, onSaved }) => {
           }}
         >
           {imagePreview
-            ? dict?.buttons?.change_image || "تغيير الصورة"
-            : dict?.buttons?.upload_image || "اختر صورة للهدف"}
+            ? dict?.buttons?.change_image
+            : dict?.buttons?.upload_image}
         </Button>
 
         <Typography
@@ -301,8 +300,7 @@ const GoalForm: React.FC<VisionFormProps> = ({ dict, lang, goal, onSaved }) => {
           color="textSecondary"
           sx={{ mt: 0.5, display: "block" }}
         >
-          {dict?.validation?.image_requirements ||
-            "الحد الأقصى: 5 ميجابايت. الصيغ المدعومة: JPG, PNG, GIF"}
+          {dict?.validation?.image_requirements}
         </Typography>
       </Box>
 

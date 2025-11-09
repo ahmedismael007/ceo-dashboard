@@ -20,6 +20,7 @@ export interface Project {
   end_datetime: string;
   estimated_datetime: string;
   status: string;
+  notes?: string;
   created_at: string;
   updated_at: string;
   sprints?: Sprint[];
