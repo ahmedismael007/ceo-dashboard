@@ -122,6 +122,7 @@ interface TaskDetailsModalProps {
   onDelete: () => Promise<void>;
   users: User[];
   lang: string;
+  dict: any;
   onCommentAdded?: (taskId: number, newCount: number) => void;
   showNotification: (type: 'success' | 'error', title: string, message: string) => void;
   isReadOnly?: boolean; // Add read-only mode for closed projects
@@ -136,6 +137,7 @@ const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({
   onDelete,
   users,
   lang,
+  dict,
   onCommentAdded,
   showNotification,
   isReadOnly = false,
@@ -209,8 +211,8 @@ const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({
         console.error('Error deleting file:', error);
         showNotification(
           'error',
-          lang === 'ar' ? 'خطأ' : 'Error',
-          lang === 'ar' ? 'فشل حذف الملف' : 'Failed to delete file'
+          dict.project_management.error,
+          dict.project_management.failed_to_delete_file
         );
       }
     } else {
@@ -334,8 +336,8 @@ const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({
       console.error('Error updating task:', error);
       showNotification(
         'error',
-        lang === 'ar' ? 'خطأ' : 'Error',
-        lang === 'ar' ? 'فشل تحديث المهمة' : 'Failed to update task'
+        dict.project_management.error,
+        dict.project_management.failed_to_update_task
       );
     }
   };
@@ -393,7 +395,7 @@ const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({
       await onDelete(); // Call parent's delete handler to refresh data
     } catch (error) {
       console.error('Error deleting task:', error);
-      alert(lang === 'ar' ? 'حدث خطأ أثناء حذف المهمة' : 'Error deleting task');
+      alert(dict.project_management.error + ': ' + dict.project_management.delete_task);
     }
   };
 
@@ -561,11 +563,11 @@ const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({
             {/* Files Section */}
             <Box mt={4} sx={{ px: 1 }}>
               <Typography variant="h6" gutterBottom sx={{ mb: 2 }}>
-                {lang === 'ar' ? 'الملفات المرفقة' : 'Attached Files'} ({existingMedia.length + uploadedFiles.length})
+                {dict.project_management.attached_files} ({existingMedia.length + uploadedFiles.length})
               </Typography>
               
               <Typography variant="caption" color="text.secondary" sx={{ mb: 2, display: 'block' }}>
-                {lang === 'ar' ? 'يمكنك رفع أي عدد من الملفات بأي حجم' : 'Upload unlimited files of any size'}
+                {dict.project_management.upload_unlimited_files}
               </Typography>
               
               {/* File Upload */}
@@ -586,7 +588,7 @@ const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({
                       startIcon={<AttachFile />}
                       sx={{ borderRadius: 0 }}
                     >
-                      {lang === 'ar' ? 'إرفاق ملفات' : 'Attach Files'}
+                      {dict.project_management.attach_files}
                     </Button>
                   </label>
                 </Box>
@@ -596,7 +598,7 @@ const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({
               {existingMedia.length > 0 && (
                 <Box sx={{ mb: 2 }}>
                   <Typography variant="subtitle2" gutterBottom>
-                    {lang === 'ar' ? 'الملفات الموجودة:' : 'Existing Files:'}
+                    {dict.project_management.existing_files}
                   </Typography>
                   {existingMedia.map((file, index) => (
                     <Box key={index} sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1, p: 1, bgcolor: '#f0f0f0', borderRadius: 1 }}>
@@ -607,7 +609,7 @@ const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({
                       <IconButton 
                         size="small" 
                         onClick={() => window.open(typeof file === 'string' ? file : file.url, '_blank')}
-                        title={lang === 'ar' ? 'تحميل' : 'Download'}
+                        title={dict.project_management.download}
                       >
                         <GetApp fontSize="small" />
                       </IconButton>
@@ -625,7 +627,7 @@ const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({
               {uploadedFiles.length > 0 && (
                 <Box sx={{ mb: 2 }}>
                   <Typography variant="subtitle2" gutterBottom>
-                    {lang === 'ar' ? 'ملفات جديدة:' : 'New Files:'}
+                    {dict.project_management.new_files}
                   </Typography>
                   {uploadedFiles.map((file, index) => (
                     <Box key={index} sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1, p: 1, bgcolor: '#e8f5e8', borderRadius: 1 }}>
@@ -742,21 +744,19 @@ const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({
                 msOverflowStyle: 'none',
                 scrollbarWidth: 'none'
               }}>
-                <Typography variant="subtitle2" gutterBottom>Task Details</Typography>
                 
                 <Box sx={{ mt: 3, mb: 2 }}>
                   <Typography variant="subtitle2" sx={{ mb: 1 }}>
-                    {lang === 'ar' ? 'المسؤول' : 'Assignee'}
+                    {dict.project_management.assignee}
                   </Typography>
                   <UserAutocomplete
                     value={editingTask.assignee || null}
                     onChange={(user) => setEditingTask({
                       ...editingTask,
-                      assignee_id: user?.id || undefined,
                       assignee: user || undefined
                     })}
                     label=""
-                    placeholder={lang === 'ar' ? 'ابحث عن مستخدم...' : 'Search for a user...'}
+                    placeholder={dict.project_management.search_user}
                     lang={lang}
                     size="small"
                     disabled={isReadOnly}
@@ -990,11 +990,11 @@ const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({
                 <Divider sx={{ my: 3 }} />
 
                 <Typography variant="caption" color="text.secondary">
-                  {lang === 'ar' ? 'تم الإنشاء: ' : 'Created: '}{new Date(task.created_at).toLocaleDateString()}
+                  {dict.project_management.created_at}: {new Date(task.created_at).toLocaleDateString()}
                 </Typography>
                 <br />
                 <Typography variant="caption" color="text.secondary">
-                  {lang === 'ar' ? 'تم التحديث: ' : 'Updated: '}{new Date(task.updated_at).toLocaleDateString()}
+                  {dict.project_management.updated_at}: {new Date(task.updated_at).toLocaleDateString()}
                 </Typography>
                 
                 {!isReadOnly && (
@@ -1012,7 +1012,7 @@ const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({
                         mt: 2 
                       }}
                     >
-                      {lang === 'ar' ? 'حذف المهمة' : 'Delete Task'}
+                      {dict.project_management.delete_task}
                     </Button>
                   </>
                 )}
@@ -1029,7 +1029,7 @@ const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({
           size="large"
           sx={{ borderRadius: 0 }}
         >
-          {isReadOnly ? (lang === 'ar' ? 'إغلاق' : 'Close') : 'Cancel'}
+          {isReadOnly ? dict.project_management.close : dict.project_management.cancel}
         </Button>
         {!isReadOnly && (
           <Button 
@@ -1052,10 +1052,11 @@ interface TaskCardProps {
   onClick: () => void;
   users: User[];
   lang: string;
+  dict: any;
   commentsCount?: number;
 }
 
-const TaskCard: React.FC<TaskCardProps> = ({ task, onClick, users, lang, commentsCount = 0 }) => {
+const TaskCard: React.FC<TaskCardProps> = ({ task, onClick, users, lang, dict, commentsCount = 0 }) => {
   console.log(`TaskCard ${task.id} - commentsCount:`, commentsCount);
   const getTaskTypeIcon = (type: string) => {
     switch (type) {
@@ -1172,7 +1173,7 @@ const TaskCard: React.FC<TaskCardProps> = ({ task, onClick, users, lang, comment
         >
           {assignedUser 
             ? `${assignedUser.first_name} ${assignedUser.last_name}` 
-            : (lang === 'ar' ? 'غير معين' : 'Unassigned')}
+            : dict.project_management.unassigned}
         </Typography>
 
         {/* Task Title - Arabic/English */}
@@ -1188,7 +1189,7 @@ const TaskCard: React.FC<TaskCardProps> = ({ task, onClick, users, lang, comment
             px: 1
           }}
         >
-          {task.title?.[lang as keyof typeof task.title] || task.title?.en || (lang === 'ar' ? 'مهمة بدون عنوان' : 'Untitled Task')}
+          {task.title?.[lang as keyof typeof task.title] || task.title?.en || dict.project_management.untitled_task}
         </Typography>
 
         {/* Files & Comments Count */}
@@ -1529,7 +1530,7 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
 
       showNotification(
         'success',
-        lang === 'ar' ? 'تم بنجاح' : 'Success',
+        dict.project_management.success,
         message
       );
 
@@ -1544,7 +1545,7 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
       console.error('Error closing sprint:', error);
       
       // Extract error message if available
-      let errorMessage = lang === 'ar' ? 'فشل إغلاق السباق' : 'Failed to close sprint';
+      let errorMessage = dict.project_management.failed_close_sprint;
       
       if (error?.message) {
         errorMessage += `: ${error.message}`;
@@ -1552,7 +1553,7 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
       
       showNotification(
         'error',
-        lang === 'ar' ? 'خطأ' : 'Error',
+        dict.project_management.error,
         errorMessage
       );
     }
@@ -1563,8 +1564,8 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
     if (isProjectClosed()) {
       showNotification(
         'error',
-        lang === 'ar' ? 'مشروع مغلق' : 'Project Closed',
-        lang === 'ar' ? 'لا يمكن تحريك المهام في مشروع مغلق' : 'Cannot move tasks in a closed project'
+        dict.project_management.project_closed,
+        dict.project_management.cannot_move_tasks_closed_project
       );
       return;
     }
@@ -1573,8 +1574,8 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
     if (sprint?.is_closed) {
       showNotification(
         'error',
-        lang === 'ar' ? 'سباق مغلق' : 'Sprint Closed',
-        lang === 'ar' ? 'لا يمكن تحريك المهام في سباق مغلق' : 'Cannot move tasks in a closed sprint'
+        dict.project_management.sprint_closed,
+        dict.project_management.cannot_move_tasks_closed_sprint
       );
       return;
     }
@@ -1605,10 +1606,10 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
             order: index + 1,
           }))
         );
-        showNotification('success', lang === 'ar' ? 'تم إعادة الترتيب' : 'Reordered', lang === 'ar' ? 'تم إعادة ترتيب الحالات بنجاح' : 'Statuses reordered successfully');
+        showNotification('success', dict.project_management.reordered, dict.project_management.statuses_reordered_successfully);
       } catch (error) {
         console.error('Error reordering columns:', error);
-        showNotification('error', lang === 'ar' ? 'خطأ' : 'Error', lang === 'ar' ? 'فشل إعادة ترتيب الحالات' : 'Failed to reorder statuses');
+        showNotification('error', dict.project_management.error, dict.project_management.failed_to_reorder_statuses);
         // Revert on error
         setColumns(columns);
       }
@@ -1686,8 +1687,8 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
     if (isProjectClosed()) {
       showNotification(
         'error',
-        lang === 'ar' ? 'مشروع مغلق' : 'Project Closed',
-        lang === 'ar' ? 'لا يمكن إضافة مهام في مشروع مغلق' : 'Cannot add tasks in a closed project'
+        dict.project_management.project_closed,
+        dict.project_management.cannot_add_tasks_closed_project
       );
       return;
     }
@@ -1734,8 +1735,8 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
         if (!taskData.title.ar && !taskData.title.en) {
           showNotification(
             'error',
-            lang === 'ar' ? 'خطأ في البيانات' : 'Validation Error',
-            lang === 'ar' ? 'يرجى إدخال عنوان المهمة' : 'Please enter task title'
+            dict.project_management.validation_error,
+            dict.project_management.please_enter_task_title
           );
           return;
         }
@@ -1787,8 +1788,8 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
       console.error('Error saving task:', error);
       showNotification(
         'error',
-        lang === 'ar' ? 'خطأ!' : 'Error!',
-        lang === 'ar' ? 'حدث خطأ أثناء إنشاء المهمة: ' + (error as Error).message : 'Error creating task: ' + (error as Error).message
+        dict.project_management.error,
+        dict.project_management.error_creating_task + (error as Error).message
       );
     }
   };
@@ -1806,8 +1807,8 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
     if (!statusDialog.status.name?.ar || !statusDialog.status.name?.en) {
       showNotification(
         'error',
-        lang === 'ar' ? 'خطأ في البيانات' : 'Validation Error',
-        lang === 'ar' ? 'يرجى ملء جميع الحقول المطلوبة' : 'Please fill all required fields'
+        dict.project_management.validation_error,
+        dict.project_management.please_fill_required_fields
       );
       return;
     }
@@ -1831,8 +1832,8 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
         
         showNotification(
           'success',
-          lang === 'ar' ? 'تم بنجاح!' : 'Success!',
-          lang === 'ar' ? 'تم إنشاء الحالة بنجاح!' : 'Status created successfully!'
+          dict.project_management.success,
+          dict.project_management.status_created_successfully
         );
         
         // Refresh the entire sprint data to get the updated statuses from database
@@ -1854,8 +1855,8 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
         
         showNotification(
           'success',
-          lang === 'ar' ? 'تم بنجاح!' : 'Success!',
-          lang === 'ar' ? 'تم تحديث الحالة بنجاح!' : 'Status updated successfully!'
+          dict.project_management.success,
+          dict.project_management.status_updated_successfully
         );
         
         // Refresh the entire sprint data to get the updated statuses from database
@@ -1870,8 +1871,8 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
       console.error('Error saving status:', error);
       showNotification(
         'error',
-        lang === 'ar' ? 'خطأ!' : 'Error!',
-        lang === 'ar' ? 'حدث خطأ أثناء حفظ الحالة: ' + (error as Error).message : 'Error saving status: ' + (error as Error).message
+        dict.project_management.error,
+        dict.project_management.error_saving_status + (error as Error).message
       );
     }
   };
@@ -1883,8 +1884,8 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
     if (columns.length <= 1) {
       showNotification(
         'error',
-        lang === 'ar' ? 'تحذير!' : 'Warning!',
-        lang === 'ar' ? 'لا يمكن حذف آخر حالة' : 'Cannot delete the last status'
+        dict.project_management.error,
+        dict.project_management.cannot_delete_last_status
       );
       return;
     }
@@ -1918,8 +1919,8 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
       
       showNotification(
         'success',
-        lang === 'ar' ? 'تم بنجاح!' : 'Success!',
-        lang === 'ar' ? 'تم حذف الحالة بنجاح!' : 'Status deleted successfully!'
+        dict.project_management.success,
+        dict.project_management.status_deleted_successfully
       );
       
       // Refresh the entire sprint data to get the updated statuses from database
@@ -1930,8 +1931,8 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
       console.error('Error deleting status:', error);
       showNotification(
         'error',
-        lang === 'ar' ? 'خطأ!' : 'Error!',
-        lang === 'ar' ? 'حدث خطأ أثناء حذف الحالة: ' + (error as Error).message : 'Error deleting status: ' + (error as Error).message
+        dict.project_management.error,
+        dict.project_management.error_deleting_status + (error as Error).message
       );
     }
   };
@@ -1941,7 +1942,7 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
       <Box display="flex" justifyContent="center" alignItems="center" height="400px">
         <CircularProgress />
         <Typography variant="h6" color="text.secondary" className="mt-4">
-          {lang === 'ar' ? 'جاري التحميل...' : 'Loading...'}
+          {dict.common.loading}
         </Typography>
       </Box>
     );
@@ -1987,14 +1988,14 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
               onClick={() => setCloseSprintDialog({ open: true, endDate: '' })}
               sx={{ borderColor: '#f57c00', color: '#f57c00' }}
             >
-              {lang === 'ar' ? 'إغلاق السباق وبدء جديد' : 'Close Sprint & Start New'}
+              {dict.project_management.close_sprint_start_new}
             </Button>
           )}
           
           {/* Sprint Closed Badge */}
           {sprint && sprint.is_closed && (
             <Chip 
-              label={lang === 'ar' ? 'سباق مغلق' : 'Sprint Closed'} 
+              label={dict.project_management.sprint_closed} 
               color="error" 
               size="medium"
             />
@@ -2003,7 +2004,7 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
           {/* Sprint Inactive Badge */}
           {sprint && sprint.status !== 'active' && !sprint.is_closed && (
             <Chip 
-              label={lang === 'ar' ? 'سباق غير نشط' : 'Sprint Inactive'} 
+              label={dict.project_management.sprint_inactive} 
               color="warning" 
               size="medium"
             />
@@ -2021,7 +2022,7 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
                 })}
                 sx={{ mr: 2 }}
               >
-                {lang === 'ar' ? 'ترتيب الحالات' : 'Reorder Statuses'}
+                {dict.project_management.reorder_statuses}
               </Button>
               <Button
                 variant="contained"
@@ -2042,7 +2043,7 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
                   whiteSpace: 'nowrap'
                 }}
               >
-                {lang === 'ar' ? 'إضافة حالة' : 'Add Status'}
+                {dict.project_management.add_status}
               </Button>
             </>
           )}
@@ -2251,6 +2252,7 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
                                   onClick={() => handleTaskClick(task)}
                                   users={users}
                                   lang={lang}
+                                  dict={dict}
                                   commentsCount={taskCommentsCounts[task.id] || 0}
                                 />
                               </div>
@@ -2282,6 +2284,7 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
         onDelete={handleTaskDelete}
         users={users}
         lang={lang}
+        dict={dict}
         onCommentAdded={handleCommentAdded}
         showNotification={showNotification}
         isReadOnly={isProjectClosed() || (sprint?.is_closed ?? false)}
@@ -2382,8 +2385,8 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
                   task: { ...prev.task!, assignee_id: user?.id || undefined }
                 }));
               }}
-              label={lang === 'ar' ? 'المسؤول' : 'Assignee'}
-              placeholder={lang === 'ar' ? 'ابحث عن مستخدم...' : 'Search for a user...'}
+              label={dict.project_management.assignee}
+              placeholder={dict.project_management.search_user}
               lang={lang}
               size="small"
             />
@@ -2433,15 +2436,15 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
                     setExistingTaskFiles(existingTaskFiles.filter(f => f.id !== fileId));
                     showNotification(
                       'success',
-                      lang === 'ar' ? 'تم الحذف' : 'Deleted',
-                      lang === 'ar' ? 'تم حذف الملف بنجاح' : 'File deleted successfully'
+                      dict.project_management.deleted,
+                      dict.project_management.file_deleted_successfully
                     );
                   } catch (error) {
                     console.error('Error deleting file:', error);
                     showNotification(
                       'error',
-                      lang === 'ar' ? 'خطأ' : 'Error',
-                      lang === 'ar' ? 'فشل حذف الملف' : 'Failed to delete file'
+                      dict.project_management.error,
+                      dict.project_management.failed_to_delete_file
                     );
                   }
                 }
@@ -2474,14 +2477,14 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
           setStatusMenuAnchor(null);
         }}>
           <Edit fontSize="small" sx={{ mr: 1 }} />
-          {lang === 'ar' ? 'تعديل الحالة' : 'Edit Status'}
+          {dict.project_management.edit_status}
         </MenuItem>
         <MenuItem onClick={() => {
           handleDeleteStatus(selectedStatusId);
           setStatusMenuAnchor(null);
         }}>
           <Delete fontSize="small" sx={{ mr: 1 }} />
-          {lang === 'ar' ? 'حذف الحالة' : 'Delete Status'}
+          {dict.project_management.delete_status}
         </MenuItem>
       </Menu>
 
@@ -2498,12 +2501,12 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
         }}
       >
         <DialogTitle>
-          {statusDialog.mode === 'add' ? (lang === 'ar' ? 'إضافة حالة جديدة' : 'Add New Status') : (lang === 'ar' ? 'تعديل الحالة' : 'Edit Status')}
+          {statusDialog.mode === 'add' ? dict.project_management.add_new_status : dict.project_management.edit_status}
         </DialogTitle>
         <DialogContent>
           <TextField
             fullWidth
-            label={lang === 'ar' ? 'اسم الحالة (عربي)' : 'Status Name (Arabic)'}
+            label={dict.project_management.status_name_arabic}
             value={statusDialog.status?.name?.ar || ''}
             onChange={(e) => setStatusDialog(prev => ({
               ...prev,
@@ -2519,7 +2522,7 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
           />
           <TextField
             fullWidth
-            label={lang === 'ar' ? 'اسم الحالة (إنجليزي)' : 'Status Name (English)'}
+            label={dict.project_management.status_name_english}
             value={statusDialog.status?.name?.en || ''}
             onChange={(e) => setStatusDialog(prev => ({
               ...prev,
@@ -2536,7 +2539,7 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
           <TextField
             fullWidth
             type="color"
-            label={lang === 'ar' ? 'لون الحالة' : 'Status Color'}
+            label={dict.project_management.status_color}
             value={statusDialog.status?.color || '#1976d2'}
             onChange={(e) => setStatusDialog(prev => ({
               ...prev,
@@ -2547,10 +2550,10 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setStatusDialog({ open: false, mode: 'add', status: null })}>
-            {lang === 'ar' ? 'إلغاء' : 'Cancel'}
+            {dict.project_management.cancel}
           </Button>
           <Button onClick={handleStatusDialogSave} variant="contained">
-            {statusDialog.mode === 'add' ? (lang === 'ar' ? 'إضافة' : 'Add') : (lang === 'ar' ? 'حفظ' : 'Save')}
+            {statusDialog.mode === 'add' ? dict.project_management.add : dict.project_management.save}
           </Button>
         </DialogActions>
       </Dialog>
@@ -2568,21 +2571,15 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
         }}
       >
         <DialogTitle sx={{ color: '#d32f2f' }}>
-          {lang === 'ar' ? 'تأكيد الحذف' : 'Confirm Delete'}
+          {dict.project_management.confirm_delete}
         </DialogTitle>
         <DialogContent>
           <Typography variant="body1" gutterBottom>
-            {lang === 'ar' 
-              ? `هل أنت متأكد من حذف الحالة "${deleteDialog.statusName}"؟`
-              : `Are you sure you want to delete the status "${deleteDialog.statusName}"?`
-            }
+            {dict.project_management.confirm_delete_status} "{deleteDialog.statusName}"?
           </Typography>
           {deleteDialog.taskCount > 0 && (
             <Alert severity="warning" sx={{ mt: 2 }}>
-              {lang === 'ar' 
-                ? `تحذير: هذه الحالة تحتوي على ${deleteDialog.taskCount} مهمة. سيتم حذف جميع المهام مع الحالة.`
-                : `Warning: This status contains ${deleteDialog.taskCount} tasks. All tasks will be deleted with the status.`
-              }
+              {dict.project_management.warning_status_contains_tasks} {deleteDialog.taskCount} {dict.project_management.tasks_will_be_deleted}
             </Alert>
           )}
         </DialogContent>
@@ -2590,7 +2587,7 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
           <Button 
             onClick={() => setDeleteDialog({ open: false, statusId: null, statusName: '', taskCount: 0 })}
           >
-            {lang === 'ar' ? 'إلغاء' : 'Cancel'}
+            {dict.project_management.cancel}
           </Button>
           <Button 
             onClick={confirmDeleteStatus} 
@@ -2598,7 +2595,7 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
             color="error"
             startIcon={<Delete />}
           >
-            {lang === 'ar' ? 'حذف' : 'Delete'}
+            {dict.project_management.delete}
           </Button>
         </DialogActions>
       </Dialog>
@@ -2803,15 +2800,16 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
                 setColumns(newColumns);
 
                 setReorderDialog({ open: false, statuses: [] });
-                showNotification('success', lang === 'ar' ? 'تم الترتيب' : 'Reordered', lang === 'ar' ? 'تم ترتيب الحالات بنجاح' : 'Statuses reordered successfully');
+                showNotification('success', dict.project_management.reordered, dict.project_management.statuses_reordered_successfully);
               } catch (error) {
                 console.error('Error reordering statuses:', error);
-                showNotification('error', lang === 'ar' ? 'خطأ' : 'Error', lang === 'ar' ? 'فشل ترتيب الحالات' : 'Failed to reorder statuses');
+                showNotification('error', dict.project_management.error, dict.project_management.failed_to_reorder_statuses);
               }
             }}
             variant="contained"
+            color="error"
           >
-            {lang === 'ar' ? 'حفظ' : 'Save'}
+            {dict.project_management.delete}
           </Button>
         </DialogActions>
       </Dialog>
