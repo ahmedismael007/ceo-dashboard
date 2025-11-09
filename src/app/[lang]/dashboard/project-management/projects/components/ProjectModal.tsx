@@ -156,22 +156,22 @@ const ProjectModal: React.FC<ProjectModalProps> = ({
 
       // Validate required fields
       if (!formData.name.ar || !formData.name.en) {
-        setError(lang === 'ar' ? 'اسم المشروع مطلوب بالعربية والإنجليزية' : 'Project name is required in both languages');
+        setError(dict.project_management.project_name_required);
         return;
       }
 
       if (!formData.description.ar || !formData.description.en) {
-        setError(lang === 'ar' ? 'وصف المشروع مطلوب بالعربية والإنجليزية' : 'Project description is required in both languages');
+        setError(dict.project_management.project_description_required);
         return;
       }
 
       if (!formData.key) {
-        setError(lang === 'ar' ? 'رمز المشروع مطلوب' : 'Project key is required');
+        setError(dict.project_management.project_key_required);
         return;
       }
 
       if (!formData.owner_id) {
-        setError(lang === 'ar' ? 'مالك المشروع مطلوب' : 'Project owner is required');
+        setError(dict.project_management.project_owner_required);
         return;
       }
 
@@ -234,11 +234,11 @@ const ProjectModal: React.FC<ProjectModalProps> = ({
   };
 
   const statusOptions = [
-    { value: 'pending', label: lang === 'ar' ? 'معلق' : 'Pending' },
-    { value: 'in_progress', label: lang === 'ar' ? 'جاري العمل' : 'In Progress' },
-    { value: 'completed', label: lang === 'ar' ? 'مكتمل' : 'Completed' },
-    { value: 'approved', label: lang === 'ar' ? 'مقبول' : 'Approved' },
-    { value: 'canceled', label: lang === 'ar' ? 'ملغي' : 'Canceled' },
+    { value: 'pending', label: dict.project_management.pending },
+    { value: 'in_progress', label: dict.project_management.in_progress },
+    { value: 'completed', label: dict.project_management.completed },
+    { value: 'approved', label: dict.project_management.approved },
+    { value: 'canceled', label: dict.project_management.canceled },
   ];
 
   return (
@@ -254,8 +254,8 @@ const ProjectModal: React.FC<ProjectModalProps> = ({
       <DialogTitle>
         <Typography variant="h6" fontWeight="bold" component="span">
           {isEditMode 
-            ? (lang === 'ar' ? 'تعديل المشروع' : 'Edit Project')
-            : (lang === 'ar' ? 'إضافة مشروع جديد' : 'Add New Project')
+            ? dict.project_management.edit_project
+            : dict.project_management.add_new_project
           }
         </Typography>
       </DialogTitle>
@@ -272,14 +272,14 @@ const ProjectModal: React.FC<ProjectModalProps> = ({
           <Box sx={{ display: 'flex', gap: 2, flexDirection: { xs: 'column', md: 'row' } }}>
             <TextField
               fullWidth
-              label={lang === 'ar' ? 'اسم المشروع (عربي)' : 'Project Name (Arabic)'}
+              label={dict.project_management.project_name_ar}
               value={formData.name.ar}
               onChange={(e) => handleLanguageInputChange('name', 'ar', e.target.value)}
               required
             />
             <TextField
               fullWidth
-              label={lang === 'ar' ? 'اسم المشروع (إنجليزي)' : 'Project Name (English)'}
+              label={dict.project_management.project_name_en}
               value={formData.name.en}
               onChange={(e) => handleLanguageInputChange('name', 'en', e.target.value)}
               required
@@ -290,18 +290,18 @@ const ProjectModal: React.FC<ProjectModalProps> = ({
           <Box sx={{ display: 'flex', gap: 2, flexDirection: { xs: 'column', md: 'row' } }}>
             <TextField
               fullWidth
-              label={lang === 'ar' ? 'رمز المشروع' : 'Project Key'}
+              label={dict.project_management.project_key}
               value={formData.key}
               onChange={(e) => handleInputChange('key', e.target.value)}
               placeholder="PRJ001"
               required
             />
             <FormControl fullWidth required>
-              <InputLabel>{lang === 'ar' ? 'مدير المشروع' : 'Project Owner'}</InputLabel>
+              <InputLabel>{dict.project_management.project_owner}</InputLabel>
               <Select
                 value={formData.owner_id}
                 onChange={(e) => handleInputChange('owner_id', e.target.value)}
-                label={lang === 'ar' ? 'مدير المشروع' : 'Project Owner'}
+                label={dict.project_management.project_owner}
               >
                 {users.map((user) => (
                   <MenuItem key={user.id} value={user.id.toString()}>
@@ -314,14 +314,14 @@ const ProjectModal: React.FC<ProjectModalProps> = ({
 
           {/* Department Row */}
           <FormControl fullWidth>
-            <InputLabel>{lang === 'ar' ? 'القسم' : 'Department'}</InputLabel>
+            <InputLabel>{dict.project_management.department}</InputLabel>
             <Select
               value={formData.department_id}
               onChange={(e) => handleInputChange('department_id', e.target.value)}
-              label={lang === 'ar' ? 'القسم' : 'Department'}
+              label={dict.project_management.department}
             >
               <MenuItem value="">
-                <em>{lang === 'ar' ? 'بدون قسم' : 'No Department'}</em>
+                <em>{dict.project_management.no_department}</em>
               </MenuItem>
               {departments.map((dept) => (
                 <MenuItem key={dept.id} value={dept.id.toString()}>
@@ -333,11 +333,11 @@ const ProjectModal: React.FC<ProjectModalProps> = ({
 
           {/* Status Row */}
           <FormControl fullWidth>
-            <InputLabel>{lang === 'ar' ? 'حالة المشروع' : 'Project Status'}</InputLabel>
+            <InputLabel>{dict.project_management.project_status}</InputLabel>
             <Select
               value={formData.status}
               onChange={(e) => handleInputChange('status', e.target.value)}
-              label={lang === 'ar' ? 'حالة المشروع' : 'Project Status'}
+              label={dict.project_management.project_status}
             >
               {statusOptions.map((option) => (
                 <MenuItem key={option.value} value={option.value}>
@@ -352,7 +352,7 @@ const ProjectModal: React.FC<ProjectModalProps> = ({
             <TextField
               fullWidth
               type="date"
-              label={lang === 'ar' ? 'تاريخ البداية' : 'Start Date'}
+              label={dict.project_management.start_date}
               value={formData.start_datetime}
               onChange={(e) => handleInputChange('start_datetime', e.target.value)}
               InputLabelProps={{ shrink: true }}
@@ -360,7 +360,7 @@ const ProjectModal: React.FC<ProjectModalProps> = ({
             <TextField
               fullWidth
               type="date"
-              label={lang === 'ar' ? 'تاريخ النهاية' : 'End Date'}
+              label={dict.project_management.end_date}
               value={formData.end_datetime}
               onChange={(e) => handleInputChange('end_datetime', e.target.value)}
               InputLabelProps={{ shrink: true }}
@@ -368,7 +368,7 @@ const ProjectModal: React.FC<ProjectModalProps> = ({
             <TextField
               fullWidth
               type="date"
-              label={lang === 'ar' ? 'التاريخ المتوقع' : 'Estimated Date'}
+              label={dict.project_management.estimated_date}
               value={formData.estimated_datetime}
               onChange={(e) => handleInputChange('estimated_datetime', e.target.value)}
               InputLabelProps={{ shrink: true }}
@@ -381,7 +381,7 @@ const ProjectModal: React.FC<ProjectModalProps> = ({
               fullWidth
               multiline
               rows={4}
-              label={lang === 'ar' ? 'وصف المشروع (عربي)' : 'Project Description (Arabic)'}
+              label={dict.project_management.project_description_ar}
               value={formData.description.ar}
               onChange={(e) => handleLanguageInputChange('description', 'ar', e.target.value)}
             />
@@ -389,7 +389,7 @@ const ProjectModal: React.FC<ProjectModalProps> = ({
               fullWidth
               multiline
               rows={4}
-              label={lang === 'ar' ? 'وصف المشروع (إنجليزي)' : 'Project Description (English)'}
+              label={dict.project_management.project_description_en}
               value={formData.description.en}
               onChange={(e) => handleLanguageInputChange('description', 'en', e.target.value)}
             />
@@ -400,7 +400,7 @@ const ProjectModal: React.FC<ProjectModalProps> = ({
             fullWidth
             multiline
             rows={3}
-            label={lang === 'ar' ? 'ملاحظات' : 'Notes'}
+            label={dict.project_management.notes}
             value={formData.notes}
             onChange={(e) => handleInputChange('notes', e.target.value)}
           />
@@ -408,7 +408,7 @@ const ProjectModal: React.FC<ProjectModalProps> = ({
           {/* File Upload Section */}
           <Box sx={{ mt: 3 }}>
             <Typography variant="subtitle1" fontWeight="bold" gutterBottom>
-              {lang === 'ar' ? 'المرفقات' : 'Attachments'}
+              {dict.project_management.attachments}
             </Typography>
             <FileUpload
               files={files}
@@ -439,7 +439,7 @@ const ProjectModal: React.FC<ProjectModalProps> = ({
           disabled={loading}
           variant="outlined"
         >
-          {lang === 'ar' ? 'إلغاء' : 'Cancel'}
+          {dict.common.cancel}
         </Button>
         <Button 
           onClick={handleSubmit} 
@@ -448,10 +448,10 @@ const ProjectModal: React.FC<ProjectModalProps> = ({
           startIcon={loading ? <CircularProgress size={20} /> : null}
         >
           {loading 
-            ? (lang === 'ar' ? 'جاري الحفظ...' : 'Saving...')
+            ? dict.project_management.saving
             : isEditMode 
-              ? (lang === 'ar' ? 'تحديث' : 'Update')
-              : (lang === 'ar' ? 'إضافة' : 'Add')
+              ? dict.project_management.update
+              : dict.project_management.add
           }
         </Button>
       </DialogActions>
