@@ -67,9 +67,14 @@ export interface Sprint {
 
 export interface User {
     id: number;
-    name: string;
+    first_name: string;
+    last_name: string;
+    username: string;
     email: string;
+    name?: string; // Computed field for backward compatibility
     avatar?: string;
+    created_at?: string;
+    updated_at?: string;
 }
 
 export interface Attachment {
