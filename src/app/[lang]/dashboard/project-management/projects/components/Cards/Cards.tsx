@@ -29,6 +29,7 @@ import {
 import { Project, User } from "@/types/projectManagement";
 import { projectManagementApi } from "@/services/projectManagementApi";
 import Link from "next/link";
+import { UserAutocomplete } from "@/components/UserAutocomplete";
 
 interface CardsProps {
   dict: any;
@@ -41,10 +42,9 @@ interface CardsProps {
 }
 
 const Cards = ({ dict, projects, loading, lang = 'en', onEditProject, onAddProject, onRefreshProjects }: CardsProps) => {
-  const [users, setUsers] = useState<User[]>([]);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
-  const [userDropdownAnchor, setUserDropdownAnchor] = useState<null | HTMLElement>(null);
+  const [addUserAnchor, setAddUserAnchor] = useState<null | HTMLElement>(null);
   const [selectedProjectForUsers, setSelectedProjectForUsers] = useState<Project | null>(null);
   const [showUsersDropdown, setShowUsersDropdown] = useState<null | HTMLElement>(null);
   const [selectedProjectForShowUsers, setSelectedProjectForShowUsers] = useState<Project | null>(null);
@@ -61,20 +61,7 @@ const Cards = ({ dict, projects, loading, lang = 'en', onEditProject, onAddProje
     onConfirm: () => {},
   });
   
-  useEffect(() => {
-    const fetchUsers = async () => {
-      try {
-        const usersData = await projectManagementApi.getAllUsers();
-        setUsers(usersData);
-      } catch (error) {
-        console.error('Error fetching users:', error);
-      }
-    };
-    
-    if (!loading) {
-      fetchUsers();
-    }
-  }, [loading]);
+  // Removed fetchUsers useEffect - now using UserAutocomplete with pagination
 
   // Check if project is closed
   const isProjectClosed = (status: string) => {
@@ -210,7 +197,7 @@ const Cards = ({ dict, projects, loading, lang = 'en', onEditProject, onAddProje
     return { text, color, bgColor };
   };
 
-  const getProjectUsers = (project: Project, users: User[]) => {
+  const getProjectUsers = (project: Project) => {
     // Get users assigned to this project (assuming project has users array)
     const projectUsers = project.users || [];
     // If no users assigned, return empty array
@@ -223,8 +210,8 @@ const Cards = ({ dict, projects, loading, lang = 'en', onEditProject, onAddProje
   const handleAddUserClick = (event: React.MouseEvent<HTMLElement | SVGSVGElement>, project: Project) => {
     event.preventDefault();
     event.stopPropagation();
-    setUserDropdownAnchor(event.currentTarget as HTMLElement);
     setSelectedProjectForUsers(project);
+    setAddUserAnchor(event.currentTarget as HTMLElement);
   };
 
   const handleAddUserToProject = async (userId: number) => {
@@ -237,8 +224,8 @@ const Cards = ({ dict, projects, loading, lang = 'en', onEditProject, onAddProje
       // Show success message
       console.log('User added to project successfully');
       
-      // Close dropdown
-      setUserDropdownAnchor(null);
+      // Close menu
+      setAddUserAnchor(null);
       setSelectedProjectForUsers(null);
       
       // Refresh projects data
@@ -491,20 +478,20 @@ const Cards = ({ dict, projects, loading, lang = 'en', onEditProject, onAddProje
                 <CardContent className="flex items-center justify-between mb-3">
                   <div className="flex items-center">
                     <div className="flex -space-x-4">
-                      {getProjectUsers(project, users).length > 0 ? (
+                      {getProjectUsers(project).length > 0 ? (
                         <>
-                          {getProjectUsers(project, users).map((user: User, userIndex: number) => (
+                          {getProjectUsers(project).map((user: User, userIndex: number) => (
                             <div
                               key={userIndex}
                               className="h-9 w-9 rounded-full border-2 border-white bg-blue-500 flex items-center justify-center text-white text-sm font-semibold cursor-pointer hover:bg-blue-600 transition-colors"
-                              title={`${user.name} - Click to remove`}
+                              title={`${user.first_name} ${user.last_name} - Click to remove`}
                               onClick={(e) => {
                                 e.preventDefault();
                                 e.stopPropagation();
                                 showConfirmDialog(user, project, () => {});
                               }}
                             >
-                              {user.name.charAt(0).toUpperCase()}
+                              {user.first_name?.charAt(0).toUpperCase()}{user.last_name?.charAt(0).toUpperCase()}
                             </div>
                           ))}
                           {(project.users?.length || 0) > 3 && (
@@ -573,47 +560,38 @@ const Cards = ({ dict, projects, loading, lang = 'en', onEditProject, onAddProje
         </MenuItem>
       </Menu>
       
-      {/* User Dropdown Menu */}
+      {/* Add User Dropdown Menu with Autocomplete */}
       <Menu
-        anchorEl={userDropdownAnchor}
-        open={Boolean(userDropdownAnchor)}
+        anchorEl={addUserAnchor}
+        open={Boolean(addUserAnchor)}
         onClose={() => {
-          setUserDropdownAnchor(null);
+          setAddUserAnchor(null);
           setSelectedProjectForUsers(null);
         }}
         PaperProps={{
           style: {
-            maxHeight: 300,
-            width: '250px',
+            width: '400px',
+            maxHeight: '500px',
             borderRadius: 8,
-            boxShadow: '0 4px 20px rgba(0,0,0,0.1)',
+            boxShadow: '0 4px 20px rgba(0,0,0,0.15)',
           },
         }}
       >
-        {users
-          .filter(user => !selectedProjectForUsers?.users?.find(u => u.id === user.id))
-          .map((user) => (
-            <MenuItem
-              key={user.id}
-              onClick={() => handleAddUserToProject(user.id)}
-              sx={{ py: 1 }}
-            >
-              <ListItemIcon>
-                <div className="h-8 w-8 rounded-full bg-blue-500 flex items-center justify-center text-white text-sm font-semibold">
-                  {user.name.charAt(0).toUpperCase()}
-                </div>
-              </ListItemIcon>
-              <ListItemText 
-                primary={user.name}
-                secondary={user.email}
-              />
-            </MenuItem>
-          ))}
-        {users.filter(user => !selectedProjectForUsers?.users?.find(u => u.id === user.id)).length === 0 && (
-          <MenuItem disabled>
-            <ListItemText primary={lang === 'ar' ? 'جميع المستخدمين مضافين بالفعل' : 'All users already added'} />
-          </MenuItem>
-        )}
+        <Box sx={{ p: 2 }}>
+          <UserAutocomplete
+            value={null}
+            onChange={(user) => {
+              if (user) {
+                handleAddUserToProject(user.id);
+              }
+            }}
+            label={lang === 'ar' ? 'اختر مستخدم' : 'Select User'}
+            placeholder={lang === 'ar' ? 'ابحث عن مستخدم...' : 'Search for a user...'}
+            excludeUserIds={selectedProjectForUsers?.users?.map(u => u.id) || []}
+            lang={lang}
+            size="small"
+          />
+        </Box>
       </Menu>
 
       {/* Show All Users Dropdown Menu */}
@@ -643,11 +621,11 @@ const Cards = ({ dict, projects, loading, lang = 'en', onEditProject, onAddProje
           >
             <ListItemIcon>
               <div className="h-8 w-8 rounded-full bg-red-500 flex items-center justify-center text-white text-sm font-semibold">
-                {user.name.charAt(0).toUpperCase()}
+                {user.first_name?.charAt(0).toUpperCase()}{user.last_name?.charAt(0).toUpperCase()}
               </div>
             </ListItemIcon>
             <ListItemText 
-              primary={user.name}
+              primary={`${user.first_name} ${user.last_name}`}
               secondary={lang === 'ar' ? 'اضغط للإزالة' : 'Click to remove'}
             />
           </MenuItem>
@@ -677,12 +655,12 @@ const Cards = ({ dict, projects, loading, lang = 'en', onEditProject, onAddProje
           <div className="flex items-center gap-3 mb-3">
             {confirmDialog.user && (
               <div className="h-12 w-12 rounded-full bg-red-500 flex items-center justify-center text-white text-lg font-semibold">
-                {confirmDialog.user.name.charAt(0).toUpperCase()}
+                {confirmDialog.user.first_name?.charAt(0).toUpperCase()}{confirmDialog.user.last_name?.charAt(0).toUpperCase()}
               </div>
             )}
             <div>
               <Typography variant="body1" fontWeight={500}>
-                {confirmDialog.user?.name}
+                {confirmDialog.user?.first_name} {confirmDialog.user?.last_name}
               </Typography>
               <Typography variant="body2" color="text.secondary">
                 {confirmDialog.user?.email}
