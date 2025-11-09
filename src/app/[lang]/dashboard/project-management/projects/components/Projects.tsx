@@ -33,8 +33,8 @@ import Image from "next/image";
 
 import InsertCommentIcon from "@mui/icons-material/InsertComment";
 import Cards from "./Cards/Cards";
-import { projectManagementApi, Department } from "@/services/projectManagementApi";
-import { ProjectStats, Project } from "@/types/projectManagement";
+import { projectManagementApi, Department, Project } from "@/services/projectManagementApi";
+import { ProjectStats } from "@/types/projectManagement";
 import { isBackendAvailable } from "@/lib/utils/api";
 import ProjectModal from "./ProjectModal";
 
@@ -117,42 +117,42 @@ const Projects = ({ dict, lang }: { dict: any; lang: string }) => {
   // Create dynamic project stats for display (6 cards)
   const projectStatsDisplay = [
     {
-      label: lang === 'ar' ? "إجمالي المشاريع" : "Total Projects",
+      label: dict.project_management.total_projects,
       value: projectStats.total,
       icon: <Folder className="w-4 h-4 text-blue-600" />,
       color: "bg-blue-50 border-blue-200",
       textColor: "text-blue-700"
     },
     {
-      label: lang === 'ar' ? "معلق" : "Pending",
+      label: dict.project_management.pending,
       value: projectStats.pending || 0,
       icon: <AccessTime className="w-4 h-4 text-amber-600" />,
       color: "bg-amber-50 border-amber-200",
       textColor: "text-amber-700"
     },
     {
-      label: lang === 'ar' ? "جاري العمل" : "In Progress",
+      label: dict.project_management.in_progress,
       value: (projectStats as any).in_progress || 0,
       icon: <AccessTime className="w-4 h-4 text-indigo-600" />,
       color: "bg-indigo-50 border-indigo-200",
       textColor: "text-indigo-700"
     },
     {
-      label: lang === 'ar' ? "مكتمل" : "Completed",
+      label: dict.project_management.completed,
       value: projectStats.completed || 0,
       icon: <CheckCircle className="w-4 h-4 text-sky-600" />,
       color: "bg-sky-50 border-sky-200", 
       textColor: "text-sky-700"
     },
     {
-      label: lang === 'ar' ? "مقبول" : "Approved",
+      label: dict.project_management.approved,
       value: (projectStats as any).approved || 0,
       icon: <CheckCircle className="w-4 h-4 text-green-600" />,
       color: "bg-green-50 border-green-200", 
       textColor: "text-green-700"
     },
     {
-      label: lang === 'ar' ? "ملغي" : "Canceled",
+      label: dict.project_management.canceled,
       value: (projectStats as any).canceled || (projectStats as any).cancelled || 0,
       icon: <BarChart className="w-4 h-4 text-red-600" />,
       color: "bg-red-50 border-red-200",
@@ -192,7 +192,7 @@ const Projects = ({ dict, lang }: { dict: any; lang: string }) => {
         const projectsData = await projectManagementApi.getAllProjects();
         console.log('✅ Projects fetched:', projectsData.length, 'projects');
         console.log('📋 First project:', projectsData[0]);
-        setProjects(projectsData);
+        setProjects(projectsData as any);
         
         // Extract all unique statuses from projects
         const uniqueStatuses = [...new Set(projectsData.map(p => p.status?.toLowerCase()).filter(Boolean))];
@@ -217,7 +217,7 @@ const Projects = ({ dict, lang }: { dict: any; lang: string }) => {
   };
 
   const handleEditProject = (project: Project) => {
-    setSelectedProject(project);
+    setSelectedProject(project as any);
     setModalOpen(true);
   };
 
@@ -229,7 +229,7 @@ const Projects = ({ dict, lang }: { dict: any; lang: string }) => {
   const refreshProjectsData = async () => {
     // Refresh projects list
     const projectsData = await projectManagementApi.getAllProjects();
-    setProjects(projectsData);
+    setProjects(projectsData as any);
     
     // Update stats
     const stats = await projectManagementApi.getProjectStats();
@@ -257,7 +257,7 @@ const Projects = ({ dict, lang }: { dict: any; lang: string }) => {
                 color="text.primary"
                 gutterBottom
               >
-                {lang === 'ar' ? 'إدارة المشاريع' : 'Project Management'}
+                {dict.project_management.projects}
               </Typography>
               
               {error && (
@@ -276,7 +276,7 @@ const Projects = ({ dict, lang }: { dict: any; lang: string }) => {
         {/* Project Status Statistics */}
         <Box mb={2}>
           <Typography variant="h6" fontWeight={600} color="text.primary" gutterBottom>
-            {lang === 'ar' ? 'إحصائيات المشاريع حسب الحالة' : 'Project Statistics by Status'}
+            {dict.project_management.project_statistics}
           </Typography>
          
         </Box>
@@ -342,12 +342,12 @@ const Projects = ({ dict, lang }: { dict: any; lang: string }) => {
             {/* Status Filters */}
             <div className="flex items-center gap-2 flex-wrap">
               {[
-                { value: 'all', label: lang === 'ar' ? 'الكل' : 'All', count: projectStats.total },
-                { value: 'pending', label: lang === 'ar' ? 'معلق' : 'Pending', count: projectStats.pending },
-                { value: 'in_progress', label: lang === 'ar' ? 'جاري العمل' : 'In Progress', count: projectStats.in_progress },
-                { value: 'completed', label: lang === 'ar' ? 'مكتمل' : 'Completed', count: projectStats.completed },
-                { value: 'approved', label: lang === 'ar' ? 'مقبول' : 'Approved', count: (projectStats as any).approved || 0 },
-                { value: 'canceled', label: lang === 'ar' ? 'ملغي' : 'Canceled', count: (projectStats as any).canceled || projectStats.cancelled || 0 },
+                { value: 'all', label: dict.project_management.all, count: projectStats.total },
+                { value: 'pending', label: dict.project_management.pending, count: projectStats.pending },
+                { value: 'in_progress', label: dict.project_management.in_progress, count: projectStats.in_progress },
+                { value: 'completed', label: dict.project_management.completed, count: projectStats.completed },
+                { value: 'approved', label: dict.project_management.approved, count: (projectStats as any).approved || 0 },
+                { value: 'canceled', label: dict.project_management.canceled, count: (projectStats as any).canceled || projectStats.cancelled || 0 },
                 // Add all other statuses dynamically
                 ...allStatuses
                   .filter(status => !['pending', 'approved', 'in_progress', 'canceled', 'cancelled', 'completed', 'accepted'].includes(status))
@@ -381,18 +381,18 @@ const Projects = ({ dict, lang }: { dict: any; lang: string }) => {
           <Box display="flex" alignItems="center" gap={2}>
             {/* Department Filter Dropdown */}
             <FormControl sx={{ minWidth: 200 }}>
-              <InputLabel>{lang === 'ar' ? 'القسم' : 'Department'}</InputLabel>
+              <InputLabel>{dict.project_management.department}</InputLabel>
               <Select
                 value={departmentFilter}
                 onChange={(e) => setDepartmentFilter(e.target.value)}
-                label={lang === 'ar' ? 'القسم' : 'Department'}
+                label={dict.project_management.department}
                 size="small"
               >
                 <MenuItem value="all">
-                  {lang === 'ar' ? 'كل الأقسام' : 'All Departments'}
+                  {dict.project_management.all_departments}
                 </MenuItem>
                 <MenuItem value="no_department">
-                  {lang === 'ar' ? 'بدون قسم' : 'No Department'}
+                  {dict.project_management.no_department}
                 </MenuItem>
                 {departments.map((dept) => (
                   <MenuItem key={dept.id} value={dept.id.toString()}>
@@ -412,7 +412,7 @@ const Projects = ({ dict, lang }: { dict: any; lang: string }) => {
               ) : (
                 <TextField
                   id="search"
-                  placeholder={lang === 'ar' ? 'البحث في المشاريع...' : 'Search projects...'}
+                  placeholder={dict.project_management.search_projects}
                   variant="outlined"
                   size="small"
                   fullWidth
@@ -452,7 +452,7 @@ const Projects = ({ dict, lang }: { dict: any; lang: string }) => {
                 }}
                 startIcon={<Add />}
               >
-                {lang === 'ar' ? 'إضافة مشروع' : 'Add Project'}
+                {dict.project_management.add_project}
               </Button>
             )}
           </Box>
@@ -470,10 +470,10 @@ const Projects = ({ dict, lang }: { dict: any; lang: string }) => {
           ) : (
             <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
               <Typography variant="h5" fontWeight={600} color="text.primary">
-                {lang === 'ar' ? 'المشاريع' : 'Projects'}
+                {dict.project_management.projects}
               </Typography>
               <Typography variant="body2" color="text.secondary">
-                {lang === 'ar' ? `عرض ${filteredProjects.length} من ${projects.length} مشروع` : `Showing ${filteredProjects.length} of ${projects.length} projects`}
+                {`${dict.project_management.showing_projects} ${filteredProjects.length} ${dict.project_management.of} ${projects.length} ${lang === 'ar' ? dict.project_management.project : dict.project_management.projects}`}
               </Typography>
             </Box>
           )}
@@ -490,12 +490,12 @@ const Projects = ({ dict, lang }: { dict: any; lang: string }) => {
             textAlign="center"
           >
             <Typography variant="h6" color="text.secondary" gutterBottom>
-              {lang === 'ar' ? 'لا توجد مشاريع' : 'No projects found'}
+              {dict.project_management.no_projects_found}
             </Typography>
             <Typography variant="body2" color="text.secondary" mb={3}>
               {searchTerm || statusFilter !== 'all' || departmentFilter !== 'all'
-                ? (lang === 'ar' ? 'جرب تغيير البحث أو الفلتر' : 'Try changing your search or filter')
-                : (lang === 'ar' ? 'ابدأ بإضافة مشروع جديد' : 'Start by adding a new project')
+                ? dict.project_management.try_changing_filter
+                : dict.project_management.start_by_adding
               }
             </Typography>
             {(!searchTerm && statusFilter === 'all' && departmentFilter === 'all') && (
@@ -504,17 +504,17 @@ const Projects = ({ dict, lang }: { dict: any; lang: string }) => {
                 onClick={handleAddProject}
                 sx={{ borderRadius: 3 }}
               >
-                {lang === 'ar' ? 'إضافة مشروع جديد' : 'Add New Project'}
+                {dict.project_management.add_new_project}
               </Button>
             )}
           </Box>
         ) : (
           <Cards 
             dict={dict} 
-            projects={filteredProjects} 
+            projects={filteredProjects as any} 
             loading={loading} 
             lang={lang}
-            onEditProject={handleEditProject}
+            onEditProject={handleEditProject as any}
             onAddProject={handleAddProject}
             onRefreshProjects={refreshProjectsData}
           />
@@ -525,7 +525,7 @@ const Projects = ({ dict, lang }: { dict: any; lang: string }) => {
           open={modalOpen}
           onClose={() => setModalOpen(false)}
           onSuccess={handleModalSuccess}
-          project={selectedProject}
+          project={selectedProject as any}
           lang={lang}
           dict={dict}
         />
