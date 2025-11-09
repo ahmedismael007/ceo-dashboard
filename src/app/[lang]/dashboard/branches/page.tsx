@@ -36,7 +36,7 @@ const BranchesPage = () => {
     },
     {
       key: "manager",
-      title: dict.attributes?.manager || "Manager",
+      title: dict.organizational_structure?.manager || "Manager",
       formatter: "manager_name",
       tasks: null,
     },
