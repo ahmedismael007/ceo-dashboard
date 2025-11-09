@@ -1652,6 +1652,10 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
   };
 
   const handleTaskClick = (task: Task) => {
+    console.log('🔍 Sprint is_closed:', sprint?.is_closed);
+    console.log('🔍 Project closed:', isProjectClosed());
+    console.log('🔍 Final isReadOnly:', isProjectClosed() || (sprint?.is_closed ?? false));
+    
     setTaskDetailsModal({
       open: true,
       task,
@@ -2302,7 +2306,7 @@ const SprintKanbanBoard: React.FC<SprintKanbanBoardProps> = ({ dict, lang, proje
         lang={lang}
         onCommentAdded={handleCommentAdded}
         showNotification={showNotification}
-        isReadOnly={isProjectClosed()}
+        isReadOnly={isProjectClosed() || (sprint?.is_closed ?? false)}
       />
 
       {/* Task Dialog */}
