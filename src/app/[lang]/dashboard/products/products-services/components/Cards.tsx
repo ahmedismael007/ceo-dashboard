@@ -1,0 +1,314 @@
+"use client";
+
+import CardsLoading from "@/components/CardsLoading";
+import { destroy, show, useIndex } from "@/lib/api/apiService";
+import MoreVertIcon from "@mui/icons-material/MoreVert";
+import {
+  Card,
+  CardContent,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  IconButton,
+  Menu,
+  MenuItem,
+  Typography,
+  Button,
+  Pagination,
+} from "@mui/material";
+import Image from "next/image";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
+import React, { useState } from "react";
+import RemoveRedEyeIcon from "@mui/icons-material/RemoveRedEye";
+import Link from "next/link";
+
+interface buffetItems {
+  data: {
+    data: any[];
+    pagination: {
+      last_page: number;
+    };
+  };
+}
+const Cards = ({ dict, lang }: { dict: any; lang: string }) => {
+  const { id } = useParams();
+  const searchParams = useSearchParams();
+  const initialPage = Number(searchParams.get("page")) || 1;
+  const [currentPage, setCurrentPage] = useState(initialPage);
+  const {
+    res: buffetItem,
+    isLoading,
+    mutate,
+  } = useIndex<buffetItems>("services", {
+    per_page: 20,
+    page: currentPage,
+  });
+  const router = useRouter();
+
+  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const [selectedItems, setselectedItems] = useState<number | null>(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [snackbar, setSnackbar] = useState<{
+    message: string;
+    severity: "success" | "error" | "info" | "warning";
+  } | null>(null);
+
+  const open = Boolean(anchorEl);
+  const buffetItems = (buffetItem as any)?.data || [];
+  const pagination = (buffetItem as any)?.pagination;
+
+  // Open menu and set the id we are acting on
+  const handleOpenMenu = (
+    event: React.MouseEvent<HTMLButtonElement>,
+    selectedItems: number
+  ) => {
+    setAnchorEl(event.currentTarget);
+    setselectedItems(selectedItems);
+  };
+
+  // Close menu but keep selectedCategory (so dialog still knows which id)
+  const handleCloseMenu = () => {
+    setAnchorEl(null);
+    // DO NOT clear selectedCategory here so dialog has the id
+  };
+
+  // Called when user clicks "Delete" in the Menu
+  const handleDeleteClick = () => {
+    // keep selectedCategory intact, close the menu UI and open dialog
+    handleCloseMenu();
+    setConfirmOpen(true);
+  };
+
+  // Cancel dialog: close dialog and clear selectedCategory
+  const handleCancelDelete = () => {
+    setConfirmOpen(false);
+    setselectedItems(null);
+  };
+
+  const handleEdit = () => {
+    if (!selectedItems) return;
+    handleCloseMenu();
+    router.push(`products-services/edit/${selectedItems}`);
+  };
+
+  // Confirmed deletion
+  const handleConfirmDelete = async () => {
+    if (!selectedItems) {
+      setConfirmOpen(false);
+      return;
+    }
+
+    try {
+      await destroy(`services/${selectedItems}`, []);
+
+      if (typeof mutate === "function") await mutate();
+
+      setSnackbar({ message: "تم حذف البوفيه بنجاح ✅", severity: "success" });
+    } catch (err: any) {
+      console.error("Delete error:", err);
+      setSnackbar({
+        message: err?.response?.data?.message || "حدث خطأ أثناء الحذف ❌",
+        severity: "error",
+      });
+    } finally {
+      setConfirmOpen(false);
+      setselectedItems(null);
+    }
+  };
+
+  if (isLoading) return <CardsLoading />;
+
+  return (
+    <div className="mx-auto container mt-10">
+      {/* search */}
+
+      <div className="grid grid-cols-1 sm:grid-cols-4 md:grid-cols-5 gap-5">
+        {/* {Array.isArray(buffetItems?.data) && buffetItems.data.length > 0 ? ( */}
+        {buffetItems.length > 0 ? (
+          buffetItems.map((buffetItems: any) => (
+            <Card
+              key={buffetItems.id}
+              elevation={2}
+              sx={{
+                boxShadow: 2,
+                "&:hover": { boxShadow: 6 },
+                transition: "all 0.2s ease",
+                cursor: "pointer",
+                width: "100%",
+                height: "90%",
+              }}
+            >
+              <div className="flex items-center justify-between mt-2 mx-2">
+                <div className="flex items-center justify-between mt-2 mx-2">
+                  <div className="relative flex items-center gap-2 px-2 py-1.5">
+                    {/* Status Dot Only */}
+                    <span
+                      className={`w-3 h-3 rounded-full ${
+                        buffetItems.status === "active"
+                          ? "bg-green-500"
+                          : "bg-red-500"
+                      }`}
+                    ></span>
+                  </div>
+                </div>
+
+                <IconButton
+                  onClick={(e) => handleOpenMenu(e, buffetItems.id)}
+                  sx={{
+                    backgroundColor: "gray.300",
+                    width: 28,
+                    height: 28,
+                    "&:hover": { backgroundColor: "gray.400" },
+                  }}
+                  aria-controls={open ? "buffet-menu" : undefined}
+                  aria-haspopup="true"
+                  aria-expanded={open ? "true" : undefined}
+                >
+                  <MoreVertIcon className="text-primary" />
+                </IconButton>
+
+                <Menu
+                  id="buffet-menu"
+                  anchorEl={anchorEl}
+                  open={open}
+                  onClose={handleCloseMenu}
+                  anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+                  transformOrigin={{ vertical: "top", horizontal: "right" }}
+                  PaperProps={{
+                    sx: {
+                      borderRadius: 2,
+                      boxShadow: "0px 2px 6px rgba(0, 0, 0, 0.1)",
+                      mt: 1,
+                      minWidth: 150,
+                      "& .MuiMenuItem-root": {
+                        fontSize: 14,
+                        borderRadius: 1,
+                        "&:hover": { backgroundColor: "rgba(0,0,0,0.05)" },
+                      },
+                    },
+                  }}
+                >
+                  <MenuItem onClick={handleDeleteClick} sx={{ color: "red" }}>
+                    {dict.buffet.Delete_}
+                  </MenuItem>
+                  <MenuItem
+                    onClick={() => {
+                      handleEdit();
+                      // navigate or open edit modal here
+                    }}
+                  >
+                    {dict.buffet.Edit}
+                  </MenuItem>
+                </Menu>
+              </div>
+
+              <CardContent>
+                <div className="flex  gap-4 space-y-2 justify-between items-center">
+                  <div className="flex flex-col items-start">
+                    <h1 className="text-start font-bold">
+                      {buffetItems.name[lang]}
+                    </h1>
+                  </div>
+                  {buffetItems.image_url ? (
+                    <Image
+                      width={100}
+                      height={100}
+                      src={buffetItems.image_url}
+                      alt={buffetItems.name?.en || "Category"}
+                      className="w-16 h-16 object-cover rounded-full mb-3 border"
+                    />
+                  ) : (
+                    <Image
+                      width={100}
+                      height={100}
+                      src="/images/service/digital-services.png"
+                      alt={"service"}
+                      className="w-16 h-16 object-cover rounded-xl mb-3"
+                    />
+                  )}
+                </div>
+              </CardContent>
+
+              <CardContent>
+                <div className="flex justify-between items-center gap-4 mb-2">
+                  <div>
+                    <Link
+                      href={`/${lang}/dashboard/products/products-services/${buffetItems.id}`}
+                    >
+                      <IconButton color="primary">
+                        <RemoveRedEyeIcon />
+                      </IconButton>
+                    </Link>
+                  </div>
+                  <div>
+                    <h1 className="font-semibol text-start ">
+                      {dict.products.service_price} : {buffetItems.price}
+                    </h1>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ))
+        ) : (
+          <Typography
+            color="text.secondary"
+            className="mt-6 flex items-center justify-center col-span-5 flex-col"
+          >
+            <Image
+              src="/images/empty.svg"
+              width={350}
+              height={350}
+              alt="category"
+              className="text-primary"
+            />
+            <h1 className="text-primary text-3xl font-bold">
+              {" "}
+              {dict.buffet.buffet_no_items}
+            </h1>
+          </Typography>
+        )}
+      </div>
+
+      {/* confirmation dialog */}
+      <Dialog
+        open={confirmOpen}
+        onClose={handleCancelDelete}
+        PaperProps={{ sx: { borderRadius: 3, p: 1, minWidth: 360 } }}
+      >
+        <h1 className=" text-bold text-2xl mt-2 text-start">
+          {dict.buffet.ensure_delete}
+        </h1>
+
+        <DialogContent>
+          <Typography>{dict.buffet.buffet_delete}</Typography>
+        </DialogContent>
+        <DialogActions sx={{ justifyContent: "flex-end", p: 2 }}>
+          <Button onClick={handleCancelDelete}>{dict.buffet.cancel}</Button>
+          <Button
+            variant="contained"
+            color="error"
+            onClick={handleConfirmDelete}
+          >
+            {dict.buffet.Delete_}
+          </Button>
+        </DialogActions>
+      </Dialog>
+      <div className="flex items-center justify-center">
+        <Pagination
+          count={pagination?.last_page}
+          page={currentPage}
+          onChange={(_, page) => {
+            setCurrentPage(page);
+            router.push(`?page=${page}`, { scroll: false });
+          }}
+          color="primary"
+          className="my-6"
+        />
+      </div>
+
+      {/* snackbar */}
+    </div>
+  );
+};
+
+export default Cards;
