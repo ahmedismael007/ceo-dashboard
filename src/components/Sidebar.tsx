@@ -82,7 +82,6 @@ const Sidebar = ({ dict, lang }: { dict: any; lang: string }) => {
       title: dict.sidebar.project_management,
       icon: <ManageHistoryIcon />,
       path: "project-management",
-      
     },
     {
       id: 4,
@@ -107,7 +106,7 @@ const Sidebar = ({ dict, lang }: { dict: any; lang: string }) => {
             {
               id: 3,
               title: "طلبات التوظيف",
-              path : "hr/employment/job-applications"
+              path: "hr/employment/job-applications",
             },
             {
               id: 4,
@@ -407,13 +406,20 @@ const Sidebar = ({ dict, lang }: { dict: any; lang: string }) => {
     },
     {
       id: 7,
-      title: "المنتجات والخدمات",
+      title: dict.sidebar.products_service,
       icon: <LocalMallIcon />,
       path: "products",
       categories: [
-        { id: 7.1, title: "الأقسام" },
-        { id: 7.2, title: "المنتجات والخدمات" },
-        { id: 7.3, title: " عدد المشاهدات" },
+        {
+          id: 7.1,
+          title: dict.products.categories,
+          path: "products/categories",
+        },
+        {
+          id: 7.2,
+          title: dict.products.catserivce,
+          path: "products/products-services",
+        },
       ],
     },
     {
