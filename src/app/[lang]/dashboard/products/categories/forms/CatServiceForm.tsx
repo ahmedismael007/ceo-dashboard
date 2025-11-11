@@ -17,7 +17,7 @@ import { useParams } from "next/navigation";
 import { AxiosError } from "axios";
 import SnackbarAlert from "@/components/Snackbar";
 import { useSubmit } from "@/hooks/useSubmit";
-import { useIndex, show } from "@/lib/api/apiService"; // ✅ import show
+import { show } from "@/lib/api/apiService";
 import { FormProps } from "@/types/globals";
 import { getCatServiceSchema, CatServiceFromsValues } from "./CatServiceSchema";
 
@@ -37,7 +37,7 @@ export default function CatServiceForm({
   const [loading, setLoading] = React.useState(false);
 
   const { submit } = useSubmit({
-    resource: "/service-categories",
+    resource: "services/service-categories",
     mode: serviceId ? "update" : "create",
 
     id: serviceId,
@@ -72,14 +72,13 @@ export default function CatServiceForm({
       setLoading(true);
       try {
         const { data } = await show<CatServiceFromsValues>(
-          "service-categories",
+          "services/service-categories",
           serviceId
         );
         reset({ ...data });
       } catch (err) {
-        console.error(err);
         setSnackbar({
-          message: "فشل تحميل بيانات البوفيه 😢",
+          message: "فشل تحميل بيانات البوفيه ",
           severity: "error",
         });
       } finally {

@@ -27,7 +27,7 @@ const BuffetDetails = ({ dict, lang }: { dict: any; lang: string }) => {
   const [branch, setBranch] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const { data: categories, mutate } = useIndex("buffet-categories", {
+  const { data: categories, mutate } = useIndex("buffet/buffet-categories", {
     buffet_id: buffet?.id,
   } as any);
 
@@ -38,7 +38,7 @@ const BuffetDetails = ({ dict, lang }: { dict: any; lang: string }) => {
         setError(null);
 
         // Fetch buffet data
-        const buffetResponse: any = await show("buffet", id as string);
+        const buffetResponse: any = await show("buffet/buffet", id as string);
 
         // Use res if data is undefined, otherwise use data
         const buffetData = buffetResponse.data || buffetResponse.res;
@@ -50,7 +50,7 @@ const BuffetDetails = ({ dict, lang }: { dict: any; lang: string }) => {
         if (buffetData?.branch_id) {
           try {
             const branchResponse = await show(
-              "branches",
+              "buffet/branches",
               buffetData.branch_id.toString()
             );
 
@@ -65,7 +65,7 @@ const BuffetDetails = ({ dict, lang }: { dict: any; lang: string }) => {
         } else {
         }
       } catch (err: any) {
-        setError("Failed to load buffet details");
+        setError(dict.buffet.failed_to_load);
       } finally {
         setLoading(false);
       }

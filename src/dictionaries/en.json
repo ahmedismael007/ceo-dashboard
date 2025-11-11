@@ -431,7 +431,8 @@
     "no_buffet_info": "Buffet information is not available currently",
     "no_results": "No resalt",
     "icon_mimes": "png,jpg,jpeg",
-    "icon_max_size": "the maximum size of the image is 10MB"
+    "icon_max_size": "the maximum size of the image is 10MB",
+    "failed_to_load": "Failed to load data"
   },
   "products": {
     "products_service": "Products & Services",
@@ -468,6 +469,7 @@
     "no_services": "No services",
     "add_service": "Add service",
     "views": "View",
+    "no_views": "No views",
     "views_desc": "View the current status of your services and requests",
     "service_price": "Service Price",
 

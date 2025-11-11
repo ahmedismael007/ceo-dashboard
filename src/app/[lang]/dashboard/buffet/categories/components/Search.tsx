@@ -43,12 +43,15 @@ const BuffetList = ({ dict, lang }: { dict: any; lang: string }) => {
     return () => clearTimeout(handler);
   }, [search]);
 
-  const { res, data, isLoading, mutate } = useIndex<any>("buffet-categories", {
-    search: debouncedSearch.trim() || undefined,
-    sort_by: `title${lang}`,
-    sort_dir: "desc",
-    per_page: 5,
-  });
+  const { res, data, isLoading, mutate } = useIndex<any>(
+    "buffet/buffet-categories",
+    {
+      search: debouncedSearch.trim() || undefined,
+      sort_by: `title${lang}`,
+      sort_dir: "desc",
+      per_page: 5,
+    }
+  );
 
   const buffetList = res?.data?.data || res?.data || data || [];
 

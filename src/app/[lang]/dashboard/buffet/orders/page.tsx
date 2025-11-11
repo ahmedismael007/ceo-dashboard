@@ -50,7 +50,7 @@ const page = async ({
           dict={dict}
           columns={columns}
           lang={lang}
-          path="/buffet-orders"
+          path="buffet/buffet-orders"
           title={dict.buffet.buffet_orders}
         />
       </Box>
