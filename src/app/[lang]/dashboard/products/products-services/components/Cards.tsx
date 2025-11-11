@@ -1,7 +1,7 @@
 "use client";
 
 import CardsLoading from "@/components/CardsLoading";
-import { destroy, show, useIndex } from "@/lib/api/apiService";
+import { destroy, useIndex } from "@/lib/api/apiService";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 import {
   Card,
@@ -39,7 +39,7 @@ const Cards = ({ dict, lang }: { dict: any; lang: string }) => {
     res: buffetItem,
     isLoading,
     mutate,
-  } = useIndex<buffetItems>("services", {
+  } = useIndex<buffetItems>("services/services", {
     per_page: 20,
     page: currentPage,
   });
@@ -99,15 +99,15 @@ const Cards = ({ dict, lang }: { dict: any; lang: string }) => {
     }
 
     try {
-      await destroy(`services/${selectedItems}`, []);
+      await destroy(`services/services/${selectedItems}`, []);
 
       if (typeof mutate === "function") await mutate();
 
-      setSnackbar({ message: "تم حذف البوفيه بنجاح ✅", severity: "success" });
+      setSnackbar({ message: "تم حذف البوفيه بنجاح ", severity: "success" });
     } catch (err: any) {
       console.error("Delete error:", err);
       setSnackbar({
-        message: err?.response?.data?.message || "حدث خطأ أثناء الحذف ❌",
+        message: err?.response?.data?.message || "حدث خطأ أثناء الحذف ",
         severity: "error",
       });
     } finally {
@@ -263,7 +263,7 @@ const Cards = ({ dict, lang }: { dict: any; lang: string }) => {
             />
             <h1 className="text-primary text-3xl font-bold">
               {" "}
-              {dict.buffet.buffet_no_items}
+              {dict.products.no_services}
             </h1>
           </Typography>
         )}
