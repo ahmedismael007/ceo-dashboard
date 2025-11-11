@@ -509,7 +509,8 @@
     "buffet_no_info": "معلومات البوفيه غير متاحة حالياً",
     "no_results": "لا يوجد فى البحث",
     "icon_mimes": "png,jpg,jpeg",
-    "icon_max_size": " اقصى حجم للصورة 2MB"
+    "icon_max_size": " اقصى حجم للصورة 2MB",
+    "failed_to_load": "فشل في تحميل البيانات"
   },
   "products": {
     "cat_serivce": "أقسام الفئات والخدمات",
@@ -520,7 +521,7 @@
     "edit_category": "تعديل الفئة",
     "show_cat": "اظهار الفئة",
     "delete_category": "حذف الفئة",
-    "no_category": "لا توجد فئات",
+    "no_category": "لا توجد أقسام",
     "category_name": "اسم الفئة",
     "category_arabic": "الفئة (بالعربية)",
     "category_english": "الفئة (بالإنجليزية)",
@@ -544,6 +545,7 @@
     "product_price": "سعر المنتج",
     "product_breanch": "فرع المنتج",
     "views": "المشاهدات",
+    "no_views": "لا توجد مشاهدات",
     "add_service": "إضافة خدمة",
     "services": "الخدمات",
     "no_services": "لا توجد خدمات",
