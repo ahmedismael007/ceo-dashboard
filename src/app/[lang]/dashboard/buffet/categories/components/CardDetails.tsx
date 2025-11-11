@@ -75,7 +75,7 @@ const CardDetails = ({ dict, lang }: { dict: any; lang: string }) => {
     }
 
     try {
-      await destroy("buffet-items", [selectedItems]);
+      await destroy("buffet/buffet-items", [selectedItems]);
 
       setSnackbar({ message: "تم حذف البوفيه بنجاح ✅", severity: "success" });
     } catch (err: any) {
@@ -95,20 +95,18 @@ const CardDetails = ({ dict, lang }: { dict: any; lang: string }) => {
         setLoading(true);
         setError(null);
 
-        // ✅ Fetch category with its related buffet_items
         const { res: categoryResponse } = await show(
-          "buffet-categories",
+          "buffet/buffet-categories",
           id as string
         );
         const categoryData: any = categoryResponse.data || categoryResponse.res;
 
         setCategory(categoryData);
 
-        // ✅ Optionally fetch buffet info
         if (categoryData?.buffet_id) {
           try {
             const buffetResponse = await show(
-              "buffet",
+              "buffet/buffet",
               categoryData.buffet_id.toString()
             );
             const buffetData = buffetResponse.data || buffetResponse.res;
@@ -143,7 +141,7 @@ const CardDetails = ({ dict, lang }: { dict: any; lang: string }) => {
           العودة
         </Button>
 
-        <Alert severity="warning">لم يتم العثور على هذا التصنيف</Alert>
+        <Alert severity="warning">{dict.buffet.failed_to_load}</Alert>
       </Box>
     );
   }

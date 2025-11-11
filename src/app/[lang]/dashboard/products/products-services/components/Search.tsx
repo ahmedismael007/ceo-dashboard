@@ -43,7 +43,7 @@ const BuffetList = ({ dict, lang }: { dict: any; lang: string }) => {
     return () => clearTimeout(handler);
   }, [search]);
 
-  const { res, data, isLoading, mutate } = useIndex<any>("services", {
+  const { res, data, isLoading, mutate } = useIndex<any>("services/services", {
     search: debouncedSearch.trim() || undefined,
     sort_by: `name${lang}`,
     sort_dir: "desc",
