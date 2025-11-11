@@ -30,7 +30,7 @@ export default function ServiceForm({
   const params = useParams();
   const serviceId = params?.id as string | undefined;
 
-  const { res: categories } = useIndex("service-categories");
+  const { res: categories } = useIndex("services/service-categories");
 
   const [snackbar, setSnackbar] = React.useState<{
     message: string;
@@ -40,7 +40,7 @@ export default function ServiceForm({
   const [loading, setLoading] = React.useState(false);
 
   const { submit } = useSubmit({
-    resource: "/services",
+    resource: "services/services",
     mode: serviceId ? "update" : "create",
     id: serviceId,
     onSuccess: (res: any) => {
@@ -82,7 +82,7 @@ export default function ServiceForm({
     if (!serviceId) return;
     setLoading(true);
 
-    show<ServiceFromsValues>("services", serviceId)
+    show<ServiceFromsValues>("services/services", serviceId)
       .then(({ data }) => {
         reset({
           name: data.name || { ar: "", en: "" },

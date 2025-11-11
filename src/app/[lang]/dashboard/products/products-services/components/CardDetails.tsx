@@ -22,7 +22,7 @@ const CardDetails = ({ dict, lang }: { dict: any; lang: string }) => {
       try {
         setLoading(true);
         setError(null);
-        const { data } = await show("services", id as string);
+        const { data } = await show("services/services", id as string);
         setService(data);
       } catch (err: any) {
         setError(
@@ -36,8 +36,15 @@ const CardDetails = ({ dict, lang }: { dict: any; lang: string }) => {
     };
     if (id) fetchService();
   }, [id]);
-
-  if (loading) return <Typography>جاري التحميل...</Typography>;
+  if (!service) {
+    return (
+      <Box className="container mx-auto mt-8">
+        <Typography variant="h4" component="h1" className="mb-4 font-bold">
+          {dict?.common?.loading}
+        </Typography>
+      </Box>
+    );
+  }
   if (error) return <Typography color="error">{error}</Typography>;
   if (!service) return null;
 
