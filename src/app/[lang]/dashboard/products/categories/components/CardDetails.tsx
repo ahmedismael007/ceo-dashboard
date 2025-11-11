@@ -10,7 +10,6 @@ import {
   CardContent,
   Button,
   Chip,
-  Alert,
   MenuItem,
   Menu,
   IconButton,
@@ -19,7 +18,6 @@ import {
   DialogContent,
 } from "@mui/material";
 import Image from "next/image";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 import Link from "next/link";
 import RemoveRedEyeIcon from "@mui/icons-material/RemoveRedEye";
@@ -70,14 +68,13 @@ const CardDetails = ({ dict, lang }: { dict: any; lang: string }) => {
     try {
       await destroy("services/multi/destroy", [selectedItem]);
       setSnackbar({ message: "تم حذف الخدمة بنجاح ✅", severity: "success" });
-      // remove deleted service from list
       setCategory((prev: any) => ({
         ...prev,
         services: prev.services.filter((s: any) => s.id !== selectedItem),
       }));
     } catch (err: any) {
       setSnackbar({
-        message: err?.response?.data?.message || "حدث خطأ أثناء الحذف ❌",
+        message: err?.response?.data?.message || "حدث خطأ أثناء الحذف ",
         severity: "error",
       });
     } finally {
@@ -92,7 +89,10 @@ const CardDetails = ({ dict, lang }: { dict: any; lang: string }) => {
         setLoading(true);
         setError(null);
 
-        const { data } = await show("service-categories", id as string);
+        const { data } = await show(
+          "services/service-categories",
+          id as string
+        );
         setCategory(data);
       } catch (err: any) {
         setError(
@@ -109,15 +109,10 @@ const CardDetails = ({ dict, lang }: { dict: any; lang: string }) => {
 
   if (!category) {
     return (
-      <Box className="container mx-auto mt-8 p-4">
-        <Button
-          onClick={() => router.back()}
-          startIcon={<ArrowBackIcon />}
-          sx={{ mb: 3 }}
-        >
-          العودة
-        </Button>
-        {error ? <Alert severity="warning">{error}</Alert> : null}
+      <Box className="container mx-auto mt-8">
+        <Typography variant="h4" component="h1" className="mb-4 font-bold">
+          {dict?.common?.loading}
+        </Typography>
       </Box>
     );
   }

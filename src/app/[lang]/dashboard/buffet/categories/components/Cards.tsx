@@ -31,7 +31,7 @@ const Cards = ({ dict, lang }: { dict: any; lang: string }) => {
     res: Categories,
     isLoading,
     mutate,
-  } = useIndex("buffet-categories", {
+  } = useIndex("buffet/buffet-categories", {
     per_page: 20,
     page: currentPage,
   });
@@ -94,7 +94,7 @@ const Cards = ({ dict, lang }: { dict: any; lang: string }) => {
     }
 
     try {
-      await destroy("buffet-categories", [selectedCategory]);
+      await destroy("buffet/buffet-categories", [selectedCategory]);
 
       // refresh SWR data (mutate)
       if (typeof mutate === "function") await mutate();

@@ -32,7 +32,9 @@ export default function ProductForm({
 }) {
   const params = useParams();
   const buffetId = params?.id as string | undefined;
-  const { data: buffetCats } = useIndex<{ data: any[] }>("buffet-categories");
+  const { data: buffetCats } = useIndex<{ data: any[] }>(
+    "buffet/buffet-categories"
+  );
 
   const [snackbar, setSnackbar] = React.useState<{
     message: string;
@@ -76,7 +78,10 @@ export default function ProductForm({
     if (goal || !buffetId) return;
     (async () => {
       try {
-        const { data } = await show<addProduct>("buffet-items", buffetId);
+        const { data } = await show<addProduct>(
+          "buffet/buffet-items",
+          buffetId
+        );
         reset({
           ...data,
           from: formatTime(data.from),
@@ -117,7 +122,7 @@ export default function ProductForm({
       formData.append("type", data.type);
       if (data.image instanceof File) formData.append("image", data.image);
 
-      const base = `${process.env.NEXT_PUBLIC_API_URL}/buffet-items`;
+      const base = `${process.env.NEXT_PUBLIC_API_URL}/buffet/buffet-items`;
       const url = goal?.id ? `${base}/${goal.id}` : base;
       if (goal?.id) formData.append("_method", "PUT"); // Laravel style update
 
@@ -131,13 +136,13 @@ export default function ProductForm({
       const saved = res.data?.data;
       setImagePreview(saved?.image_url || saved?.media_url || imagePreview);
       setSnackbar({
-        message: res.data?.message || "تم الحفظ بنجاح ✅",
+        message: res.data?.message || "تم الحفظ بنجاح ",
         severity: "success",
       });
     } catch (err) {
       const error = err as AxiosError<any>;
       setSnackbar({
-        message: error.response?.data?.message || "حدث خطأ أثناء الحفظ 😢",
+        message: error.response?.data?.message || "حدث خطأ أثناء الحفظ ",
         severity: "error",
       });
     }
@@ -150,7 +155,7 @@ export default function ProductForm({
       className="grid grid-cols-1 md:grid-cols-2 gap-7"
       noValidate
     >
-      {/* 🏷️ Names */}
+      {/* Names */}
       {["ar", "en"].map((key) => (
         <FormControl key={key} error={!!errors.name?.[key]}>
           <Controller
@@ -172,7 +177,7 @@ export default function ProductForm({
         </FormControl>
       ))}
 
-      {/* 📝 Descriptions */}
+      {/*Descriptions */}
       {["ar", "en"].map((key) => (
         <FormControl key={key} error={!!errors.description?.[key]}>
           <Controller
@@ -195,7 +200,7 @@ export default function ProductForm({
         </FormControl>
       ))}
 
-      {/* 🧭 Category */}
+      {/* Category */}
       <FormControl fullWidth error={!!errors.buffet_category_id}>
         <InputLabel>{dict.buffet.buffet_breanch}</InputLabel>
         <Controller
@@ -206,7 +211,7 @@ export default function ProductForm({
               {Array.isArray(buffetCats?.data) &&
                 buffetCats.data.map((cat: any) => (
                   <MenuItem key={cat.id} value={cat.id}>
-                    <h1 className="text-primary">
+                    <h1 className="">
                       {cat.title?.[lang] ?? cat.title?.en ?? "—"}
                     </h1>
                   </MenuItem>

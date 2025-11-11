@@ -28,7 +28,7 @@ export default function BuffetForm({
 }: FormProps<BuffetFormValues>) {
   const params = useParams();
   const buffetId = params?.id as string | undefined;
-  const { res: branchesData } = useIndex("branches");
+  const { res: branchesData } = useIndex("buffet/branches");
 
   const [snackbar, setSnackbar] = React.useState<{
     message: string;
@@ -38,7 +38,7 @@ export default function BuffetForm({
   const [loading, setLoading] = React.useState(false);
 
   const { submit } = useSubmit({
-    resource: "/buffet",
+    resource: "buffet/buffet",
     mode: buffetId ? "update" : "create",
 
     id: buffetId,
@@ -74,7 +74,10 @@ export default function BuffetForm({
       if (!buffetId) return;
       setLoading(true);
       try {
-        const { data } = await show<BuffetFormValues>("buffet", buffetId);
+        const { data } = await show<BuffetFormValues>(
+          "buffet/buffet",
+          buffetId
+        );
         reset({
           ...data,
           branch_id: data.branch_id,

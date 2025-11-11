@@ -34,7 +34,7 @@ const BuffetCards = ({ dict, lang }: { dict: any; lang: string }) => {
     res: buffets,
     isLoading,
     mutate,
-  } = useIndex("buffet", {
+  } = useIndex("buffet/buffet", {
     page: currentPage,
     per_page: 20,
   });
@@ -97,8 +97,7 @@ const BuffetCards = ({ dict, lang }: { dict: any; lang: string }) => {
     }
 
     try {
-      console.log("Deleting buffet with id:", selectedBuffet);
-      await destroy("buffet", [selectedBuffet]);
+      await destroy("buffet/buffet", [selectedBuffet]);
 
       if (typeof mutate === "function") await mutate();
 
