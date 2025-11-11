@@ -34,7 +34,7 @@ const Cards = ({ dict, lang }: { dict: any; lang: string }) => {
     res: buffets,
     isLoading,
     mutate,
-  } = useIndex("service-categories", {
+  } = useIndex("services/service-categories", {
     page: currentPage,
     per_page: 20,
   });
@@ -97,14 +97,14 @@ const Cards = ({ dict, lang }: { dict: any; lang: string }) => {
     }
 
     try {
-      await destroy("service-categories/multi/destroy", [selectedCat]);
+      await destroy("services/service-categories/multi/destroy", [selectedCat]);
 
       if (typeof mutate === "function") await mutate();
 
-      setSnackbar({ message: "تم حذف البوفيه بنجاح ✅", severity: "success" });
+      setSnackbar({ message: "تم حذف البوفيه بنجاح ", severity: "success" });
     } catch (err: any) {
       setSnackbar({
-        message: err?.response?.data?.message || "حدث خطأ أثناء الحذف ❌",
+        message: err?.response?.data?.message || "حدث خطأ أثناء الحذف ",
         severity: "error",
       });
     } finally {
@@ -228,7 +228,7 @@ const Cards = ({ dict, lang }: { dict: any; lang: string }) => {
             />
             <h1 className="text-primary text-3xl font-bold">
               {" "}
-              {dict.buffet.no_buffet}
+              {dict.products.no_category}
             </h1>
           </Typography>
         )}

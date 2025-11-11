@@ -46,7 +46,7 @@ export default function CatForms({
   const idFromParams = params?.id as string | undefined;
 
   // NOTE: useIndex may return { data: { data: [...] } } or { data: [...] }
-  const { data: buffetResponseRaw } = useIndex("buffet");
+  const { data: buffetResponseRaw } = useIndex("buffet/buffet");
   // normalize buffet list to an array
   const buffetList = React.useMemo(() => {
     const x = buffetResponseRaw ?? null;
@@ -117,7 +117,7 @@ export default function CatForms({
       const id = idFromParams;
       if (!id) return;
       try {
-        const res = await show("buffet-categories", id);
+        const res = await show("buffet/buffet-categories", id);
         const data = extract(res);
         if (data) {
           reset({
@@ -162,13 +162,11 @@ export default function CatForms({
         formData.append("icon", data.icon);
       }
 
-      // If editing (goal or idFromParams), use POST with _method=PUT for Laravel compatibility
       const isEdit = !!(goal?.id || idFromParams);
       if (isEdit) {
-        // target id: goal.id or idFromParams
         const targetId = goal?.id ?? idFromParams;
         formData.append("_method", "PUT");
-        const url = `${process.env.NEXT_PUBLIC_API_URL}/buffet-categories/${targetId}`;
+        const url = `${process.env.NEXT_PUBLIC_API_URL}/buffet/buffet-categories/${targetId}`;
         const response = await axios.post(url, formData, {
           headers: {
             "Content-Type": "multipart/form-data",
@@ -195,15 +193,13 @@ export default function CatForms({
         });
       } else {
         // create
-        const url = `${process.env.NEXT_PUBLIC_API_URL}/buffet-categories`;
-        console.log("Sending create to", url);
+        const url = `${process.env.NEXT_PUBLIC_API_URL}/buffet/buffet-categories`;
         const response = await axios.post(url, formData, {
           headers: {
             "Content-Type": "multipart/form-data",
             "Accept-Language": `${lang}`,
           },
         });
-        console.log("Create response:", response);
         const saved = extract(response);
         if (saved) {
           reset({
@@ -224,7 +220,6 @@ export default function CatForms({
       }
     } catch (err) {
       const error = err as AxiosError<any>;
-      console.error("Submit error:", error.response?.data ?? error);
       setSnackbar({
         message:
           error?.response?.data?.message ||

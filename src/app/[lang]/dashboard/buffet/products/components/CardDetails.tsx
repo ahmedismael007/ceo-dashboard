@@ -19,9 +19,7 @@ import { show, store } from "@/lib/api/apiService";
 import SnackbarAlert from "@/components/Snackbar";
 import { z } from "zod";
 
-//
-// ✅ Zod schema
-//
+//Zod schema
 interface BuffetOrderResponse {
   message?: string;
 }
@@ -51,9 +49,6 @@ export default function BuffetOrderForm({
     severity: "success" | "error" | "warning" | "info";
   } | null>(null);
 
-  //
-  // ✅ React Hook Form setup
-  //
   const {
     control,
     handleSubmit,
@@ -76,21 +71,21 @@ export default function BuffetOrderForm({
       try {
         setLoading(true);
         const { data: buffetData } = (await show(
-          "buffet-items",
+          "buffet/buffet-items",
           id as string
         )) as any;
         setBuffet(buffetData);
 
         if (buffetData.buffet_category_id) {
           const { data: categoryData } = await show(
-            "buffet-categories",
+            "buffet/buffet-categories",
             buffetData?.buffet_category_id
           );
           setCategory(categoryData);
         }
       } catch (err) {
         setSnackbar({
-          message: "فشل تحميل بيانات البوفيه 😢",
+          message: "فشل تحميل بيانات البوفيه ",
           severity: "error",
         });
       } finally {
@@ -117,7 +112,7 @@ export default function BuffetOrderForm({
 
     try {
       const res = (await store(
-        "buffet-orders",
+        "buffet/buffet-orders",
         payload
       )) as BuffetOrderResponse;
       setSnackbar({
@@ -132,15 +127,12 @@ export default function BuffetOrderForm({
         message:
           err.response?.data?.message ||
           dict.buffet.order_failed ||
-          "حدث خطأ أثناء إنشاء الطلب 😢",
+          "حدث خطأ أثناء إنشاء الطلب ",
         severity: "error",
       });
     }
   };
 
-  //
-  // ✅ Loading & not found states
-  //
   if (loading)
     return (
       <div className="flex justify-center items-center h-64">
@@ -151,13 +143,10 @@ export default function BuffetOrderForm({
   if (!buffet)
     return (
       <Typography align="center" sx={{ mt: 5 }}>
-        {dict.buffet.not_found || "لم يتم العثور على البوفيه"}
+        {dict.buffet.failed_to_load}
       </Typography>
     );
 
-  //
-  // ✅ Render buffet details + form
-  //
   return (
     <Box
       component="form"
