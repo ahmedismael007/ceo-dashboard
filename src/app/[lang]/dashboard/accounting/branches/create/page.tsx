@@ -1,0 +1,87 @@
+import FormPage from "@/components/FormPage";
+import { getDictionary } from "@/lib/utils/dictionaries";
+import { LocaleParams } from "@/types/globals";
+import React from "react";
+import DynamicForm from "@/components/dynamic-form/DynamicForm";
+import {
+  FieldType,
+  FormMethod,
+  FormMode,
+  FormSectionType,
+} from "@/types/formConfig";
+
+const page = async ({ params }: { params: LocaleParams }) => {
+  const { lang } = await params;
+
+  const dict = await getDictionary(lang);
+
+  const formConfig = {
+    dict: dict,
+    lang: lang,
+    submitUrl: "accounting/branches",
+    method: FormMethod.POST,
+    mode: FormMode.CREATE,
+    layout: 1,
+    sections: [
+      {
+        type: FormSectionType.FORM,
+        layout: 2,
+        fields: [
+          {
+            name: `name.${lang}`,
+            label: dict.attributes.name,
+            type: FieldType.TEXT,
+          },
+          {
+            name: "name.en",
+            label: dict.attributes.name_in_english,
+            type: FieldType.TEXT,
+          },
+          {
+            name: "phone",
+            label: dict.attributes.phone,
+            type: FieldType.TEXT,
+          },
+          {
+            name: "commercial_number",
+            label: dict.attributes.commercial_number,
+            type: FieldType.TEXT,
+          },
+          {
+            name: "building_number",
+            label: dict.attributes.building_number,
+            type: FieldType.TEXT,
+          },
+          {
+            name: "street",
+            label: dict.attributes.street,
+            type: FieldType.TEXT,
+          },
+          {
+            name: "district",
+            label: dict.attributes.district,
+            type: FieldType.TEXT,
+          },
+          {
+            name: "city",
+            label: dict.attributes.city,
+            type: FieldType.TEXT,
+          },
+          {
+            name: "postal_code",
+            label: dict.attributes.postal_code,
+            type: FieldType.TEXT,
+          },
+        ],
+      },
+    ],
+  };
+
+  return (
+    <FormPage title={dict.pages.create_branch}>
+      <DynamicForm config={formConfig} schema="branch" />
+    </FormPage>
+  );
+};
+
+export default page;

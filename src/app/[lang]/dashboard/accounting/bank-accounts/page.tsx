@@ -13,10 +13,10 @@ const page = async ({ params }: { params: LocaleParams }) => {
   return (
     <div>
       <div className="flex justify-between mb-10">
-        <Typography variant="h3">{dict.sidebar.bank_accounts}</Typography>
+        <Typography variant="h6">{dict.sidebar.bank_accounts}</Typography>
         <div>
           <Link href={"bank-accounts/create"}>
-            <Button variant="contained" endIcon={<AddIcon />}>
+            <Button variant="contained" startIcon={<AddIcon />}>
               {dict.buttons.create}
             </Button>
           </Link>

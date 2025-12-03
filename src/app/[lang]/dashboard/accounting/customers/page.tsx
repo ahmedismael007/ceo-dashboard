@@ -25,10 +25,12 @@ const page = async ({ params }: { params: LocaleParams }) => {
     {
       key: "country",
       title: dict.attributes.country,
+      formatter: "country",
     },
     {
       key: "is_vat_registered",
       title: dict.attributes.is_vat_registered,
+      formatter: "boolean",
     },
     {
       key: "tax_number",
@@ -62,7 +64,7 @@ const page = async ({ params }: { params: LocaleParams }) => {
       lang={lang}
       path="accounting/customers"
       columns={columns}
-      title="العملاء"
+      title={dict.sidebar.customers_and_suppliers}
     />
   );
 };

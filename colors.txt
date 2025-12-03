@@ -1,0 +1,3 @@
+main color : #ffcc00 كوركومي
+secondary color : #000000 اسود
+third color :#343434 رمادي

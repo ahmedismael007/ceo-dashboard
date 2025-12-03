@@ -2,6 +2,7 @@ import Navbar from "@/components/Navbar";
 import Sidebar from "@/components/Sidebar";
 import { getDictionary } from "@/lib/utils/dictionaries";
 import { LocaleParams } from "@/types/globals";
+import { Box } from "@mui/system";
 import React from "react";
 
 const Dashboardlayout = async ({
@@ -15,19 +16,17 @@ const Dashboardlayout = async ({
 
   const dict = await getDictionary(lang);
   return (
-    <div className="flex flex-col w-full max-w-full overflow-hidden">
-      {/* Sidebar + Main Content */}
-      <div className="flex flex-1 w-full max-w-full ">
+    <Box className="flex flex-col w-full h-screen overflow-hidden">
+      <Box className="flex flex-1 overflow-hidden">
         <Sidebar dict={dict} lang={lang} />
 
-        <main className="flex-1 flex flex-col gap-5 relative w-full max-w-full overflow-x-auto px-5">
-          {/* Navbar*/}
-          <Navbar dict={dict} />
+        <Box className="flex flex-col flex-1 overflow-auto">
+          <Navbar dict={dict} lang={lang} />
 
-          {children}
-        </main>
-      </div>
-    </div>
+          <Box className="flex-1 p-5">{children}</Box>
+        </Box>
+      </Box>
+    </Box>
   );
 };
 

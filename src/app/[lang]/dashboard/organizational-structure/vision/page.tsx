@@ -1,7 +1,6 @@
-import Surface from "@/components/Surface";
 import { getDictionary } from "@/lib/utils/dictionaries";
 import { LocaleParams } from "@/types/globals";
-import { Typography } from "@mui/material";
+import { Card, Typography } from "@mui/material";
 import React from "react";
 import Vision from "./components/Vision";
 
@@ -12,9 +11,9 @@ const page = async ({ params }: { params: LocaleParams }) => {
 
   return (
     <div>
-      <Surface>
+      <Card>
         <Vision dict={dict} lang={lang} />
-      </Surface>
+      </Card>
     </div>
   );
 };

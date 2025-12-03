@@ -1,7 +1,7 @@
 import Table from "@/components/Table";
 import { getDictionary } from "@/lib/utils/dictionaries";
 import { LocaleParams } from "@/types/globals";
-import { Column } from "@/types/spreadsheet";
+import { Column } from "@/types/table";
 import { Box } from "@mui/system";
 import React from "react";
 
@@ -9,33 +9,30 @@ const page = async ({ params }: { params: LocaleParams }) => {
   const { lang } = await params;
 
   const dict = await getDictionary(lang);
+
   const columns: Column[] = [
     {
-      key: "id",
-      title: "ID",
-    },
-    {
       key: "name",
-      title: "الاسم (عربي)",
+      title: dict.attributes.name,
       formatter: "localized",
     },
     {
       key: "name",
-      title: "Name (EN)",
+      title: dict.attributes.name_in_english,
       formatter: "localized",
     },
     {
       key: "tax_type",
-      title: "نوع الضريبة",
+      title: dict.attributes.tax_type,
     },
     {
       key: "tax_rate",
-      title: "النسبة",
+      title: dict.attributes.tax_rate,
       formatter: "percent",
     },
     {
       key: "description",
-      title: "الوصف",
+      title: dict.attributes.description,
     },
   ];
 
@@ -46,7 +43,7 @@ const page = async ({ params }: { params: LocaleParams }) => {
         lang={lang}
         path="accounting/tax-rates"
         columns={columns}
-        title="الضرائب"
+        title={dict.sidebar.taxes_rate}
       />
     </Box>
   );

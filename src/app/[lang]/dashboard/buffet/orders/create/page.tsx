@@ -1,4 +1,4 @@
-import CreatePageLayout from "@/components/CreatePageLayout";
+import FormPage from "@/components/FormPage";
 import { getDictionary } from "@/lib/utils/dictionaries";
 import { SupportedLocales } from "@/types/globals";
 import React from "react";
@@ -14,9 +14,9 @@ const page = async ({
   const dict = await getDictionary(lang);
 
   return (
-    <CreatePageLayout title={dict.buffet.buffet_order_add}>
+    <FormPage title={dict.buffet.buffet_order_add}>
       <OrderForm dict={dict} lang={lang}></OrderForm>
-    </CreatePageLayout>
+    </FormPage>
   );
 };
 

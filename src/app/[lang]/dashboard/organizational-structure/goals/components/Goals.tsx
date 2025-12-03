@@ -1,10 +1,10 @@
 "use client";
 import FormDialog from "@/components/dialogs/FormDialog";
 import EmptyState from "@/components/EmptyState";
-import Surface from "@/components/Surface";
 import { destroy, useIndex } from "@/lib/api/apiService";
 import {
   Button,
+  Card,
   IconButton,
   ListItemIcon,
   ListItemText,
@@ -56,9 +56,7 @@ const Goals = ({ dict, lang }: { dict: any; lang: string }) => {
         break;
 
       case "delete":
-        destroy("goals", [selectedGoal.id]).finally(() =>
-          mutate()
-        );
+        destroy("goals", [selectedGoal.id]).finally(() => mutate());
         break;
     }
     setAnchorEl(null);
@@ -68,7 +66,7 @@ const Goals = ({ dict, lang }: { dict: any; lang: string }) => {
       {isLoading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-10">
           {[...Array(12)].map((_, idx) => (
-            <Surface key={idx}>
+            <Card key={idx}>
               <div className="flex flex-col items-center gap-4">
                 {/* Icon skeleton */}
                 <Skeleton variant="circular" width={80} height={80} />
@@ -79,7 +77,7 @@ const Goals = ({ dict, lang }: { dict: any; lang: string }) => {
                   <Skeleton variant="text" width="40%" height={20} />
                 </div>
               </div>
-            </Surface>
+            </Card>
           ))}
         </div>
       ) : (
@@ -108,7 +106,7 @@ const Goals = ({ dict, lang }: { dict: any; lang: string }) => {
               </div>
               <div className="grid gird-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-10">
                 {data.map((goal: any) => (
-                  <Surface key={goal.id}>
+                  <Card key={goal.id}>
                     <div>
                       <div className="flex justify-end">
                         <IconButton
@@ -141,7 +139,7 @@ const Goals = ({ dict, lang }: { dict: any; lang: string }) => {
                         <p className="text-center">{goal.description[lang]}</p>
                       </div>
                     </div>
-                  </Surface>
+                  </Card>
                 ))}
               </div>
             </div>

@@ -9,7 +9,6 @@ const page = async ({ params }: { params: LocaleParams }) => {
   const dict = await getDictionary(lang);
 
   redirect(`/${lang}/dashboard/accounting/dashboard`);
-  return <div></div>;
 };
 
 export default page;

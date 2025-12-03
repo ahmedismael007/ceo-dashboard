@@ -1,7 +1,7 @@
 "use client";
-import React from "react";
+import React, { useEffect } from "react";
 import SwapVertIcon from "@mui/icons-material/SwapVert";
-import { Button, Checkbox, Skeleton, Typography } from "@mui/material";
+import { Button, Checkbox, Paper, Skeleton, Typography } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import FileUploadIcon from "@mui/icons-material/FileUpload";
 import FileDownloadIcon from "@mui/icons-material/FileDownload";
@@ -15,36 +15,11 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import SnackbarAlert from "./Snackbar";
-import { AxiosError } from "axios";
+import axios, { AxiosError } from "axios";
 import EmptyState from "./EmptyState";
-
-const formatters: {
-  [key: string]: (val: any, lang?: string) => React.ReactNode;
-} = {
-  percent: (val) => (val != null ? `${val}%` : "-"),
-  localized: (val, lang = "en") => {
-    if (!val) return "-";
-    try {
-      const nameObj = typeof val === "string" ? JSON.parse(val) : val;
-      return nameObj[lang] ?? nameObj["ar"] ?? "-";
-    } catch {
-      return "-";
-    }
-  },
-  manager_name: (val) => {
-    if (!val) return "-";
-    return val.name || val.display_name || val.username || "-";
-  },
-  boolean: (val) => {
-    const isActive =
-      val === true || val === 1 || val === "active" || val === "1";
-    return isActive ? (
-      <CheckIcon color="success" fontSize="small" />
-    ) : (
-      <CloseIcon color="error" fontSize="small" />
-    );
-  },
-};
+import Image from "next/image";
+import { Box } from "@mui/system";
+import api from "@/lib/api/api";
 
 function flattenTreeWithLevel(nodes: any[], level = 0): any[] {
   let result: any[] = [];
@@ -62,6 +37,66 @@ function flattenTreeWithLevel(nodes: any[], level = 0): any[] {
 const Table: React.FC<TableProps> = ({ dict, lang, path, title, columns }) => {
   const router = useRouter();
   const pathname = usePathname();
+  const [countries, setCountries] = React.useState([]);
+
+  useEffect(() => {
+    api
+      .get(process.env.NEXT_PUBLIC_API_URL + "/accounting/countries", {
+        headers: { "Accept-Language": lang },
+      })
+      .then((res) => setCountries(res.data.data))
+      .catch(() => setCountries([]));
+  }, []);
+
+  const formatters: {
+    [key: string]: (val: any, lang?: string) => React.ReactNode;
+  } = {
+    percent: (val) => (val != null ? `${val}%` : "-"),
+    localized: (val, lang = "en") => {
+      if (!val) return "-";
+      try {
+        const nameObj = typeof val === "string" ? JSON.parse(val) : val;
+        return nameObj[lang] ?? nameObj["ar"] ?? "-";
+      } catch {
+        return "-";
+      }
+    },
+    manager_name: (val) => {
+      if (!val) return "-";
+      return val.name || val.display_name || val.username || "-";
+    },
+    boolean: (val) => {
+      const isActive =
+        val === true || val === 1 || val === "active" || val === "1";
+      return isActive ? (
+        <div className="w-full text-center">
+          <CheckIcon color="success" fontSize="small" />
+        </div>
+      ) : (
+        <div className="w-full text-center">
+          <CloseIcon color="error" fontSize="small" />
+        </div>
+      );
+    },
+    country: (val) => {
+      if (!val || !countries.length) return "-";
+      const country: any = countries.find((c: any) => c.iso3 === val);
+      return country ? (
+        <div className="flex items-center gap-3">
+          <p>{country.label}</p>
+          <Image
+            src={country.flag}
+            alt={country.label}
+            width={10}
+            height={5}
+            className="w-6 h-4"
+          />
+        </div>
+      ) : (
+        "-"
+      );
+    },
+  };
 
   const { res, data, isLoading, error, mutate } = useIndex<any>(path);
 
@@ -98,28 +133,28 @@ const Table: React.FC<TableProps> = ({ dict, lang, path, title, columns }) => {
         setSelectedRows(new Set());
         mutate();
         setSnackbar({
-          message: res.message || "تم الحفظ بنجاح ✅",
+          message: res.message,
           severity: "success",
         });
       })
       .catch((error: AxiosError<any>) => {
         setSnackbar({
-          message: error.response?.data?.message || "Something went wrong 😢",
+          message: error.response?.data?.message,
           severity: "error",
         });
       });
   };
 
   return (
-    <div>
-      <Typography variant="h5" gutterBottom>
+    <Box className="rounded">
+      <Typography variant="h6" color="text.secondary" gutterBottom>
         {title}
       </Typography>
-      <div className="relative mt-5 py-5">
+      <div className="relative">
         <div className="flex justify-end gap-5 mb-5">
           <Button
             color="error"
-            endIcon={<DeleteIcon />}
+            startIcon={<DeleteIcon />}
             onClick={handleDelete}
             disabled={selectedRows.size === 0}
           >
@@ -127,33 +162,37 @@ const Table: React.FC<TableProps> = ({ dict, lang, path, title, columns }) => {
           </Button>
 
           <Button
-            endIcon={<EditIcon />}
+            startIcon={<EditIcon />}
             onClick={handleEdit}
+            sx={{ color: "primary.main" }}
             disabled={selectedRows.size !== 1}
           >
             تعديل
           </Button>
 
-          <Button size="small" endIcon={<FileUploadIcon />}>
+          <Button sx={{ color: "primary.main" }} startIcon={<FileUploadIcon />}>
             استيراد من ملف Excel
           </Button>
 
-          <Button size="small" endIcon={<FileDownloadIcon />}>
+          <Button
+            sx={{ color: "primary.main" }}
+            startIcon={<FileDownloadIcon />}
+          >
             تصدير لملف Excel
           </Button>
 
-          <Button size="small" endIcon={<FilterListIcon />}>
+          <Button sx={{ color: "primary.main" }} startIcon={<FilterListIcon />}>
             تصفية
           </Button>
           <Link href={`${pathname}/create`}>
-            <Button variant="contained" size="small" endIcon={<AddIcon />}>
+            <Button variant="contained" startIcon={<AddIcon />}>
               إضافة
             </Button>
           </Link>
         </div>
-        <div className="w-full max-w-full overflow-x-auto">
-          <table className="w-full table-auto border-collapse">
-            <thead className="bg-slate-100">
+        <div className="w-full max-w-full overflow-x-auto pe-1">
+          <table className="w-full table-auto border-separate border-spacing-y-3 text-nowrap">
+            <thead className="bg-transparent">
               <tr>
                 <th className="font-semibold text-start w-10">
                   <Checkbox
@@ -202,15 +241,14 @@ const Table: React.FC<TableProps> = ({ dict, lang, path, title, columns }) => {
                     return (
                       <td
                         key={colIndex}
-                        className={`%",
-                          px-4 py-1 relative border-b border-slate-100
+                        className={` 
+                          p-4 relative 
                         
                         `}
-                        style={{
-                          paddingLeft:
-                            colIndex === 0 ? `${row.level * 20}px` : undefined,
-                        }}
                       >
+                        <div
+                          className={`absolute top-0 left-0 -z-10 w-full h-full `}
+                        ></div>
                         {display}
                       </td>
                     );
@@ -228,7 +266,7 @@ const Table: React.FC<TableProps> = ({ dict, lang, path, title, columns }) => {
           severity={snackbar.severity}
         />
       )}
-    </div>
+    </Box>
   );
 };
 

@@ -12,7 +12,7 @@ const page = async ({ params }: { params: LocaleParams }) => {
   const columns: Column[] = [
     {
       key: "name",
-      title: "الاسم",
+      title: dict.attributes.name,
       formatter: "localized",
     },
   ];
@@ -23,7 +23,7 @@ const page = async ({ params }: { params: LocaleParams }) => {
       lang={lang}
       path="accounting/cost-centers"
       columns={columns}
-      title="مراكز التكلفة"
+      title={dict.sidebar.cost_centers}
     />
   );
 };

@@ -1,7 +1,7 @@
 import Table from "@/components/Table";
 import { getDictionary } from "@/lib/utils/dictionaries";
 import { LocaleParams } from "@/types/globals";
-import { Column } from "@/types/spreadsheet";
+import { Column } from "@/types/table";
 import React from "react";
 
 const page = async ({ params }: { params: LocaleParams }) => {
@@ -11,63 +11,63 @@ const page = async ({ params }: { params: LocaleParams }) => {
   const columns: Column[] = [
     {
       key: "status",
-      title: "الحالة",
+      title: dict.attributes.status,
     },
     {
       key: "asset_number",
-      title: "رقم الأصل",
+      title: dict.attributes.asset_number,
     },
     {
       key: "name",
-      title: "الاسم",
+      title: dict.attributes.name,
     },
     {
       key: "purchase_date",
-      title: "تاريخ الشراء",
+      title: dict.attributes.purchase_date,
     },
     {
       key: "purchase_cost",
-      title: "تكلفة الشراء",
+      title: dict.attributes.purchase_cost,
     },
     {
       key: "salvage_value",
-      title: "قيمة الخردة",
+      title: dict.attributes.salvage_value,
     },
     {
       key: "life_in_months",
-      title: "العمر الانتاجي بالاشهر",
+      title: dict.attributes.life_in_months,
     },
     {
       key: "depreciation_start_month",
-      title: "تاريخ بدء الإهلاك",
+      title: dict.attributes.depreciation_start_month,
     },
     {
       key: "current_book_value",
-      title: "القيمة الدفترية اليوم",
+      title: dict.attributes.current_book_value,
     },
     {
       key: "depreciated_until",
-      title: "مستهلك لغاية",
+      title: dict.attributes.depreciated_until,
     },
     {
       key: "fixed_asset_account",
-      title: "حساب الأصل الثابت",
+      title: dict.attributes.fixed_asset_account,
     },
     {
       key: "depreciation_account",
-      title: "حساب الإهلاك",
+      title: dict.attributes.depreciation_account,
     },
     {
       key: "accumulated_depreciation_account",
-      title: "حساب الإهلاك المتراكم",
+      title: dict.attributes.accumulated_depreciation_account,
     },
     {
       key: "cost_center_id",
-      title: "مركز التكلفة",
+      title: dict.attributes.cost_center_id,
     },
     {
       key: "project_id",
-      title: "المشروع",
+      title: dict.attributes.project_id,
     },
   ];
   return (

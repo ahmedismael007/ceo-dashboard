@@ -2,24 +2,36 @@
 @import "primereact/resources/themes/saga-blue/theme.css" layer(primereact);
 @import "primeicons/primeicons.css";
 
-@theme {
-  --color-primary: #c69960;
-  --color-secondary: #f0e8db;
-  --color-tertiary: #202020;
-  --color-text-secondary: #10141A80;
-}
-
 :root {
-  font-family: var(--font-tajawal), sans-serif;
-  color: #4b5563;
+  font-family: var(--font-zain), sans-serif;
 }
 
 * {
   scroll-behavior: smooth;
 }
+
+.dashboard-bg {
+  background: radial-gradient(circle at top left, #2a1b0a, transparent 100%),
+    radial-gradient(circle at bottom right, #000000, #0a0a0a);
+  background-color: #0e0e0e;
+  min-height: 100vh;
+}
+
+.dashboard-bg::before {
+  content: "";
+  position: fixed;
+  top: -200px;
+  left: -200px;
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, #f5b30155, transparent 70%);
+  filter: blur(120px);
+  z-index: 0;
+}
+
 .p-dialog {
   border-radius: 2rem !important;
-  overflow: hidden; 
+  overflow: hidden;
 }
 
 .scrollbar-none::-webkit-scrollbar {
@@ -28,7 +40,24 @@
 
 .scrollbar-none {
   -ms-overflow-style: none;
-  /* IE and Edge */
   scrollbar-width: none;
-  /* Firefox */
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+  border-radius: 7px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #666666;
+  border-radius: 7px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #444444;
 }

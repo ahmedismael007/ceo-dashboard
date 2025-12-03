@@ -1,8 +1,8 @@
 import { Box } from "@mui/material";
 import Table from "@/components/Table";
-import { Column } from "@/types/spreadsheet";
 import { LocaleParams } from "@/types/globals";
 import { getDictionary } from "@/lib/utils/dictionaries";
+import { Column } from "@/types/table";
 
 export default async function ChartOfAccounts({
   params,
@@ -14,17 +14,20 @@ export default async function ChartOfAccounts({
   const dict = await getDictionary(lang);
 
   const columns: Column[] = [
-    { key: "account_code", title: "كود الحساب" },
-    { key: "name", title: "اسم الحساب", formatter: "localized" },
-    { key: "activity", title: "نوع التدفق النقدي" },
+    { key: "account_code", title: dict.attributes.account_code },
+    { key: "name", title: dict.attributes.name, formatter: "localized" },
+    {
+      key: "activity",
+      title: dict.attributes.activity,
+    },
     {
       key: "show_in_expense_claims",
-      title: "إظهار في مطالبات المصروفات",
+      title: dict.attributes.show_in_expense_claims,
       formatter: "boolean",
     },
     {
       key: "is_payment_enabled",
-      title: "تفعيل عمليات الدفع",
+      title: dict.attributes.is_payment_enabled,
       formatter: "boolean",
     },
   ];
@@ -36,7 +39,7 @@ export default async function ChartOfAccounts({
         lang={lang}
         columns={columns}
         path="accounting/chart-of-accounts"
-        title="شجرة الحسابات"
+        title={dict.sidebar.accounts_charts}
       />
     </Box>
   );

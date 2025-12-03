@@ -1,4 +1,3 @@
-import Surface from "@/components/Surface";
 import { getDictionary } from "@/lib/utils/dictionaries";
 import { LocaleParams } from "@/types/globals";
 import { Typography } from "@mui/material";

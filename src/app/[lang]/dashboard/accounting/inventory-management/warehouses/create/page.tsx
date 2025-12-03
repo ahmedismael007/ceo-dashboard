@@ -1,4 +1,4 @@
-import CreatePageLayout from "@/components/CreatePageLayout";
+import FormPage from "@/components/FormPage";
 import { getDictionary } from "@/lib/utils/dictionaries";
 import { SupportedLocales } from "@/types/globals";
 import React from "react";
@@ -14,9 +14,9 @@ const page = async ({
   const dict = await getDictionary(lang);
 
   return (
-    <CreatePageLayout title="اضافة مستودع ">
+    <FormPage title="اضافة مستودع ">
       <WarehousesForm dict={dict} lang={lang}></WarehousesForm>
-    </CreatePageLayout>
+    </FormPage>
   );
 };
 
