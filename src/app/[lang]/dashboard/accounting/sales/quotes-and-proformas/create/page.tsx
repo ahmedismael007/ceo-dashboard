@@ -1,4 +1,4 @@
-import FormPage from "@/components/FormPage";
+import FormPage from "@/components/common/FormPage";
 import { getDictionary } from "@/lib/utils/dictionaries";
 import { LocaleParams } from "@/types/globals";
 import DynamicForm from "@/components/dynamic-form/DynamicForm";

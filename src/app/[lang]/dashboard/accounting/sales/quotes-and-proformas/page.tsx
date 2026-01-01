@@ -1,75 +1,72 @@
-import Table from "@/components/Table";
-import { getDictionary } from "@/lib/utils/dictionaries";
-import { LocaleParams } from "@/types/globals";
-import { Column } from "@/types/table";
-
+"use client";
+import SpreadSheet from "@/components/spreadsheet/Spreadsheet";
+import { useLocale } from "@/context/LocaleContext";
+import { GridColDef } from "@mui/x-data-grid";
 import React from "react";
 
-const page = async ({ params }: { params: LocaleParams }) => {
-  const { lang } = await params;
+const page = () => {
+  const { dict, lang } = useLocale();
 
-  const dict = await getDictionary(lang);
-
-  const columns: Column[] = [
+  const columns: GridColDef[] = [
     {
-      key: "status",
-      title: dict.attributes.status,
+      field: "status",
+      headerName: dict.attributes.status,
     },
     {
-      key: "quote_number",
-      title: dict.attributes.quote_number,
+      field: "quote_number",
+      headerName: dict.attributes.quote_number,
     },
     {
-      key: "customer_id",
-      title: dict.attributes.customer_id,
+      field: "customer_id",
+      headerName: dict.attributes.customer_id,
     },
     {
-      key: "line_items",
-      title: dict.attributes.line_items,
+      field: "line_items",
+      headerName: dict.attributes.line_items,
     },
     {
-      key: "currency",
-      title: dict.attributes.currency,
+      field: "currency",
+      headerName: dict.attributes.currency,
     },
     {
-      key: "exchange_rate",
-      title: dict.attributes.exchange_rate,
+      field: "exchange_rate",
+      headerName: dict.attributes.exchange_rate,
     },
     {
-      key: "date",
-      title: dict.attributes.date,
+      field: "date",
+      headerName: dict.attributes.date,
     },
     {
-      key: "due_date",
-      title: dict.attributes.due_date,
+      field: "due_date",
+      headerName: dict.attributes.due_date,
     },
     {
-      key: "purchase_order",
-      title: dict.attributes.purchase_order,
+      field: "purchase_order",
+      headerName: dict.attributes.purchase_order,
     },
     {
-      key: "reference",
-      title: dict.attributes.reference,
+      field: "reference",
+      headerName: dict.attributes.reference,
     },
     {
-      key: "project_id",
-      title: dict.attributes.project,
+      field: "project_id",
+      headerName: dict.attributes.project,
     },
     {
-      key: "warehouse_id",
-      title: dict.attributes.warehouse,
+      field: "warehouse_id",
+      headerName: dict.attributes.warehouse,
     },
     {
-      key: "notes",
-      title: dict.attributes.notes,
+      field: "notes",
+      headerName: dict.attributes.notes,
     },
   ];
 
   return (
-    <Table
+    <SpreadSheet
       dict={dict}
       lang={lang}
-      path="accounting/quotes-and-proformas"
+      fetchUrl="accounting/quotes-and-proformas"
       columns={columns}
       title={dict.sidebar.quotes}
     />

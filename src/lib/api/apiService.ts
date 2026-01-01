@@ -1,28 +1,24 @@
 import useSWR from "swr";
 import api from "./api";
 
-type QueryParams = Record<string, string | number | boolean | undefined>;
 type ApiResponse<T> = {
-  data: T;
-  message?: string;
-  [key: string]: any;
+  data: T[];
+  meta?: any;
 };
 
-function buildQuery(params?: QueryParams): string {
-  if (!params) return "";
-  const query = new URLSearchParams();
-  Object.entries(params).forEach(([key, value]) => {
-    if (value !== undefined) query.append(key, String(value));
-  });
-  return `?${query.toString()}`;
-}
+export function useIndex<T>(
+  resource: string,
+  params: Record<string, any> = {}
+) {
+  const key = [resource, JSON.stringify(params)] as const;
 
-export function useIndex<T>(resource: string, params?: QueryParams) {
-  const query = buildQuery(params);
-
-  const { data, error, mutate, isLoading } = useSWR<{ data: T[]; meta?: any }>(
-    `${resource}${query}`,
-    (url: string) => api.get(url).then((res) => res.data)
+  const { data, error, mutate, isLoading } = useSWR<ApiResponse<T>>(
+    key,
+    async ([resource, paramsString]: [string, string]) => {
+      const parsedParams = JSON.parse(paramsString);
+      const res = await api.get(resource, { params: parsedParams });
+      return res.data;
+    }
   );
 
   return {

@@ -1,4 +1,4 @@
-import Table from "@/components/Table";
+import Table from "@/components/table/Table";
 import { getDictionary } from "@/lib/utils/dictionaries";
 import { SupportedLocales } from "@/types/globals";
 import { Column } from "@/types/spreadsheet";

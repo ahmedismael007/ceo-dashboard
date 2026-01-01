@@ -1,5 +1,4 @@
 "use client";
-
 import {
   Autocomplete,
   TextField,
@@ -8,7 +7,7 @@ import {
   Button,
 } from "@mui/material";
 import { Controller } from "react-hook-form";
-import React, { useEffect, useState } from "react";
+import React from "react";
 import api from "@/lib/api/api";
 import { AutoCompleteProps } from "@/types/globals";
 import AddOutlinedIcon from "@mui/icons-material/AddOutlined";
@@ -22,16 +21,13 @@ export default function BaseAutoComplete({
   fetchUrl,
   optionLabel = "name",
   optionValue = "id",
-  perPage = 10,
-  rules,
   size,
-  onCreate,
   mode = "default",
   addButtonLabel = "",
 }: AutoCompleteProps) {
-  const [page, setPage] = useState(1);
-  const [options, setOptions] = useState<any[]>([]);
-  const [hasMore, setHasMore] = useState(true);
+  const [page, setPage] = React.useState(1);
+  const [options, setOptions] = React.useState<any[]>([]);
+  const [hasMore, setHasMore] = React.useState(true);
 
   const DEFAULT_CREATE_OPTION = (optionLabel: string) => ({
     id: "__create__",
@@ -43,13 +39,12 @@ export default function BaseAutoComplete({
 
     const fetchData = async () => {
       const res = await api.get(fetchUrl || "", {
-        params: { per_page: perPage, page },
+        params: { per_page: 20, page },
       });
 
       if (!isMounted) return;
 
       setOptions((prev) => {
-        // امنع تكرار العناصر
         const existingIds = new Set(prev.map((o) => o[optionValue]));
         const filtered = res.data.data.filter(
           (o: any) => !existingIds.has(o[optionValue])
@@ -66,9 +61,9 @@ export default function BaseAutoComplete({
     return () => {
       isMounted = false;
     };
-  }, [page, fetchUrl, perPage, optionValue]);
+  }, [page, fetchUrl, optionValue]);
 
-  const [hasValue, setHasValue] = useState<boolean>(false);
+  const [hasValue, setHasValue] = React.useState<boolean>(false);
 
   return (
     <>
@@ -84,7 +79,6 @@ export default function BaseAutoComplete({
           <Controller
             control={control}
             name={name || ""}
-            rules={rules}
             render={({ field, fieldState }) => {
               const createOption = DEFAULT_CREATE_OPTION(optionLabel);
 
@@ -105,7 +99,7 @@ export default function BaseAutoComplete({
                       o[optionValue] === v?.[optionValue]
                     }
                     getOptionLabel={(o) =>
-                      o?.[optionLabel]?.[lang] ?? o?.[optionLabel] ?? ""
+                      o?.[optionLabel]?.[lang ?? ""] ?? o?.[optionLabel] ?? ""
                     }
                     value={
                       options.find((opt) => opt[optionValue] === field.value) ||
@@ -117,7 +111,6 @@ export default function BaseAutoComplete({
                       }
 
                       if (value?.[optionValue] === "__create__") {
-                        onCreate?.();
                         return;
                       }
 
@@ -166,7 +159,8 @@ export default function BaseAutoComplete({
                             gap: "6px",
                           }}
                         >
-                          {option[optionLabel]?.[lang] ?? option[optionLabel]}
+                          {option[optionLabel]?.[lang ?? ""] ??
+                            option[optionLabel]}
                         </li>
                       );
                     }}

@@ -1,5 +1,3 @@
-import { text } from "stream/consumers";
-
 export interface DynamicFormProps {
   config: FormConfig;
   schema?: any;
@@ -35,6 +33,7 @@ export interface FormFieldConfig {
   options?: { label: string; value: any }[];
   colSpan?: number;
   fields?: FormFieldConfig[];
+  disabled?: boolean;
 }
 
 export enum FieldType {

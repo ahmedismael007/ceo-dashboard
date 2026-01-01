@@ -11,21 +11,24 @@ export type FormProps<T> = {
   defaultValues?: Partial<T>;
 };
 
+export type Dictionary = {
+  [key: string]: Record<string, string>;
+};
+
 export type AutoCompleteProps = {
   dict: any;
-  lang: string;
+  lang?: string;
   control: any;
   name?: string;
   label: string;
   fetchUrl?: string;
   optionLabel?: string;
   optionValue?: string;
-  perPage?: number;
-  rules?: any;
   size?: "small" | "medium" | undefined;
   onCreate?: () => void;
   mode?: AutoCompleteMode;
   addButtonLabel?: string;
+  sx?: any;
 };
 
 export type PreDefinedSelectProps = {
@@ -36,6 +39,7 @@ export type PreDefinedSelectProps = {
   lang?: string;
   name?: string;
   label?: string;
+  disabled?: boolean;
 };
 
 export type SnackbarProps = {

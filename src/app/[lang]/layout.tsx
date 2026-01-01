@@ -1,12 +1,9 @@
 import type { Metadata } from "next";
-import { Noto_Sans_Arabic } from "next/font/google";
-import { Cairo } from "next/font/google";
 import { Zain } from "next/font/google";
 import "@/app/globals.css";
-import { AppRouterCacheProvider } from "@mui/material-nextjs/v15-appRouter";
 import { LocaleParams } from "@/types/globals";
 import GlobalProvider from "@/providers/GlobalProvider";
-import { CssBaseline } from "@mui/material";
+import NextTopLoader from "nextjs-toploader";
 
 const zain = Zain({
   weight: ["400", "700"],
@@ -39,7 +36,24 @@ export default async function RootLayout({
       <body suppressHydrationWarning={true}>
         {/* <div className="dashboard-bg -z-10 h-screen w-screen fixed top-0 left-0"></div> */}
 
-        <GlobalProvider direction={dir}> {children}</GlobalProvider>
+        <GlobalProvider direction={dir}>
+          <NextTopLoader
+            color="#ffcc00"
+            initialPosition={0.08}
+            crawlSpeed={200}
+            height={3}
+            crawl={true}
+            showSpinner={true}
+            easing="ease"
+            speed={200}
+            shadow="0 0 10px #ffcc00,0 0 5px #ffcc00"
+            template='<div class="bar" role="bar"><div class="peg"></div></div> 
+  <div class="spinner" role="spinner"><div class="spinner-icon"></div></div>'
+            zIndex={1600}
+            showAtBottom={false}
+          />
+          {children}
+        </GlobalProvider>
       </body>
     </html>
   );

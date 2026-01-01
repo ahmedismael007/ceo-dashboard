@@ -17,22 +17,25 @@ export default function CurrencySelect({
   control,
   errors,
   size,
+  disabled,
+  name,
 }: PreDefinedSelectProps) {
   const { data: currencies } = useIndex("accounting/currencies");
 
   return (
-    <FormControl error={!!errors.currency} fullWidth>
-      <InputLabel shrink> {dict.attributes.currency}</InputLabel>
-      <Controller
-        control={control}
-        name="currency"
-        render={({ field }) => (
+    <Controller
+      control={control}
+      name={name ?? "currency"}
+      render={({ field, fieldState: { error } }) => (
+        <FormControl error={!!error} fullWidth>
+          <InputLabel shrink> {dict.attributes.currency}</InputLabel>
           <Select
             {...field}
             value={field.value ?? ""}
             displayEmpty
             label={dict.attributes.currency}
             size={size}
+            disabled={disabled}
           >
             <MenuItem value="" disabled>
               {dict.options.select_currency}
@@ -51,10 +54,10 @@ export default function CurrencySelect({
                 </div>
               </MenuItem>
             ))}
-          </Select>
-        )}
-      />{" "}
-      <FormHelperText>{errors.currency?.message}</FormHelperText>
-    </FormControl>
+          </Select>{" "}
+          <FormHelperText>{error?.message}</FormHelperText>
+        </FormControl>
+      )}
+    />
   );
 }

@@ -17,6 +17,7 @@ export default function CountrySelect({
   control,
   errors,
   size,
+  disabled,
 }: PreDefinedSelectProps) {
   const { data: countries } = useIndex("accounting/countries");
 
@@ -33,6 +34,7 @@ export default function CountrySelect({
             displayEmpty
             label={dict.attributes.country}
             size={size}
+            disabled={disabled}
           >
             <MenuItem value="" disabled>
               {dict.options.select_country}

@@ -20,19 +20,25 @@ export default function CompanyLogoForm({ dict }: Props) {
 
   const handleClose = () => setSnackbar({ ...snackbar, open: false });
 
-  const handleUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    if (image) {
-      await api
-        .get("tenants/delete-logo")
-        .then(() => setImage(undefined))
-        .catch((err) => {
-          setSnackbar({
-            open: true,
-            message: err?.response?.data?.message || "Upload failed!",
-            severity: "error",
-          });
+  const removeImage = async () => {
+    if (!image) {
+      return;
+    } else {
+      try {
+        await api.post("tenants/delete-logo");
+        setImage(undefined);
+      } catch (err: any) {
+        setSnackbar({
+          open: true,
+          message: err?.response?.data?.message || "Upload failed!",
+          severity: "error",
         });
+        return;
+      }
     }
+  };
+
+  const handleUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
 
@@ -44,16 +50,9 @@ export default function CompanyLogoForm({ dict }: Props) {
         headers: { "Content-Type": "multipart/form-data" },
       });
 
-      const newImage = res.data?.logo;
-      console.log(newImage);
+      const newImage = res.data?.data?.logo;
 
       setImage(newImage);
-
-      setSnackbar({
-        open: true,
-        message: res.data.message,
-        severity: "success",
-      });
     } catch (error: any) {
       setSnackbar({
         open: true,
@@ -69,7 +68,7 @@ export default function CompanyLogoForm({ dict }: Props) {
     api
 
       .get(`tenants/${tenantID}`)
-      .then((res) => setImage(res.data?.logo))
+      .then((res) => setImage(res.data?.data.logo))
       .catch((err) => {
         setSnackbar({
           open: true,
@@ -82,21 +81,28 @@ export default function CompanyLogoForm({ dict }: Props) {
   return (
     <>
       <Box>
-        {image && (
-          <Avatar
-            sx={{ width: 80, height: 80, borderRadius: 1 }}
-            src={image}
-            alt="Company Logo"
-          />
-        )}
-        <Avatar sx={{ width: 80, height: 80, borderRadius: 1 }}>
-          <BusinessIcon />
+        <Avatar
+          sx={{ width: 80, height: 80, borderRadius: 1 }}
+          src={image}
+          alt="Company Logo"
+        >
+          <BusinessIcon sx={{ fontSize: 50 }} />
         </Avatar>
 
-        <Button color={image ? "error" : "primary"} component="label">
+        <Button
+          color={image ? "error" : "primary"}
+          component="label"
+          onClick={removeImage}
+        >
           {image ? dict.attributes.remove_logo : dict.attributes.upload_logo}
-
-          <input hidden type="file" accept="image/*" onChange={handleUpload} />
+          {!image && (
+            <input
+              hidden
+              type="file"
+              accept="image/*"
+              onChange={handleUpload}
+            />
+          )}
         </Button>
       </Box>
 
@@ -109,7 +115,7 @@ export default function CompanyLogoForm({ dict }: Props) {
         <Alert
           onClose={handleClose}
           severity={snackbar.severity}
-          variant="filled"
+          variant="standard"
         >
           {snackbar.message}
         </Alert>

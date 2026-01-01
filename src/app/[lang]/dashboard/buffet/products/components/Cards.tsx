@@ -1,6 +1,6 @@
 "use client";
 
-import CardsLoading from "@/components/CardsLoading";
+import CardsLoading from "@/components/common/CardsLoading";
 import { destroy, show, useIndex } from "@/lib/api/apiService";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 import {

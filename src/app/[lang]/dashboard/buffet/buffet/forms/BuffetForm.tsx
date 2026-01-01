@@ -15,7 +15,7 @@ import {
 import SaveAsIcon from "@mui/icons-material/SaveAs";
 import { useParams } from "next/navigation";
 import { AxiosError } from "axios";
-import SnackbarAlert from "@/components/Snackbar";
+import SnackbarAlert from "@/components/common/Snackbar";
 import { useSubmit } from "@/hooks/useSubmit";
 import { useIndex, show } from "@/lib/api/apiService"; // ✅ import show
 import { FormProps } from "@/types/globals";

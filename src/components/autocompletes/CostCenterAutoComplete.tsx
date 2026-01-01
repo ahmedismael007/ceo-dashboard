@@ -1,7 +1,6 @@
 "use client";
 import { AutoCompleteProps } from "@/types/globals";
 import BaseAutoComplete from "./BaseAutoComplete";
-import FormDialog from "../dialogs/FormDialog";
 import React from "react";
 
 export default function CostCenterAutoComplete({
@@ -43,14 +42,6 @@ export default function CostCenterAutoComplete({
         mode={mode}
         addButtonLabel={addButtonLabel}
       />
-
-      <FormDialog
-        title={dict.pages.create_item}
-        open={isDialogOpen}
-        onClose={() => {}}
-      >
-        d
-      </FormDialog>
     </>
   );
 }

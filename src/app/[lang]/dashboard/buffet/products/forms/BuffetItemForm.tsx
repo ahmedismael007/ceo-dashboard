@@ -15,7 +15,7 @@ import SaveAsIcon from "@mui/icons-material/SaveAs";
 import CloudUploadIcon from "@mui/icons-material/CloudUpload";
 import axios, { AxiosError } from "axios";
 import { useParams } from "next/navigation";
-import SnackbarAlert from "@/components/Snackbar";
+import SnackbarAlert from "@/components/common/Snackbar";
 import { show, useIndex } from "@/lib/api/apiService";
 import { addProduct, GetProductSchema } from "./ProductSchema";
 

@@ -1,4 +1,4 @@
-import FormPage from "@/components/FormPage";
+import FormPage from "@/components/common/FormPage";
 import React from "react";
 import { LocaleParams } from "@/types/globals";
 import { getDictionary } from "@/lib/utils/dictionaries";

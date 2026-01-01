@@ -12,8 +12,8 @@ import {
 import { SnackbarProps } from "@/types/globals";
 import { Box } from "@mui/system";
 import DynamicField from "./DynamicField";
-import LineItemsSection from "../forms/LineItemsForm";
-import CompanyData from "../CompanyData";
+import LineItemsSection from "../forms/common/LineItemsForm";
+import CompanyData from "../common/CompanyData";
 import BookmarkBorderIcon from "@mui/icons-material/BookmarkBorder";
 import { useParams } from "next/navigation";
 import { schemaMap } from "@/schemas/schemaMap";
@@ -21,7 +21,7 @@ import api from "@/lib/api/api";
 import set from "lodash/set";
 import { buildFormData, hasFile } from "@/lib/utils/dynamicForm";
 import { sanitizeValues } from "@/lib/utils/sanitizeValues";
-import CompanyLogoForm from "../forms/CompanyLogoForm";
+import CompanyLogoForm from "../forms/common/CompanyLogoForm";
 
 const DynamicForm: React.FC<DynamicFormProps> = ({ config, schema }) => {
   const params = useParams();
@@ -56,8 +56,6 @@ const DynamicForm: React.FC<DynamicFormProps> = ({ config, schema }) => {
       api
         .get(`${config.submitUrl}/${params.id}`)
         .then((res) => {
-          console.log(res.data.data);
-
           const clean = sanitizeValues(res.data.data);
 
           methods.reset(clean);
@@ -203,7 +201,7 @@ const DynamicForm: React.FC<DynamicFormProps> = ({ config, schema }) => {
 
       <Snackbar
         open={snackbar.open}
-        autoHideDuration={3000}
+        autoHideDuration={5000}
         onClose={() => setSnackbar({ ...snackbar, open: false })}
       >
         <Alert

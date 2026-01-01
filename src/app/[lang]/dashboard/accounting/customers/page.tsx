@@ -1,68 +1,108 @@
-import Table from "@/components/Table";
-import { getDictionary } from "@/lib/utils/dictionaries";
-import { LocaleParams } from "@/types/globals";
+"use client";
+import SpreadSheet from "@/components/spreadsheet/Spreadsheet";
+import { useLocale } from "@/context/LocaleContext";
 import { Column } from "@/types/table";
+import { GridColDef } from "@mui/x-data-grid";
 import React from "react";
+import CheckIcon from "@mui/icons-material/Check";
+import CloseIcon from "@mui/icons-material/Close";
+import api from "@/lib/api/api";
+import Image from "next/image";
 
-const page = async ({ params }: { params: LocaleParams }) => {
-  const { lang } = await params;
+const page = () => {
+  const { dict, lang } = useLocale();
 
-  const dict = await getDictionary(lang);
+  const [countries, setCountries] = React.useState([]);
 
-  const columns: Column[] = [
+  React.useEffect(() => {
+    api
+      .get(process.env.NEXT_PUBLIC_API_URL + "/accounting/countries", {
+        headers: { "Accept-Language": lang },
+      })
+      .then((res) => setCountries(res.data.data))
+      .catch(() => setCountries([]));
+  }, []);
+
+  const columns: GridColDef[] = [
     {
-      key: "name",
-      title: dict.attributes.customer_name,
+      field: "name",
+      headerName: dict.attributes.customer_name,
     },
     {
-      key: "phone",
-      title: dict.attributes.phone,
+      field: "phone",
+      headerName: dict.attributes.phone,
     },
     {
-      key: "email",
-      title: dict.attributes.email,
+      field: "email",
+      headerName: dict.attributes.email,
     },
     {
-      key: "country",
-      title: dict.attributes.country,
-      formatter: "country",
+      field: "country",
+      headerName: dict.attributes.country,
+      valueGetter: (val: any) => {
+        if (!val || !countries.length) return "-";
+        const country: any = countries.find((c: any) => c.iso3 === val);
+        return country.label;
+      },
+      renderCell: (params) => {
+        const country: any = countries.find(
+          (c: any) => c.label === params.value
+        );
+        return (
+          <div className="flex items-center gap-3">
+            <p>{country.label}</p>
+            <Image
+              src={country.flag}
+              alt={country.label}
+              width={10}
+              height={5}
+              className="w-6 h-4"
+            />
+          </div>
+        );
+      },
     },
     {
-      key: "is_vat_registered",
-      title: dict.attributes.is_vat_registered,
-      formatter: "boolean",
+      field: "is_vat_registered",
+      headerName: dict.attributes.is_vat_registered,
+      renderCell: (params) =>
+        params.value == true ? (
+          <CheckIcon color="success" />
+        ) : (
+          <CloseIcon color="error" />
+        ),
     },
     {
-      key: "tax_number",
-      title: dict.attributes.tax_number,
+      field: "tax_number",
+      headerName: dict.attributes.tax_number,
     },
     {
-      key: "building_number",
-      title: dict.attributes.building_number,
+      field: "building_number",
+      headerName: dict.attributes.building_number,
     },
     {
-      key: "street",
-      title: dict.attributes.street,
+      field: "street",
+      headerName: dict.attributes.street,
     },
     {
-      key: "district",
-      title: dict.attributes.district,
+      field: "district",
+      headerName: dict.attributes.district,
     },
     {
-      key: "city",
-      title: dict.attributes.city,
+      field: "city",
+      headerName: dict.attributes.city,
     },
     {
-      key: "postal_code",
-      title: dict.attributes.postal_code,
+      field: "postal_code",
+      headerName: dict.attributes.postal_code,
     },
   ];
 
   return (
-    <Table
+    <SpreadSheet
       dict={dict}
       lang={lang}
-      path="accounting/customers"
+      fetchUrl="accounting/customers"
       columns={columns}
       title={dict.sidebar.customers_and_suppliers}
     />

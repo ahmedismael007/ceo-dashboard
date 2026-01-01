@@ -1,47 +1,44 @@
-import Table from "@/components/Table";
-import { getDictionary } from "@/lib/utils/dictionaries";
-import { LocaleParams } from "@/types/globals";
-import { Column } from "@/types/table";
+"use client";
+import SpreadSheet from "@/components/spreadsheet/Spreadsheet";
+import { useLocale } from "@/context/LocaleContext";
 import { Box } from "@mui/system";
+import { GridColDef } from "@mui/x-data-grid";
 import React from "react";
 
-const page = async ({ params }: { params: LocaleParams }) => {
-  const { lang } = await params;
+const page = () => {
+  const { dict, lang } = useLocale();
+  const columns: GridColDef[] = [
+    {
+      field: "name",
+      headerName: dict.attributes.name,
+      valueGetter: (value) => value?.[lang],
+      flex: 1,
+    },
 
-  const dict = await getDictionary(lang);
-
-  const columns: Column[] = [
     {
-      key: "name",
-      title: dict.attributes.name,
-      formatter: "localized",
+      field: "tax_type",
+      headerName: dict.attributes.tax_type,
+      flex: 1,
     },
     {
-      key: "name",
-      title: dict.attributes.name_in_english,
-      formatter: "localized",
+      field: "tax_rate",
+      headerName: dict.attributes.tax_rate,
+      valueFormatter: (value) => `${value}%`,
+      flex: 1,
     },
     {
-      key: "tax_type",
-      title: dict.attributes.tax_type,
-    },
-    {
-      key: "tax_rate",
-      title: dict.attributes.tax_rate,
-      formatter: "percent",
-    },
-    {
-      key: "description",
-      title: dict.attributes.description,
+      field: "description",
+      headerName: dict.attributes.description,
+      flex: 1,
     },
   ];
 
   return (
     <Box>
-      <Table
+      <SpreadSheet
         dict={dict}
         lang={lang}
-        path="accounting/tax-rates"
+        fetchUrl="accounting/tax-rates"
         columns={columns}
         title={dict.sidebar.taxes_rate}
       />

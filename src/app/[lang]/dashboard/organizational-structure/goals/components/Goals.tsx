@@ -1,6 +1,6 @@
 "use client";
 import FormDialog from "@/components/dialogs/FormDialog";
-import EmptyState from "@/components/EmptyState";
+import EmptyState from "@/components/common/EmptyState";
 import { destroy, useIndex } from "@/lib/api/apiService";
 import {
   Button,

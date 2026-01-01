@@ -1,0 +1,177 @@
+"use client";
+import {
+  Autocomplete,
+  TextField,
+  FormControl,
+  FormHelperText,
+  Button,
+} from "@mui/material";
+import { Controller } from "react-hook-form";
+import React from "react";
+import api from "@/lib/api/api";
+import AddOutlinedIcon from "@mui/icons-material/AddOutlined";
+import { AutoCompleteField } from "../types";
+
+export default function CustomAutoComplete({
+  lang,
+  control,
+  name,
+  label,
+  fetchUrl,
+  optionLabel = "name",
+  optionValue = "id",
+  mode = "default",
+  addButtonLabel,
+}: AutoCompleteField) {
+  const [page, setPage] = React.useState(1);
+  const [options, setOptions] = React.useState<any[]>([]);
+  const [hasMore, setHasMore] = React.useState(true);
+
+  const DEFAULT_CREATE_OPTION = (optionLabel: string) => ({
+    id: "__create__",
+    [optionLabel]: `+ ${addButtonLabel}`,
+  });
+
+  React.useEffect(() => {
+    let isMounted = true;
+
+    const fetchData = async () => {
+      const res = await api.get(fetchUrl || "", {
+        params: { per_page: 20, page },
+      });
+
+      if (!isMounted) return;
+
+      setOptions((prev) => {
+        const existingIds = new Set(prev.map((o) => o[optionValue]));
+        const filtered = res.data.data.filter(
+          (o: any) => !existingIds.has(o[optionValue])
+        );
+
+        return [...prev, ...filtered];
+      });
+
+      if (page >= res.data.last_page) setHasMore(false);
+    };
+
+    fetchData();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [page, fetchUrl, optionValue]);
+
+  const [hasValue, setHasValue] = React.useState<boolean>(false);
+
+  return (
+    <>
+      {mode === "chip" && !hasValue ? (
+        <Button
+          onClick={() => setHasValue(true)}
+          startIcon={<AddOutlinedIcon />}
+        >
+          {addButtonLabel}
+        </Button>
+      ) : (
+        <FormControl fullWidth>
+          <Controller
+            control={control}
+            name={name || ""}
+            render={({ field, fieldState }) => {
+              const createOption = DEFAULT_CREATE_OPTION(optionLabel);
+
+              const mergedOptions = [createOption, ...options];
+
+              return (
+                <>
+                  <Autocomplete
+                    disablePortal
+                    onInputChange={(_, value, reason) => {
+                      if (reason === "clear") {
+                        field.onChange(null);
+                      }
+                    }}
+                    loading={!options.length}
+                    options={mergedOptions}
+                    isOptionEqualToValue={(o, v) =>
+                      o[optionValue] === v?.[optionValue]
+                    }
+                    getOptionLabel={(o) =>
+                      o?.[optionLabel]?.[lang ?? ""] ?? o?.[optionLabel] ?? ""
+                    }
+                    value={
+                      options.find((opt) => opt[optionValue] === field.value) ||
+                      null
+                    }
+                    onChange={(_, value) => {
+                      if (!value) {
+                        setHasValue(false);
+                      }
+
+                      if (value?.[optionValue] === "__create__") {
+                        return;
+                      }
+
+                      field.onChange(value?.[optionValue]);
+                    }}
+                    slotProps={{
+                      listbox: {
+                        onScroll: (e) => {
+                          const list = e.target as HTMLUListElement;
+                          const atBottom =
+                            list.scrollTop + list.clientHeight >=
+                            list.scrollHeight - 10;
+
+                          if (atBottom && hasMore) {
+                            setPage((p) => p + 1);
+                          }
+                        },
+                      },
+                    }}
+                    renderInput={(params) => (
+                      <TextField
+                        {...params}
+                        label={label}
+                        error={!!fieldState.error}
+                      />
+                    )}
+                    renderOption={(props, option) => {
+                      const isCreateOption =
+                        option[optionValue] === "__create__";
+                      const { key, ...rest } = props;
+                      return (
+                        <li
+                          key={option[optionValue]}
+                          {...rest}
+                          style={{
+                            fontWeight: isCreateOption ? "bold" : "normal",
+                            color: isCreateOption
+                              ? "var(--color-primary)"
+                              : "inherit",
+
+                            paddingTop: isCreateOption ? "10px" : "",
+                            paddingBottom: isCreateOption ? "10px" : "",
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "6px",
+                          }}
+                        >
+                          {option[optionLabel]?.[lang ?? ""] ??
+                            option[optionLabel]}
+                        </li>
+                      );
+                    }}
+                  />
+
+                  <FormHelperText error={!!fieldState.error}>
+                    {fieldState.error?.message}
+                  </FormHelperText>
+                </>
+              );
+            }}
+          />
+        </FormControl>
+      )}
+    </>
+  );
+}

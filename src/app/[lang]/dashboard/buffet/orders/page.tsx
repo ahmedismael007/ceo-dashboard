@@ -2,7 +2,7 @@ import { getDictionary } from "@/lib/utils/dictionaries";
 import { SupportedLocales } from "@/types/globals";
 import React from "react";
 import { Box } from "@mui/system";
-import Table from "@/components/Table";
+import Table from "@/components/table/Table";
 import { Column } from "@/types/table";
 
 const page = async ({

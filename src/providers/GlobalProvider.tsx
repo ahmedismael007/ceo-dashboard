@@ -8,9 +8,11 @@ import { prefixer } from "stylis";
 import rtlPlugin from "stylis-plugin-rtl";
 import { LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
-import { grey } from "@mui/material/colors";
 import { GlobalStyles } from "@mui/material";
 import { AppRouterCacheProvider } from "@mui/material-nextjs/v13-appRouter";
+import { TenantProvider } from "@/context/TenantContext";
+import { LocaleProvider } from "@/context/LocaleContext";
+import { SnackbarProvider } from "@/context/SnackbarContext";
 
 const createRtlCache = () =>
   createCache({
@@ -137,24 +139,29 @@ export default function GlobalProvider({
     <AppRouterCacheProvider>
       <CacheProvider value={cache}>
         <LocalizationProvider dateAdapter={AdapterDayjs}>
-          <ThemeModeContext.Provider value={{ mode, toggleMode }}>
-            <ThemeProvider theme={theme}>
-              {mounted && (
-                <GlobalStyles
-                  styles={{
-                    body: {
-                      margin: 0,
-                      padding: 0,
-                      backgroundColor: theme.palette.background.default,
-                      color: theme.palette.text.primary,
-                      transition: "background-color 0.2s ease, color 0.2s ease",
-                    },
-                  }}
-                />
-              )}
-              {children}
-            </ThemeProvider>
-          </ThemeModeContext.Provider>
+          <LocaleProvider>
+            <ThemeModeContext.Provider value={{ mode, toggleMode }}>
+              <ThemeProvider theme={theme}>
+                {mounted && (
+                  <GlobalStyles
+                    styles={{
+                      body: {
+                        margin: 0,
+                        padding: 0,
+                        backgroundColor: theme.palette.background.default,
+                        color: theme.palette.text.primary,
+                        transition:
+                          "background-color 0.2s ease, color 0.2s ease",
+                      },
+                    }}
+                  />
+                )}
+                <TenantProvider>
+                  <SnackbarProvider>{children}</SnackbarProvider>
+                </TenantProvider>
+              </ThemeProvider>
+            </ThemeModeContext.Provider>
+          </LocaleProvider>
         </LocalizationProvider>
       </CacheProvider>
     </AppRouterCacheProvider>

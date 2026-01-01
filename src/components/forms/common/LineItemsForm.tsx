@@ -8,17 +8,16 @@ import {
   Divider,
   IconButton,
   FormControl,
-  InputLabel,
   Select,
   MenuItem,
 } from "@mui/material";
 import { Box } from "@mui/system";
-import Stamp from "../Stamp";
+import Stamp from "../../common/Stamp";
 import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
 import AddOutlinedIcon from "@mui/icons-material/AddOutlined";
-import ItemAutoComplete from "../autocompletes/ItemAutoComplete";
+import ItemAutoComplete from "../../autocompletes/ItemAutoComplete";
 import { useFlatAccounts } from "@/hooks/useFlatAccounts";
-import AccountsSelect from "../selects/AccountsSelect";
+import AccountsSelect from "../../selects/AccountsSelect";
 
 type LineItemsSectionProps = {
   control: Control<any>;

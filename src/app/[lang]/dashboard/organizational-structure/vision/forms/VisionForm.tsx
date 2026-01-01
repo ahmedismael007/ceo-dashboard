@@ -1,4 +1,4 @@
-import SnackbarAlert from "@/components/Snackbar";
+import SnackbarAlert from "@/components/common/Snackbar";
 import useSubmit from "@/hooks/useSubmit";
 import { Box, Button, TextField, Typography, Avatar } from "@mui/material";
 import React, { useEffect } from "react";
@@ -175,7 +175,8 @@ const VisionForm: React.FC<VisionFormProps> = ({
     },
     onError: (error: AxiosError<any>) => {
       setSnackbar({
-        message: error.response?.data?.message || dict.messages.something_went_wrong,
+        message:
+          error.response?.data?.message || dict.messages.something_went_wrong,
         severity: "error",
       });
     },
@@ -183,9 +184,7 @@ const VisionForm: React.FC<VisionFormProps> = ({
 
   // FormData submit for image uploads
   const { submit: submitFormData, loading: loadingFormData } = useSubmit({
-    resource: vision?.id
-      ? `visions/${vision.id}`
-      : "visions",
+    resource: vision?.id ? `visions/${vision.id}` : "visions",
     mode: "create", // Always use create mode for FormData (POST request)
     id: undefined,
     onSuccess: (res: any) => {
@@ -201,7 +200,8 @@ const VisionForm: React.FC<VisionFormProps> = ({
     },
     onError: (error: AxiosError<any>) => {
       setSnackbar({
-        message: error.response?.data?.message || dict.messages.something_went_wrong,
+        message:
+          error.response?.data?.message || dict.messages.something_went_wrong,
         severity: "error",
       });
     },

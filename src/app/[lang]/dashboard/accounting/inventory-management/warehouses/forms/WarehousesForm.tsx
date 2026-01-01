@@ -7,7 +7,7 @@ import { useSubmit } from "@/hooks/useSubmit";
 import React from "react";
 import { useParams } from "next/navigation";
 import { AxiosError } from "axios";
-import SnackbarAlert from "@/components/Snackbar";
+import SnackbarAlert from "@/components/common/Snackbar";
 import { getWareHousesSchema, WareHousesFormValues } from "./WarehousesSchema";
 import { FormProps } from "@/types/globals";
 

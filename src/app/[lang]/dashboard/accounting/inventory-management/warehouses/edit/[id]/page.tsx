@@ -26,7 +26,7 @@ import { Account, flattenAccounts } from "@/lib/utils/flattenAccounts";
 import { FormProps } from "@/types/globals";
 import { useParams } from "next/navigation";
 import { AxiosError } from "axios";
-import SnackbarAlert from "@/components/Snackbar";
+import SnackbarAlert from "@/components/common/Snackbar";
 import { activityOptions } from "@/data/activity.data";
 import {
   AccountFormValues,

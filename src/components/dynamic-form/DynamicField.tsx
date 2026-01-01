@@ -13,7 +13,7 @@ import {
 } from "@mui/material";
 import { FormFieldConfig } from "@/types/formConfig";
 import CurrencySelect from "../selects/CurrencySelect";
-import Date from "../Date";
+import Date from "../common/Date";
 import { Box } from "@mui/system";
 import CustomerAutoComplete from "../autocompletes/CustomerAutoComplete";
 import ProjectAutoComplete from "../autocompletes/ProjectAutoComplete";
@@ -191,6 +191,7 @@ const DynamicField: React.FC<DynamicFieldProps> = ({ field }) => {
               control={control}
               errors={errors}
               size={field.size || "small"}
+              disabled={field.disabled}
             />
           );
         case "country":
@@ -200,6 +201,7 @@ const DynamicField: React.FC<DynamicFieldProps> = ({ field }) => {
               control={control}
               errors={errors}
               size={field.size || "small"}
+              disabled={field.disabled}
             />
           );
 

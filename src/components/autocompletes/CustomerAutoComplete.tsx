@@ -1,7 +1,6 @@
 "use client";
 import { AutoCompleteProps } from "@/types/globals";
 import BaseAutoComplete from "./BaseAutoComplete";
-import FormDialog from "../dialogs/FormDialog";
 import React from "react";
 
 export default function CustomerAutoComplete({
@@ -37,14 +36,6 @@ export default function CustomerAutoComplete({
         size={size}
         onCreate={onCreate}
       />
-
-      <FormDialog
-        title={dict.pages.create_customer}
-        open={isDialogOpen}
-        onClose={() => {}}
-      >
-        d
-      </FormDialog>
     </>
   );
 }

@@ -1,28 +1,27 @@
+"use client";
 import React from "react";
-import Table from "@/components/Table";
-import { getDictionary } from "@/lib/utils/dictionaries";
-import { LocaleParams } from "@/types/globals";
-import { Column } from "@/types/table";
+import { useLocale } from "@/context/LocaleContext";
+import { GridColDef } from "@mui/x-data-grid";
+import SpreadSheet from "@/components/spreadsheet/Spreadsheet";
 
-const page = async ({ params }: { params: LocaleParams }) => {
-  const { lang } = await params;
+const page = () => {
+  const { dict, lang } = useLocale();
 
-  const dict = await getDictionary(lang);
-
-  const columns: Column[] = [
+  const columns: GridColDef[] = [
     {
-      key: "name",
-      title: dict.attributes.name,
-      formatter: "localized",
+      field: "name",
+      headerName: dict.attributes.name,
+      valueGetter: (value) => value?.[lang],
+      flex: 1,
     },
   ];
 
   return (
-    <Table
+    <SpreadSheet
       dict={dict}
       lang={lang}
-      path="accounting/cost-centers"
       columns={columns}
+      fetchUrl="accounting/cost-centers"
       title={dict.sidebar.cost_centers}
     />
   );

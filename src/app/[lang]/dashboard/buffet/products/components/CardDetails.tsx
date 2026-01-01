@@ -16,7 +16,7 @@ import Image from "next/image";
 import { AxiosError } from "axios";
 
 import { show, store } from "@/lib/api/apiService";
-import SnackbarAlert from "@/components/Snackbar";
+import SnackbarAlert from "@/components/common/Snackbar";
 import { z } from "zod";
 
 //Zod schema

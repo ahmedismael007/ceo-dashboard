@@ -1,7 +1,6 @@
 "use client";
 
-import { useFlatAccounts } from "@/hooks/useFlatAccounts";
-
+import api from "@/lib/api/api";
 import { PreDefinedSelectProps } from "@/types/globals";
 import {
   FormControl,
@@ -22,8 +21,7 @@ export default function AccountsSelect({
   name,
   label,
 }: PreDefinedSelectProps) {
-  const { flatAccounts: accounts } = useFlatAccounts(lang as string);
-
+  const accounts = api.get("/accounting/accounts");
   return (
     <Controller
       control={control}

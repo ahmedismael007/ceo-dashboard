@@ -1,6 +1,17 @@
-import SnackbarAlert from "@/components/Snackbar";
+import SnackbarAlert from "@/components/common/Snackbar";
 import useSubmit from "@/hooks/useSubmit";
-import { Box, Button, TextField, Typography, Switch, FormControlLabel, MenuItem, Select, FormControl, InputLabel } from "@mui/material";
+import {
+  Box,
+  Button,
+  TextField,
+  Typography,
+  Switch,
+  FormControlLabel,
+  MenuItem,
+  Select,
+  FormControl,
+  InputLabel,
+} from "@mui/material";
 import React, { useEffect } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { useIndex } from "@/lib/api/apiService";
@@ -9,12 +20,25 @@ import { z } from "zod";
 const getBranchSchema = (dict: any, lang: string) => {
   return z.object({
     name: z.object({
-      [lang]: z.string().min(1, dict.validation?.name_required || "Name is required"),
-      en: z.string().min(1, dict.validation?.name_en_required || "English name is required"),
+      [lang]: z
+        .string()
+        .min(1, dict.validation?.name_required || "Name is required"),
+      en: z
+        .string()
+        .min(
+          1,
+          dict.validation?.name_en_required || "English name is required"
+        ),
     }),
-    code: z.string().min(1, dict.validation?.code_required || "Branch code is required"),
-    city: z.string().min(1, dict.validation?.city_required || "City is required"),
-    country_id: z.string().min(1, dict.validation?.country_required || "Country is required"),
+    code: z
+      .string()
+      .min(1, dict.validation?.code_required || "Branch code is required"),
+    city: z
+      .string()
+      .min(1, dict.validation?.city_required || "City is required"),
+    country_id: z
+      .string()
+      .min(1, dict.validation?.country_required || "Country is required"),
     manager_id: z.string().optional(),
     street: z.string().optional(),
     district: z.string().optional(),
@@ -51,8 +75,8 @@ const BranchForm: React.FC<BranchFormProps> = ({
 
   // Fetch users and countries for dropdowns
   const { data: users, isLoading: usersLoading } = useIndex("users");
-  const { data: countries, isLoading: countriesLoading } = useIndex("countries");
-
+  const { data: countries, isLoading: countriesLoading } =
+    useIndex("countries");
 
   const {
     register,
@@ -131,7 +155,7 @@ const BranchForm: React.FC<BranchFormProps> = ({
         name: data.name,
         code: data.code,
         city: data.city,
-        status: data.status === true ? 'active' : 'inactive'
+        status: data.status === true ? "active" : "inactive",
       };
 
       // Add country_id if selected
@@ -146,9 +170,12 @@ const BranchForm: React.FC<BranchFormProps> = ({
 
       // Add optional fields only if they have values
       if (data.street && data.street !== "") formData.street = data.street;
-      if (data.district && data.district !== "") formData.district = data.district;
-      if (data.building_number && data.building_number !== "") formData.building_number = parseInt(data.building_number);
-      if (data.postal_code && data.postal_code !== "") formData.postal_code = data.postal_code;
+      if (data.district && data.district !== "")
+        formData.district = data.district;
+      if (data.building_number && data.building_number !== "")
+        formData.building_number = parseInt(data.building_number);
+      if (data.postal_code && data.postal_code !== "")
+        formData.postal_code = data.postal_code;
       if (data.lat && data.lat !== "") formData.lat = data.lat;
       if (data.long && data.long !== "") formData.long = data.long;
 
@@ -158,7 +185,8 @@ const BranchForm: React.FC<BranchFormProps> = ({
       console.error("🔥 Form submission error:", error);
       console.error("🔥 Error response:", error.response?.data);
       setSnackbar({
-        message: error.response?.data?.message || error.message || "An error occurred",
+        message:
+          error.response?.data?.message || error.message || "An error occurred",
         severity: "error",
       });
     }
@@ -197,17 +225,19 @@ const BranchForm: React.FC<BranchFormProps> = ({
       <Typography variant="h6" sx={{ mt: 2, mb: 1 }}>
         {dict.attributes?.branch_name || "Branch Name"}
       </Typography>
-      
+
       <TextField
         label={dict.attributes?.name_locale || `Name (${lang.toUpperCase()})`}
-        placeholder={dict.attributes?.name_locale || `Name (${lang.toUpperCase()})`}
+        placeholder={
+          dict.attributes?.name_locale || `Name (${lang.toUpperCase()})`
+        }
         {...register(`name.${lang}`)}
         error={!!errors.name?.[lang]}
         helperText={errors.name?.[lang]?.message}
         fullWidth
         sx={{ "& .MuiOutlinedInput-root": { borderRadius: 4 } }}
       />
-      
+
       <TextField
         label={dict.attributes?.name_en || "Name (English)"}
         placeholder={dict.attributes?.name_en || "Name (English)"}
@@ -233,7 +263,10 @@ const BranchForm: React.FC<BranchFormProps> = ({
         sx={{ "& .MuiOutlinedInput-root": { borderRadius: 4 } }}
       />
 
-      <FormControl fullWidth sx={{ "& .MuiOutlinedInput-root": { borderRadius: 4 } }}>
+      <FormControl
+        fullWidth
+        sx={{ "& .MuiOutlinedInput-root": { borderRadius: 4 } }}
+      >
         <InputLabel>{dict.attributes?.country || "Country"}</InputLabel>
         <Controller
           name="country_id"
@@ -274,7 +307,10 @@ const BranchForm: React.FC<BranchFormProps> = ({
         sx={{ "& .MuiOutlinedInput-root": { borderRadius: 4 } }}
       />
 
-      <FormControl fullWidth sx={{ "& .MuiOutlinedInput-root": { borderRadius: 4 } }}>
+      <FormControl
+        fullWidth
+        sx={{ "& .MuiOutlinedInput-root": { borderRadius: 4 } }}
+      >
         <InputLabel>{dict.attributes?.manager || "Manager"}</InputLabel>
         <Controller
           name="manager_id"

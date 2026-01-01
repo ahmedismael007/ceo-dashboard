@@ -123,7 +123,22 @@
     "is_bank": "إنشاء حساب بنكي",
     "tenant_details": "بيانات المنشأة",
     "tenant_logo": "شعار المنشأة",
-    "remove_logo": "إزالة الشعار"
+    "remove_logo": "إزالة الشعار",
+    "fiscal_year_end": "تاريخ نهاية السنة المالية",
+    "branch_id": "الفرع",
+    "tax_rate_id": "المعدل الضريبي",
+    "debit": "مدين",
+    "credit": "دائن",
+    "debit_dc": "مدين بالعملة الأساسية",
+    "credit_dc": "دائن بالعملة الأساسية",
+    "add_line_item": "إضافة قيد",
+    "journals": "القيود",
+    "sub_total": "المجموع الفرعي",
+    "balance": "الرصيد",
+    "warehouses_management": "إدارة المخزون",
+    "classification": "أصل",
+    "account_code": "رقم الحساب",
+    "is_locked": "مغلق"
   },
 
   "validation": {
@@ -152,7 +167,9 @@
     "saved_successfully": "تم حفظ البيانات بنجاح",
     "updated_successfully": "تم تحديث البيانات بنجاح",
     "failed": "حدث خطأ ما، يرجى المحاولة مرة أخرى.",
-    "something_went_wrong": "حدث خطأ ما، يرجى المحاولة مرة أخرى."
+    "something_went_wrong": "حدث خطأ ما، يرجى المحاولة مرة أخرى.",
+    "no_data": "لا يوجد بيانات.",
+    "loading_please_wait": "جاري التحميل، يرجى الانتظار..."
   },
   "buttons": {
     "login": "تسجيل الدخول",
@@ -179,7 +196,11 @@
     "add_item": "إضافة بند",
     "delete_item": "حذف البند",
     "product": "منتج",
-    "tax_rate": "معدل ضريبي"
+    "tax_rate": "معدل ضريبي",
+    "edit": "تعديل",
+    "import_excel": "استيراد من Excel",
+    "export_excel": "تصدير الى Excel",
+    "show_journal_line_items": "عرض القيود"
   },
   "sidebar": {
     "home": "الرئيسية",
@@ -255,7 +276,9 @@
     "edit_account": "تعديل بيانات الحساب",
     "create_tax_rate": "إضافة معدل ضريبي",
     "edit_tax_rate": "تعديل بيانات معدل الضريبة",
-    "tenant_setting": "إعدادات المنشأة"
+    "tenant_setting": "إعدادات المنشأة",
+    "create_manual_journal": "إضافة قيد يدوي",
+    "edit_manual_journal": "تعديل قيد يدوي"
   },
   "options": {
     "vat_registered": "مسجل في ضريبة القيمة المضافة",
@@ -331,19 +354,6 @@
     "no_users_found": "لا توجد مستخدمين",
     "loading_users": "جاري تحميل المستخدمين...",
     "default_admin": "مدير النظام (افتراضي)"
-  },
-  "accounting": {
-    "warehouses_management": "إدارة المخزون",
-    "classification": "أصل",
-    "account_code": "كود المحاسبة",
-    "show_in_expense_claims": "إظهار في مطالبات المصروفات",
-    "is_locked": "مغلق",
-    "building_number": "رقم المبنى",
-    "street": "الشارع",
-    "district": "الحى",
-    "city": "المدينة",
-    "postal_code": "كود الباريدى",
-    "account_id": "رقم الحساب"
   },
 
   "authentication": {

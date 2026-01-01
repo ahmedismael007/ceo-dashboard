@@ -6,6 +6,7 @@ import React from "react";
 
 export default function TaxRateAutoComplete({
   dict,
+  lang,
   rules,
   control,
   name = "tax_rate_id",
@@ -28,6 +29,7 @@ export default function TaxRateAutoComplete({
     <>
       <BaseAutoComplete
         dict={dict}
+        lang={lang}
         control={control}
         name={name}
         label={label}

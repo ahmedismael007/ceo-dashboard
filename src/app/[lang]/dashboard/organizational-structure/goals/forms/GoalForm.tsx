@@ -1,4 +1,4 @@
-import SnackbarAlert from "@/components/Snackbar";
+import SnackbarAlert from "@/components/common/Snackbar";
 import useSubmit from "@/hooks/useSubmit";
 import { Box } from "@mui/system";
 import React from "react";
@@ -149,9 +149,7 @@ const GoalForm: React.FC<VisionFormProps> = ({ dict, lang, goal, onSaved }) => {
   };
 
   // Determine the resource URL
-  const resourceUrl = goal?.id
-    ? `goals/${goal.id}`
-    : "goals";
+  const resourceUrl = goal?.id ? `goals/${goal.id}` : "goals";
   console.log("🔍 Resource URL:", resourceUrl);
 
   const { submit, loading } = useSubmit({
@@ -171,7 +169,8 @@ const GoalForm: React.FC<VisionFormProps> = ({ dict, lang, goal, onSaved }) => {
     },
     onError: (error: AxiosError<any>) => {
       setSnackbar({
-        message: error.response?.data?.message || dict.messages.something_went_wrong,
+        message:
+          error.response?.data?.message || dict.messages.something_went_wrong,
         severity: "error",
       });
     },

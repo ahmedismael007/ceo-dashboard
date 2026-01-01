@@ -14,25 +14,12 @@ import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import SnackbarAlert from "./Snackbar";
+import SnackbarAlert from "../common/Snackbar";
 import axios, { AxiosError } from "axios";
-import EmptyState from "./EmptyState";
+import EmptyState from "../common/EmptyState";
 import Image from "next/image";
 import { Box } from "@mui/system";
 import api from "@/lib/api/api";
-
-function flattenTreeWithLevel(nodes: any[], level = 0): any[] {
-  let result: any[] = [];
-
-  nodes?.forEach((node) => {
-    const { children, ...rest } = node;
-    result.push({ ...rest, level });
-    if (children && children.length > 0) {
-      result = result.concat(flattenTreeWithLevel(children, level + 1));
-    }
-  });
-  return result;
-}
 
 const Table: React.FC<TableProps> = ({ dict, lang, path, title, columns }) => {
   const router = useRouter();
@@ -99,8 +86,6 @@ const Table: React.FC<TableProps> = ({ dict, lang, path, title, columns }) => {
   };
 
   const { res, data, isLoading, error, mutate } = useIndex<any>(path);
-
-  const flatData = data ? flattenTreeWithLevel(data) : [];
 
   const [selectedRows, setSelectedRows] = React.useState<Set<number>>(
     new Set()
@@ -198,12 +183,11 @@ const Table: React.FC<TableProps> = ({ dict, lang, path, title, columns }) => {
                   <Checkbox
                     size="small"
                     checked={
-                      selectedRows.size === flatData.length &&
-                      flatData.length > 0
+                      selectedRows.size === data.length && data.length > 0
                     }
                     onChange={(e) => {
                       if (e.target.checked) {
-                        setSelectedRows(new Set(flatData.map((row) => row.id)));
+                        setSelectedRows(new Set(data.map((row) => row.id)));
                       } else {
                         setSelectedRows(new Set());
                       }
@@ -224,7 +208,7 @@ const Table: React.FC<TableProps> = ({ dict, lang, path, title, columns }) => {
               </tr>
             </thead>
             <tbody>
-              {flatData.map((row, rowIndex) => (
+              {data.map((row, rowIndex) => (
                 <tr key={rowIndex}>
                   <td>
                     <Checkbox

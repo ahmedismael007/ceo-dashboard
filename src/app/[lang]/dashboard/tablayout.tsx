@@ -1,6 +1,6 @@
-import Header from "@/components/Header";
-import Navbar from "@/components/Navbar";
-import Sidebar from "@/components/Sidebar";
+import Header from "@/components/common/Header";
+import Navbar from "@/components/common/Navbar";
+import Sidebar from "@/components/common/Sidebar";
 import { getDictionary } from "@/lib/utils/dictionaries";
 import { LocaleParams } from "@/types/globals";
 import { Box } from "@mui/system";

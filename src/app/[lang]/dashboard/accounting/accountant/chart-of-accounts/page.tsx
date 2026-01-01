@@ -1,44 +1,62 @@
+"use client";
 import { Box } from "@mui/material";
-import Table from "@/components/Table";
-import { LocaleParams } from "@/types/globals";
-import { getDictionary } from "@/lib/utils/dictionaries";
-import { Column } from "@/types/table";
+import SpreadSheet from "@/components/spreadsheet/Spreadsheet";
+import { GridColDef } from "@mui/x-data-grid";
+import { useLocale } from "@/context/LocaleContext";
+import React from "react";
+import CheckIcon from "@mui/icons-material/Check";
+import CloseIcon from "@mui/icons-material/Close";
 
-export default async function ChartOfAccounts({
-  params,
-}: {
-  params: LocaleParams;
-}) {
-  const { lang } = await params;
+export default function ChartOfAccounts() {
+  const { dict, lang } = useLocale();
 
-  const dict = await getDictionary(lang);
-
-  const columns: Column[] = [
-    { key: "account_code", title: dict.attributes.account_code },
-    { key: "name", title: dict.attributes.name, formatter: "localized" },
+  const columns: GridColDef[] = [
     {
-      key: "activity",
-      title: dict.attributes.activity,
+      field: "account_code",
+      headerName: dict.attributes.account_code,
+      flex: 1,
     },
     {
-      key: "show_in_expense_claims",
-      title: dict.attributes.show_in_expense_claims,
-      formatter: "boolean",
+      field: "name",
+      headerName: dict.attributes.name,
+      valueGetter: (value) => value?.[lang],
+      flex: 1,
+    },
+    { field: "activity", headerName: dict.attributes.activity, flex: 1 },
+    {
+      field: "show_in_expense_claims",
+      headerName: dict.attributes.show_in_expense_claims,
+      align: "center",
+
+      renderCell: (params) =>
+        params.value == true ? (
+          <CheckIcon color="success" />
+        ) : (
+          <CloseIcon color="error" />
+        ),
+      flex: 1,
     },
     {
-      key: "is_payment_enabled",
-      title: dict.attributes.is_payment_enabled,
-      formatter: "boolean",
+      field: "is_payment_enabled",
+      headerName: dict.attributes.is_payment_enabled,
+      align: "center",
+      renderCell: (params) =>
+        params.value == true ? (
+          <CheckIcon color="success" />
+        ) : (
+          <CloseIcon color="error" />
+        ),
+      flex: 1,
     },
   ];
 
   return (
     <Box>
-      <Table
+      <SpreadSheet
         dict={dict}
         lang={lang}
         columns={columns}
-        path="accounting/chart-of-accounts"
+        fetchUrl="accounting/chart-of-accounts"
         title={dict.sidebar.accounts_charts}
       />
     </Box>

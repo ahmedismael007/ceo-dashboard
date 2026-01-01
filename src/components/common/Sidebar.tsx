@@ -10,6 +10,8 @@ import Image from "next/image";
 import { Box } from "@mui/system";
 import getRoutes from "@/navigation/routes";
 import BusinessIcon from "@mui/icons-material/Business";
+import api from "@/lib/api/api";
+import { useTenant } from "@/context/TenantContext";
 
 const Sidebar = ({ dict, lang }: { dict: any; lang: string }) => {
   const router = useRouter();
@@ -19,6 +21,7 @@ const Sidebar = ({ dict, lang }: { dict: any; lang: string }) => {
   const [openMenu, setOpenMenu] = React.useState<number>(0);
   const [activeSevice, setActiveService] = React.useState<number>(0);
   const [tenantID, setTenantID] = React.useState("");
+  const { tenant, setTenant } = useTenant();
 
   const toggleSidebar = () => setSidebarActive((prev) => !prev);
 
@@ -46,16 +49,22 @@ const Sidebar = ({ dict, lang }: { dict: any; lang: string }) => {
   };
 
   React.useEffect(() => {
+    const fetchTenant = async () => {
+      if (typeof window !== "undefined") {
+        const tenantID = localStorage.getItem("tenant_id");
+        setTenantID(tenantID as string);
+
+        const response = await api.get(`tenants/${tenantID}`);
+        setTenant(response.data.data);
+      }
+    };
+
     const activeService = services.find((service) =>
       route.includes(service.path as string)
     );
-    activeService
-      ? setActiveService(activeService.id as number)
-      : setActiveService(0);
+    setActiveService(activeService ? (activeService.id as number) : 0);
 
-    if (typeof window !== "undefined") {
-      setTenantID(localStorage.getItem("tenant_id") as string);
-    }
+    fetchTenant();
   }, []);
 
   return (
@@ -109,6 +118,7 @@ const Sidebar = ({ dict, lang }: { dict: any; lang: string }) => {
         <Link href={`/${lang}/dashboard/account-setting/${tenantID}`}>
           <Avatar
             variant="rounded"
+            src={tenant?.logo}
             onClick={() => {
               setActiveService(0);
               setSidebarActive(false);

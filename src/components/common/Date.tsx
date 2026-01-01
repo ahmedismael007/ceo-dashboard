@@ -9,6 +9,7 @@ interface DynamicDateProps {
   control: Control<any>;
   errors?: any;
   size?: "small" | "medium" | undefined;
+  sx?: any;
 }
 
 export default function Date({
@@ -17,6 +18,7 @@ export default function Date({
   control,
   errors,
   size,
+  sx,
 }: DynamicDateProps) {
   return (
     <FormControl fullWidth>
@@ -39,7 +41,7 @@ export default function Date({
                 size: size,
               },
             }}
-            sx={{ m: 0 }}
+            sx={{ m: 0, ...sx }}
           />
         )}
       />
